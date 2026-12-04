@@ -54,7 +54,7 @@ body.wind-on .scene-water > i { animation: lake-ripple 6s ease-in-out infinite; 
 .desk-photos { position: relative; height: 100px; width: min(300px, 100%); margin: 16px 0 0 11px; }
 .desk-photo { position: absolute; top: 3px; width: 131px; padding: 5px 5px 0; border: 1px solid var(--card-border); background: var(--card); color: var(--forest); box-shadow: 2px 4px 8px #20392817; transform-origin: 50% 30%; transition: transform .35s, box-shadow .35s; }
 .desk-photo img { display: block; width: 100%; height: 65px; object-fit: cover; }
-.desk-photo > span { display: block; padding: 4px 0 6px; text-align: center; font-family: var(--serif); font-size: 8px; }
+.desk-photo > span { display: block; padding: 4px 0 6px; text-align: center; font-family: var(--serif); font-size: 10px; }
 .desk-photo--back { left: 0; transform: rotate(-8deg); }
 .desk-photo--front { left: 116px; top: 0; transform: rotate(7deg); }
 .desk-photos__pencil { position: absolute; left: 255px; top: 26px; width: 4px; height: 68px; border-radius: 1px; background: linear-gradient(90deg,#96734b 0 33%,#d2b675 33% 66%,#b38c50 66%); transform: rotate(27deg); }
@@ -160,34 +160,31 @@ body.home-page {
 body.home-page .site-shell { max-width: 1320px; }
 body.home-page .site-header { position: relative; }
 body.home-page .site-header::after { content: ''; position: absolute; right: 0; bottom: -3px; width: 54px; height: 5px; border-top: 1px solid var(--selection-accent); border-radius: 50%; opacity: .7; transform: rotate(-5deg); }
-body.home-page .voyage-hero { min-height: 430px; margin-top: 32px; padding: 20px 0 32px; gap: clamp(28px, 5vw, 76px); }
+body.home-page .voyage-hero { min-height: 400px; margin-top: 24px; padding: 16px 0 28px; gap: clamp(28px, 5vw, 76px); }
 body.home-page .voyage-hero::before { content: ''; position: absolute; z-index: -1; top: -24px; right: 7%; width: clamp(170px, 22vw, 290px); height: clamp(170px, 22vw, 290px); border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff8d9 0 16%, #f2d987 17% 43%, #e8c46e 44% 61%, transparent 62%); opacity: .3; filter: blur(.2px); pointer-events: none; }
 body.home-page .voyage-hero__copy { padding: 12px 0 22px 6px; }
-body.home-page .voyage-hero__eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 25px; color: var(--selection-accent); font-family: var(--mono); font-size: 9px; letter-spacing: .08em; }
+body.home-page .voyage-hero__eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 19px; color: var(--selection-accent); font-size: 10px; }
 body.home-page .voyage-hero__eyebrow .eyebrow-mark { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid color-mix(in srgb, var(--selection-accent) 50%, transparent); border-radius: 50%; color: var(--selection-accent); font-size: 11px; }
 body.home-page .eyebrow-weather { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; color: var(--soft-ink); }
 body.home-page .eyebrow-weather i { width: 5px; height: 5px; border-radius: 50%; background: #8ca563; box-shadow: 0 0 0 4px #8ca56322; }
-body.home-page .voyage-hero h1 { max-width: 520px; font-size: clamp(35px, 4.3vw, 55px); line-height: 1.38; letter-spacing: .025em; text-wrap: balance; }
-body.home-page .voyage-hero__description { max-width: 330px; font-size: 14px; line-height: 2.05; }
-body.home-page .hero-quiet-note { display: flex; align-items: center; gap: 12px; max-width: 300px; margin: 22px 0 0; color: var(--soft-ink); }
-body.home-page .hero-quiet-note__line { width: 28px; height: 1px; background: var(--selection-accent); transform: rotate(-7deg); }
-body.home-page .hero-quiet-note p { margin: 0; font-family: var(--serif); font-size: 11px; line-height: 1.8; }
-body.home-page .voyage-hero__actions { margin-top: 26px; }
+body.home-page .voyage-hero h1 { max-width: 520px; font-size: clamp(35px, 4vw, 50px); line-height: 1.35; letter-spacing: .025em; }
+body.home-page .voyage-hero__description { max-width: 360px; font-size: 14px; line-height: 1.95; }
+body.home-page .voyage-hero__actions { margin-top: 22px; }
 body.home-page .journal-button { min-height: 49px; padding-inline: 22px; box-shadow: 4px 5px 0 rgba(53, 85, 59, .09); }
 body.home-page .voyage-hero__window { height: clamp(330px, 30vw, 410px); border: 7px solid var(--card); border-radius: 46% 45% 7px 7px / 26% 25% 7px 7px; box-shadow: 0 0 0 1px var(--card-border), 13px 17px 0 rgba(54, 84, 53, .06), 0 24px 40px var(--paper-shadow); }
 body.home-page .voyage-hero__window::after { content: ''; position: absolute; z-index: 3; inset: 10px; border: 1px solid #fff8d94a; border-radius: inherit; pointer-events: none; }
 body.home-page .voyage-hero__window .voyage-hero__wash { background: linear-gradient(180deg, #18392500 35%, #13382b82); }
 body.home-page .voyage-hero__window .journal-stamp { top: 34px; left: 26px; width: 70px; height: 70px; }
-body.home-page .scene-annotation { position: absolute; z-index: 4; right: 25px; top: 28px; display: flex; align-items: center; gap: 8px; color: #fff8dd; font-family: var(--mono); font-size: 7px; letter-spacing: .12em; text-shadow: 0 1px 6px #15382699; }
+body.home-page .scene-annotation { position: absolute; z-index: 4; right: 25px; top: 28px; display: flex; align-items: center; gap: 8px; color: #fff8dd; font-size: 10px; text-shadow: 0 1px 6px #15382699; }
 body.home-page .scene-annotation i { width: 34px; height: 1px; background: #fff8ddb8; transform: rotate(-8deg); }
 body.home-page .scene-annotation span:last-child { font-family: var(--serif); font-size: 11px; letter-spacing: .08em; }
 body.home-page .voyage-hero__ticket { left: 41%; bottom: 14px; box-shadow: 6px 8px 0 rgba(45, 76, 44, .08), 0 16px 35px rgba(35, 63, 41, .15); }
 body.home-page .journal-content { position: relative; padding-top: 34px; }
 body.home-page .journal-content::before { content: '✳'; position: absolute; top: 18px; left: -22px; color: var(--selection-accent); font-size: 12px; opacity: .7; }
 body.home-page .journal-section-title { min-height: 45px; align-items: end; }
-body.home-page .journal-section-title > div { display: grid; gap: 4px; }
-body.home-page .section-kicker { color: var(--selection-accent); font-family: var(--mono); font-size: 7px; letter-spacing: .14em; }
+body.home-page .journal-section-title > div { display: grid; gap: 7px; }
 body.home-page .journal-section-title h2 { font-size: 28px; }
+body.home-page .journal-section-note { margin: 0; color: var(--soft-ink); font-size: 11px; line-height: 1.8; }
 body.home-page .home-article-toolbar { background: linear-gradient(90deg, color-mix(in srgb, var(--selection-accent) 5%, transparent), transparent 65%); }
 body.home-page .article-row { position: relative; transition: padding-left .35s ease, background .35s ease, transform .35s ease; }
 body.home-page .article-row::before { content: ''; position: absolute; left: -12px; top: 27px; width: 4px; height: 4px; border-radius: 50%; background: var(--selection-accent); opacity: .5; transition: transform .35s, opacity .35s; }
@@ -216,11 +213,13 @@ body.home-page .newsletter { border: 1px solid #d4d9a834; box-shadow: 0 12px 30p
 @media (max-width:720px) {
   body.home-page .voyage-hero { margin-top: 22px; padding-top: 6px; }
   body.home-page .voyage-hero::before { top: 110px; right: -42px; width: 190px; height: 190px; opacity: .22; }
-  body.home-page .voyage-hero__eyebrow { margin-bottom: 18px; font-size: 8px; }
-  body.home-page .voyage-hero h1 { max-width: 290px; font-size: 33px; }
-  body.home-page .hero-quiet-note { margin-top: 16px; }
+  body.home-page .voyage-hero__eyebrow { margin-bottom: 16px; font-size: 9px; }
+  body.home-page .voyage-hero h1 { max-width: 320px; font-size: 35px; }
+  body.home-page .voyage-hero__description { font-size: 13px; }
   body.home-page .voyage-hero__window { height: 225px; border-width: 5px; box-shadow: 7px 10px 0 rgba(54, 84, 53, .06), 0 16px 26px var(--paper-shadow); }
   body.home-page .voyage-hero__window::after { inset: 7px; }
+  body.home-page .voyage-hero__ticket { left: 8px; bottom: 18px; }
+  body.home-page .hero-line-break { display: none; }
   body.home-page .scene-annotation { right: 16px; top: 18px; }
   body.home-page .journal-content::before { left: -6px; }
   body.home-page .journal-section-title h2 { font-size: 25px; }

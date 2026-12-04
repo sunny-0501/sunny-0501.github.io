@@ -2,32 +2,32 @@
   const posts = site.posts.sort('date', -1).toArray().filter((post) => post.archived !== true);
   const categoryCount = (name) => posts.filter((post) => post.categories.toArray().some((category) => category.name === name)).length;
   const totalWords = posts.reduce((sum, post) => sum + (post.content || '').replace(/<[^>]*>/g, '').replace(/\s+/g, '').length, 0);
+  const homeSummaries = Object.fromEntries((site.data.desk?.notes || []).filter((note) => note.teaser).map((note) => [note.post, note.teaser]));
   const scenes = [
-    { image: '/images/header-landscape.png', title: '草坡', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day' },
-    { image: '/images/meadow-afternoon.jpg', title: '午后', alt: '琪琪躺在草地上，身旁放着收音机', tone: 'meadow' },
-    { image: '/images/sea-flight.jpg', title: '海上', alt: '白龙掠过晴朗的海面', tone: 'sea' },
-    { image: '/images/sea-train.jpg', title: '电车', alt: '千寻和无脸男坐在驶过海面的电车里', tone: 'train' },
-    { image: '/images/hat-shop.jpg', title: '小店', alt: '苏菲坐在摆满帽子的店里', tone: 'shop' }
+    { image: '/images/header-landscape.png', title: '草坡', caption: '草坡上，画还没画完。', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day' },
+    { image: '/images/meadow-afternoon.jpg', title: '午后', caption: '收音机开着，人先躺下了。', alt: '琪琪躺在草地上，身旁放着收音机', tone: 'meadow' },
+    { image: '/images/sea-flight.jpg', title: '海上', caption: '今天的窗外，换成海。', alt: '白龙掠过晴朗的海面', tone: 'sea' },
+    { image: '/images/sea-train.jpg', title: '电车', caption: '这一站，先不下车。', alt: '千寻和无脸男坐在驶过海面的电车里', tone: 'train' },
+    { image: '/images/hat-shop.jpg', title: '小店', caption: '小店里，帽子比客人多。', alt: '苏菲坐在摆满帽子的店里', tone: 'shop' }
   ];
 %>
 <%- partial('_partial/document-start') %>
 <main class="journal-home" id="top" tabindex="-1">
   <section class="voyage-hero" aria-labelledby="homeTitle">
     <div class="voyage-hero__copy">
-      <p class="voyage-hero__eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span><span>春日航行记录 · 2025</span><span class="eyebrow-weather"><i aria-hidden="true"></i>晴朗 / 微风</span></p>
-      <h1 id="homeTitle">你好，我是 sunny。</h1>
-      <p class="voyage-hero__description">白天做产品，下班后写点东西。<br />这里有读书笔记、工作记录，也有一些日常。</p>
-      <div class="hero-quiet-note"><span class="hero-quiet-note__line" aria-hidden="true"></span><p>把值得留下的事情，写成可以慢慢读的纸页。</p></div>
-      <div class="voyage-hero__actions"><a class="journal-button" href="#articles">看文章 <span aria-hidden="true">↓</span></a><button class="journal-text-button" type="button" data-boarding-open hidden>登船画面 <span aria-hidden="true">→</span></button><button class="gust-button" type="button" data-gust hidden aria-label="吹阵风" title="吹阵风"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M2 13h16a3 3 0 1 1-3 3M5 17h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
-      <div class="desk-photos" aria-label="相册预览"><a class="desk-photo desk-photo--back" href="<%- url_for('/gallery/scenes/') %>" aria-label="查看午后草地插画"><img src="<%- url_for('/images/meadow-afternoon.jpg') %>" alt="草地上的琪琪" width="180" height="110" loading="lazy" /><span>午后</span></a><a class="desk-photo desk-photo--front" href="<%- url_for('/gallery/scenes/') %>" aria-label="查看海上电车插画"><img src="<%- url_for('/images/sea-train.jpg') %>" alt="驶过海面的电车" width="180" height="110" loading="lazy" /><span>电车</span></a><span class="desk-photos__pencil" aria-hidden="true"></span></div>
+      <p class="voyage-hero__eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span><span>sunny 的个人手记</span><span class="eyebrow-weather"><i aria-hidden="true"></i>写得不勤，想起来就写</span></p>
+      <h1 id="homeTitle">写点东西，<br />趁还没忘。</h1>
+      <p class="voyage-hero__description">我是 sunny，白天做产品。<br />下班后读几页书，走一段路，再把脑子里<br class="hero-line-break" />没关掉的窗口挪到纸上。</p>
+      <div class="voyage-hero__actions"><a class="journal-button" href="#articles">翻开手记 <span aria-hidden="true">↓</span></a><button class="journal-text-button" type="button" data-boarding-open hidden>登船看看 <span aria-hidden="true">→</span></button><button class="gust-button" type="button" data-gust hidden aria-label="吹阵风" title="吹阵风"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M2 13h16a3 3 0 1 1-3 3M5 17h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+      <div class="desk-photos" aria-label="相册预览"><a class="desk-photo desk-photo--back" href="<%- url_for('/gallery/scenes/') %>" aria-label="查看午后草地插画"><img src="<%- url_for('/images/meadow-afternoon.jpg') %>" alt="草地上的琪琪" width="180" height="110" loading="lazy" /><span>想躺一会儿</span></a><a class="desk-photo desk-photo--front" href="<%- url_for('/gallery/scenes/') %>" aria-label="查看海上电车插画"><img src="<%- url_for('/images/sea-train.jpg') %>" alt="驶过海面的电车" width="180" height="110" loading="lazy" /><span>先不下车</span></a><span class="desk-photos__pencil" aria-hidden="true"></span></div>
     </div>
     <div class="voyage-hero__window" data-scene-window>
-      <% scenes.forEach((scene, index) => { %><img class="voyage-hero__art<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>" width="1280" height="720" loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>"<%- index === 0 ? '' : ' aria-hidden="true"' %> /><% }); %>
+      <% scenes.forEach((scene, index) => { %><img class="voyage-hero__art<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>" data-scene-caption="<%= scene.caption %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>" width="1280" height="720" loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>"<%- index === 0 ? '' : ' aria-hidden="true"' %> /><% }); %>
       <div class="voyage-hero__wash" aria-hidden="true"></div>
       <svg class="scene-swallow" viewBox="0 0 80 40" aria-hidden="true"><path d="M40 27C30 7 7 8 1 5c13 15 23 23 39 22C50 7 73 8 79 5 66 20 56 28 40 27l-7 11 7-5 7 5-7-11Z" fill="currentColor"/></svg>
       <div class="scene-fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="scene-water" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="scene-annotation" aria-hidden="true"><span>SCENE 01</span><i></i><span>风从草坡来</span></div>
+      <div class="scene-annotation" aria-hidden="true"><span>窗外</span><i></i><span data-scene-caption><%= scenes[0].caption %></span></div>
       <span class="journal-stamp" aria-hidden="true">風の便り<small>GHIBLI HOUSEBOAT</small></span>
       <span class="houseboat-breeze" aria-hidden="true"><i></i><i></i><i></i></span>
       <div class="scene-controls" role="group" aria-label="换一张风景" hidden><span class="scene-controls__name" data-scene-name aria-live="polite">草坡</span><div class="scene-controls__frames"><% scenes.forEach((scene, index) => { %><button type="button" data-scene-select="<%= index %>" aria-label="看<%= scene.title %>" aria-pressed="<%= index === 0 ? 'true' : 'false' %>"><img src="<%- url_for(scene.image) %>" alt="" width="44" height="32" loading="lazy" /></button><% }); %></div><button class="scene-controls__shuffle" type="button" data-scene-shuffle aria-label="随机换一张风景" title="随机换一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3M17 13l4 4-4 4M3 17h3c2 0 4-3 6-5m3-4 3-1h3m-4-4 4 4-4 4"/></svg></button></div>
@@ -37,28 +37,29 @@
     <span class="sr-only" data-scene-status role="status"></span>
     <div class="voyage-hero__ticket" aria-hidden="true"><img src="<%- url_for('/images/ghibli-houseboat-logo.svg') %>" alt="" width="44" height="44" /><span>吉卜力画舫<small>GHIBLI HOUSEBOAT</small></span><i>〰</i></div>
   </section>
+  <%- partial('_partial/desk-shelf', { posts: posts }) %>
   <section class="content-layout journal-content" id="articles">
     <div class="articles-column">
-      <div class="journal-section-title"><div><span class="section-kicker">NOTEBOOK / 01</span><h2>最近写的</h2></div><a href="<%- url_for('/archives/') %>">全部文章 <span aria-hidden="true">↗</span></a></div>
+      <div class="journal-section-title"><div><h2>最近写下的</h2><p class="journal-section-note">有时聊工作，有时只是记一段路。</p></div><a href="<%- url_for('/archives/') %>">全部文章 <span aria-hidden="true">↗</span></a></div>
       <div class="home-article-toolbar">
         <nav class="content-tabs" aria-label="按分类浏览文章"><a class="selected" aria-current="true" href="<%- url_for('/') %>" data-filter="all"><span>全部</span><b><%= posts.length %></b></a><a href="<%- url_for('/categories/项目/') %>" data-filter="项目"><span>项目</span><b><%= categoryCount('项目') %></b></a><a href="<%- url_for('/categories/随笔/') %>" data-filter="随笔"><span>随笔</span><b><%= categoryCount('随笔') %></b></a><a href="<%- url_for('/categories/阅读/') %>" data-filter="阅读"><span>阅读</span><b><%= categoryCount('阅读') %></b></a></nav>
         <%- partial('_partial/article-layout-options') %>
       </div>
       <p class="journal-count filter-hint" id="filterHint" aria-live="polite">共 <%= posts.length %> 篇文章</p>
-      <div class="article-list" id="articleList"><%- partial('_partial/article-row', { posts: posts }) %></div>
+      <div class="article-list" id="articleList"><%- partial('_partial/article-row', { posts: posts, summaries: homeSummaries }) %></div>
       <p class="empty-state" id="emptyState" hidden>没有找到匹配的文章。</p>
     </div>
     <aside class="sidebar journal-sidebar">
       <section class="sidebar-card profile-card">
         <div class="profile-avatar"><img src="<%- url_for('/images/avatar.png') %>" alt="sunny 的头像" width="112" height="112" loading="lazy" /></div>
-        <div class="profile-identity"><h2>sunny</h2><span>产品 · 阅读 · 日常</span><p>这个博客用来整理笔记，<br />也记下平时想说的话。</p></div>
-        <a class="profile-more" href="<%- url_for('/explore/') %>">关于我 <span aria-hidden="true">↗</span></a>
+        <div class="profile-identity"><h2>sunny</h2><span>做产品，也爱绕路</span><p>这里没有日更计划。<br />想起什么，就添上一笔。</p></div>
+        <a class="profile-more" href="<%- url_for('/explore/') %>">认识一下 <span aria-hidden="true">↗</span></a>
         <div class="site-stats"><div><strong><%= posts.length %></strong><span>篇文章</span></div><div><strong><%= totalWords.toLocaleString('zh-CN') %></strong><span>字</span></div></div>
       </section>
       <%- partial('_partial/photo-pile') %>
     </aside>
   </section>
   <section class="journal-wander" id="voyage" aria-label="随风漫游"><%- partial('_partial/voyage') %></section>
-  <section class="newsletter" id="newsletter"><div><h2>有更新时，RSS 见。</h2><p>把订阅地址加进你常用的阅读器。</p></div><a class="read-link newsletter-link" href="<%- url_for('/rss/') %>">订阅 RSS <span aria-hidden="true">↗</span></a><%- partial('_partial/houseboat-vignette') %></section>
+  <section class="newsletter" id="newsletter"><div><h2>有新文章，阅读器里见。</h2><p>把 RSS 放进阅读器。这里一更新，那边就能读到。</p></div><a class="read-link newsletter-link" href="<%- url_for('/rss/') %>">订阅 RSS <span aria-hidden="true">↗</span></a><%- partial('_partial/houseboat-vignette') %></section>
 </main>
 <%- partial('_partial/document-end') %>

@@ -34,6 +34,8 @@
       const label = choices[index].getAttribute('aria-label').replace(/^看/, '');
       const caption = hero.querySelector('[data-scene-name]');
       if (caption) caption.textContent = label;
+      const annotation = hero.querySelector('[data-scene-caption]:not(img)');
+      if (annotation) annotation.textContent = picture.dataset.sceneCaption;
       sceneWindow.dataset.tone = picture.dataset.sceneTone;
       current = index;
       if (sceneStatus) sceneStatus.textContent = '';
@@ -91,6 +93,19 @@
       }));
     }, { passive: true });
     sceneWindow.addEventListener('pointerleave', resetParallax, { passive: true });
+  }
+  const notepad = document.querySelector('[data-desk-notepad]');
+  const notes = [...(notepad?.querySelectorAll('[data-desk-note]') || [])];
+  const nextNote = notepad?.querySelector('[data-desk-next]');
+  if (notes.length > 1 && nextNote) {
+    let noteIndex = 0;
+    nextNote.hidden = false;
+    nextNote.addEventListener('click', () => {
+      noteIndex = (noteIndex + 1) % notes.length;
+      notes.forEach((note, index) => { note.hidden = index !== noteIndex; });
+      const count = notepad.querySelector('[data-desk-count]');
+      if (count) count.textContent = `${noteIndex + 1} / ${notes.length}`;
+    });
   }
   const pile = document.querySelector('[data-photo-pile]');
   const stack = pile?.querySelector('.photo-pile__stack');

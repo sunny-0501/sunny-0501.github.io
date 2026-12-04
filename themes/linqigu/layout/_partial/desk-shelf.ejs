@@ -1,0 +1,48 @@
+<%
+  const deskData = site.data.desk || {};
+  const deskNotes = (Array.isArray(deskData.notes) ? deskData.notes : [])
+    .map((note) => ({ ...note, article: posts.find((post) => String(post.source || '').split('/').pop() === note.post) }))
+    .filter((note) => note.article);
+  const deskTopics = [
+    { category: '项目', title: '产品笔记', color: 'green' },
+    { category: '阅读', title: '读过几页', color: 'blue' },
+    { category: '随笔', title: '日常小事', color: 'ochre' }
+  ].map((topic) => ({ ...topic, count: posts.filter((post) => post.categories.toArray().some((category) => category.name === topic.category)).length }));
+%>
+<section class="desk-shelf" aria-label="桌边的小东西">
+  <% if (deskNotes.length) { %>
+  <section class="desk-notepad" data-desk-notepad aria-labelledby="deskNoteTitle">
+    <header class="desk-notepad__header">
+      <h2 id="deskNoteTitle">写在页边</h2>
+      <div class="desk-notepad__tools"><span data-desk-count><%= deskNotes.length > 1 ? '1 / ' + deskNotes.length : '一页便笺' %></span><button type="button" data-desk-next hidden aria-controls="deskNotes">换一页 <span aria-hidden="true">↻</span></button></div>
+    </header>
+    <div class="desk-notepad__pages" id="deskNotes" aria-live="polite" aria-atomic="true">
+      <% deskNotes.forEach((note, index) => { %>
+      <article class="desk-notepad__page" data-desk-note<%- index ? ' hidden' : '' %>>
+        <h3><%= note.title %></h3>
+        <p><%= note.text %></p>
+        <a href="<%- url_for(note.article.path) %>"><%= note.link %><span aria-hidden="true">↗</span></a>
+      </article>
+      <% }); %>
+    </div>
+    <span class="desk-notepad__clip" aria-hidden="true"></span>
+  </section>
+  <% } %>
+  <nav class="desk-books" aria-label="按话题翻文章">
+    <h2>从哪一页翻起？</h2>
+    <div class="desk-books__row">
+      <% deskTopics.forEach((topic) => { %>
+      <a class="desk-book desk-book--<%= topic.color %>" href="<%- url_for('/categories/' + topic.category + '/') %>" aria-label="<%= topic.title %>，<%= topic.category %>分类，共 <%= topic.count %> 篇文章"><span class="desk-book__category"><%= topic.category %></span><strong><%= topic.title %></strong><small><%= topic.count %> 篇</small></a>
+      <% }); %>
+      <svg class="desk-books__cat" viewBox="0 0 104 60" fill="none" aria-hidden="true"><path d="M88 43c18-3 16-18 5-17-7 1-2 10-7 10" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M26 48c-10 0-17-7-17-17L7 10l13 8 12-9 3 16c9-10 45-7 49 8 5 17-12 19-28 19L26 48Z" fill="currentColor"/><path d="m14 30 4 2 4-3m5-1 4 2 3-3" stroke="#e9e3c7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m23 36 2 1 2-2" stroke="#c7b99b" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <p>正事、闲事，分开放着。</p>
+  </nav>
+  <a class="desk-letter" href="<%- url_for('/links/#guestbook') %>">
+    <span class="desk-letter__to">给 sunny</span>
+    <svg class="desk-letter__stamp" viewBox="0 0 42 48" fill="none" aria-hidden="true"><path d="M3 2h36v44H3z" stroke="currentColor" stroke-width="3" stroke-dasharray="2 3"/><path d="M11 31h22l-5 6H16l-5-6Zm10-3V11L12 28h9Zm4 0V17l7 11h-7Z" stroke="currentColor" stroke-linejoin="round"/><circle cx="30" cy="12" r="3" fill="currentColor" opacity=".4"/></svg>
+    <strong>来都来了，<br />留句话吧。</strong>
+    <p>读到哪儿想插一句，<br />就从这里说。</p>
+    <span class="desk-letter__open">打开留言簿 <span aria-hidden="true">↗</span></span>
+  </a>
+</section>

@@ -13,6 +13,7 @@
 | 登船画面 | `themes/linqigu/layout/_partial/boarding.ejs`、`source/css/boarding.css`、`source/js/boarding.js` |
 | 场景切换、吹风与翻照片 | `themes/linqigu/layout/index.ejs`、`layout/_partial/photo-pile.ejs`、`source/css/playful.css`、`source/js/playful.js` |
 | 图集封面与照片互动 | `themes/linqigu/layout/gallery.ejs`、`gallery-album.ejs`、`source/css/gallery-play.css`、`source/js/gallery-play.js` |
+| 首页桌边便笺、话题书架与留言信封 | `source/_data/desk.yml`、`themes/linqigu/layout/_partial/desk-shelf.ejs`、`themes/linqigu/source/css/desk.css` |
 
 表中 CSS、JS 的 `source/` 均位于 `themes/linqigu/` 下。原有 `site.js` 继续负责搜索、首页分类筛选、列表/网格、外观设置和 GitHub 留言跳转；`archive.js` 继续负责归档页的分类与标签切换。
 
@@ -38,6 +39,12 @@
 
 新增四张官方剧照和压缩说明见 [image-sources.md](image-sources.md)。图集数据仍统一在 `source/_data/gallery.yml`，新增 `/gallery/scenes/` 展示这四张图片。
 
+## 首页的桌边便笺
+
+编辑 `source/_data/desk.yml` 中的 `notes`：`title` 是便笺标题，`text` 是短文，`post` 填 `source/_posts/` 下对应文章的文件名，`link` 是阅读入口文字，`teaser` 是首页文章列表的导语。它们是围绕文章另写的文字，不作为原文引语，也不改文章正文与阅读时长。便笺只关联未归档且仍存在的文章；无脚本时显示第一页，启用脚本后可循环换页。
+
+旁边的三本书是项目、阅读、随笔分类的入口，篇数随文章更新。信封指向 `/links/#guestbook`。窗景切换时，图片上的短句同步更新。新样式仅在首页加载，明暗主题和减少动态效果设置继续生效。
+
 ## 码头信箱与旧地址
 
 留言位于 `/links/#guestbook`，以默认折叠的信箱附属于友链页；通过该锚点进入时自动展开。表单先打开已填写标题和正文的 GitHub 新建 Issue 页面，用户登录并确认后才会公开发布，本站没有新增留言数据库。无 JavaScript 时仍通过表单直接前往 GitHub。
@@ -55,3 +62,5 @@
 2026-11-28：删去首页重复的欢迎语、主题导航、最新文章横条与底部快捷入口，缩短头图、文章行和区块间距；友链列表放到随机访问前。界面说明改用简短直白的表达，减少口号、英日文副标题与重复旁白。正文文章未修改。构建通过，35 个页面与宽度组合（320–1920px）无横向溢出；筛选、布局切换、搜索、随机访问、复制、留言草稿和入站重播复核通过。
 
 同日增加图片与互动：四张压缩后的官方剧照、五场景头图、吹风纸飞机、侧栏翻照片、友链配图与信封展开、登船盖章退场、图库底片选封面、显影和打乱。30 个页面与尺寸组合（320–1920px）无溢出或本地图片失效；新交互与原筛选、搜索、灯箱、留言和随机访问通过浏览器验证，减少动态效果下活动动画数为零。连续点选与图片加载失败也已验证回退。
+
+本轮丰富首页：加入四页可换便笺、话题书脊、小猫与留言信封；重写首页介绍、列表导语、窗景短句与页尾说明。干净构建、脚本语法和差异空白检查通过。28 个 HTML、16 个 CSS 共核对 1,685 个本地引用与 129 个锚点，均有效。浏览器覆盖 320、360、390、768、1024、1440、1920px 的列表和网格，以及友链页、深色和无脚本状态，共 18 组布局、88 项检查；无内容溢出、失效本地图片或脚本异常。便笺四页切换高度一致，键盘 Enter、窗景说明同步、分类筛选、信封展开留言与减少动态效果验证通过。
