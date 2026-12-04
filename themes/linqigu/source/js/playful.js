@@ -70,6 +70,28 @@
       });
     }
   }
+  if (sceneWindow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let parallaxFrame = 0;
+    const resetParallax = () => {
+      window.cancelAnimationFrame(parallaxFrame);
+      parallaxFrame = window.requestAnimationFrame(() => pictures.forEach((picture) => {
+        picture.style.setProperty('--drift-x', '0px');
+        picture.style.setProperty('--drift-y', '0px');
+      }));
+    };
+    sceneWindow.addEventListener('pointermove', (event) => {
+      if (!allowed()) return;
+      const bounds = sceneWindow.getBoundingClientRect();
+      const x = ((event.clientX - bounds.left) / bounds.width - .5) * 10;
+      const y = ((event.clientY - bounds.top) / bounds.height - .5) * 7;
+      window.cancelAnimationFrame(parallaxFrame);
+      parallaxFrame = window.requestAnimationFrame(() => pictures.forEach((picture) => {
+        picture.style.setProperty('--drift-x', `${x.toFixed(2)}px`);
+        picture.style.setProperty('--drift-y', `${y.toFixed(2)}px`);
+      }));
+    }, { passive: true });
+    sceneWindow.addEventListener('pointerleave', resetParallax, { passive: true });
+  }
   const pile = document.querySelector('[data-photo-pile]');
   const stack = pile?.querySelector('.photo-pile__stack');
   const flip = pile?.querySelector('[data-pile-next]');
