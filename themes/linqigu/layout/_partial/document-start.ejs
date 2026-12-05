@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="<%- url_for('/css/playful.css') %>?v=desk-v3" />
     <% if (is_home()) { %><link rel="stylesheet" href="<%- url_for('/css/desk.css') %>?v=desk-v1" /><% } %>
     <link rel="stylesheet" href="<%- url_for('/css/gallery-play.css') %>?v=playful-v1" />
+    <link rel="stylesheet" href="<%- url_for('/css/navigation.css') %>?v=wide-nav-v1" />
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
   <body class="<%= is_home() ? 'home-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">
@@ -56,5 +57,7 @@
       <button class="lightbox__close" type="button" data-lightbox-close aria-label="关闭图片">×</button>
       <figure><img id="lightboxImage" alt="" /><figcaption id="lightboxCaption"></figcaption></figure>
     </dialog>
+    <div class="site-header-bar">
+      <div class="site-shell"><%- partial('_partial/header') %></div>
+    </div>
     <div class="site-shell">
-      <%- partial('_partial/header') %>

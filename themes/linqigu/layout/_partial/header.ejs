@@ -47,6 +47,7 @@
         <a class="<%= item.active ? 'active' : '' %>" href="<%- url_for(item.path) %>"<%- item.current ? ' aria-current="page"' : '' %>><%- item.label %></a>
       <% } %>
     <% }); %>
+    <span class="nav-indicator" data-nav-indicator aria-hidden="true" hidden></span>
   </nav>
   <div class="header-actions">
     <a class="github-link" href="https://github.com/sunny-0501" target="_blank" rel="noreferrer">GitHub <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>

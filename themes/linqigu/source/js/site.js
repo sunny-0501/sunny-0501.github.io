@@ -695,11 +695,12 @@
   const readingProgress = document.querySelector('#readingProgressBar');
   const articleContent = document.querySelector('.article-content');
   const siteHeader = document.querySelector('.site-header');
+  const headerBar = document.querySelector('.site-header-bar') || siteHeader;
   const syncHeaderHeight = () => {
-    if (siteHeader) document.documentElement.style.setProperty('--site-header-height', `${Math.ceil(siteHeader.getBoundingClientRect().height)}px`);
+    if (headerBar) document.documentElement.style.setProperty('--site-header-height', `${Math.ceil(headerBar.getBoundingClientRect().height)}px`);
   };
   syncHeaderHeight();
-  if (siteHeader && 'ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(siteHeader);
+  if (headerBar && 'ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(headerBar);
   let scrollTicking = false;
   let articleStart = 0;
   let articleDistance = 1;
@@ -720,6 +721,7 @@
     setClass(backToTop, 'is-visible', scrollTop > 520);
     if (backToTop) backToTop.inert = scrollTop <= 520;
     setClass(siteHeader, 'navbar-sticky-shadow', scrollTop > 14);
+    setClass(headerBar, 'is-scrolled', scrollTop > 14);
     if (readingProgress && articleContent) {
       const progress = Math.min(1, Math.max(0, (scrollTop - articleStart + window.innerHeight * .35) / articleDistance));
       readingProgress.style.transform = `scaleX(${progress})`;
