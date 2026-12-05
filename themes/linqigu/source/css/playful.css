@@ -158,7 +158,6 @@ body.home-page {
   background-image: radial-gradient(circle at 86% 7%, rgba(232, 198, 119, .2), transparent 23rem), radial-gradient(circle at 4% 42%, rgba(145, 185, 166, .13), transparent 25rem), url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23554825' opacity='.035' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
 }
 body.home-page .site-shell { max-width: 1320px; }
-body.home-page .site-header { position: relative; }
 body.home-page .site-header::after { content: ''; position: absolute; right: 0; bottom: -3px; width: 54px; height: 5px; border-top: 1px solid var(--selection-accent); border-radius: 50%; opacity: .7; transform: rotate(-5deg); }
 body.home-page .voyage-hero { min-height: 400px; margin-top: 24px; padding: 16px 0 28px; gap: clamp(28px, 5vw, 76px); }
 body.home-page .voyage-hero::before { content: ''; position: absolute; z-index: -1; top: -24px; right: 7%; width: clamp(170px, 22vw, 290px); height: clamp(170px, 22vw, 290px); border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fff8d9 0 16%, #f2d987 17% 43%, #e8c46e 44% 61%, transparent 62%); opacity: .3; filter: blur(.2px); pointer-events: none; }

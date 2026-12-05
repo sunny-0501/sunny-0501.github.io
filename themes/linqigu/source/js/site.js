@@ -695,6 +695,11 @@
   const readingProgress = document.querySelector('#readingProgressBar');
   const articleContent = document.querySelector('.article-content');
   const siteHeader = document.querySelector('.site-header');
+  const syncHeaderHeight = () => {
+    if (siteHeader) document.documentElement.style.setProperty('--site-header-height', `${Math.ceil(siteHeader.getBoundingClientRect().height)}px`);
+  };
+  syncHeaderHeight();
+  if (siteHeader && 'ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(siteHeader);
   let scrollTicking = false;
   let articleStart = 0;
   let articleDistance = 1;
@@ -734,6 +739,7 @@
   refreshArticleMetrics();
   window.addEventListener('scroll', requestScrollUpdate, { passive: true });
   window.addEventListener('resize', () => {
+    syncHeaderHeight();
     refreshArticleMetrics();
     requestScrollUpdate();
   });

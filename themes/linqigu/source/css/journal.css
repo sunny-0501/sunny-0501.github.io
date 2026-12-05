@@ -1,5 +1,6 @@
 /* A quiet illustrated travel journal: shared foundations and page compositions. */
 :root { --theme-hue: 148; --accent-hue: 43; }
+html { scroll-padding-top: calc(var(--site-header-height, 100px) + 12px); }
 body {
   --dashboard-bg: color-mix(in srgb, hsl(var(--theme-hue) 25% 91%) 12%, #f8f5ec);
   --card: #fffdf7;
@@ -27,11 +28,12 @@ button, a, input, textarea, summary { -webkit-tap-highlight-color: transparent; 
 main[tabindex='-1']:focus { outline: none; }
 body .site-shell { max-width: 1480px; padding: 0 40px; }
 body .site-shell .site-header {
-  position: relative; top: 0; display: flex; flex-wrap: nowrap; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; display: flex; flex-wrap: nowrap; justify-content: space-between;
   min-height: 78px; height: auto; margin: 0; padding: 12px 0; gap: 24px;
   border: 0; border-bottom: 1px solid var(--card-border); border-radius: 0;
-  background: transparent; box-shadow: none; transform: none; backdrop-filter: none;
+  background: var(--dashboard-bg); box-shadow: none; transform: none; backdrop-filter: none;
 }
+body.dark.home-page .site-header { background: var(--dashboard-bg); }
 .site-header .brand { gap: 10px; }
 .site-header .brand-logo { width: 46px; height: 46px; max-width: 46px; max-height: 46px; flex-basis: 46px; border: 0; box-shadow: none; background: transparent; }
 .site-header .brand-wordmark { font-family: var(--serif); font-size: 23px; font-weight: 700; letter-spacing: .06em; }
