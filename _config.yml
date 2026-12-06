@@ -3,9 +3,9 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: 晴空航志
-subtitle: 给每一次抬头，一个理由。
-description: 晴空航志 Aeronote，一本关于飞机、飞行原理与云端观察的航空博客。和好奇心一起巡航。
+title: 吉卜力画舫
+subtitle: ''
+description: 吉卜力画舫，一个关于产品、阅读与日常观察的个人博客。
 keywords:
 author: sunny
 language: zh-CN
@@ -112,7 +112,7 @@ ignore:
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: aeronote
+theme: linqigu
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
