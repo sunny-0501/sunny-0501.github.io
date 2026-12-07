@@ -51,7 +51,6 @@
   const applyWind = (rawIntensity) => {
     if (!windLayer) return;
     const intensity = Math.round(Math.max(0, Math.min(100, Number(rawIntensity) || 0)) / 10) * 10;
-    document.documentElement.style.setProperty('--motion-scale', String(intensity / 100));
     createWind(intensity);
     const opacity = .12 + intensity / 100 * .55;
     windLayer.querySelectorAll('.wind-streak').forEach((streak) => {
@@ -63,6 +62,7 @@
   };
   window.addEventListener('resize', () => applyWind(windIntensity?.value ?? 60), { passive: true });
   let activeCategory = 'all';
+  let revealObserver;
 
   const applyMotionPreference = () => {
     const wasReduced = document.documentElement.dataset.motion === 'reduced';
@@ -72,6 +72,8 @@
     if (windIntensity) windIntensity.disabled = motionMedia.matches;
     applyWind(windIntensity?.value ?? 60);
     if (isReduced && !wasReduced) {
+      revealObserver?.disconnect();
+      document.querySelectorAll('.reveal-pending').forEach((element) => element.classList.remove('reveal-pending'));
       document.getAnimations().forEach((animation) => animation.cancel());
     }
   };
@@ -620,6 +622,8 @@
       const wasHidden = row.hidden;
       row.hidden = !show;
       if (show) {
+        revealObserver?.unobserve(row);
+        row.classList.remove('reveal-pending');
         if (wasHidden && !reducedMotion.matches) {
           row.getAnimations().forEach((animation) => animation.cancel());
           row.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
@@ -700,7 +704,6 @@
   let scrollTicking = false;
   let articleStart = 0;
   let articleDistance = 1;
-  let pageDistance = 1;
 
   const setClass = (element, className, enabled) => {
     if (!element || element.classList.contains(className) === enabled) return;
@@ -708,7 +711,6 @@
   };
 
   const refreshArticleMetrics = () => {
-    pageDistance = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
     if (!articleContent) return;
     articleStart = articleContent.getBoundingClientRect().top + window.scrollY;
     articleDistance = Math.max(articleContent.offsetHeight - window.innerHeight * .65, 1);
@@ -718,7 +720,6 @@
     const scrollTop = window.scrollY;
     setClass(backToTop, 'is-visible', scrollTop > 520);
     if (backToTop) backToTop.inert = scrollTop <= 520;
-    backToTop?.style.setProperty('--page-progress', String(Math.min(1, Math.max(0, scrollTop / pageDistance))));
     setClass(siteHeader, 'navbar-sticky-shadow', scrollTop > 14);
     setClass(headerBar, 'is-scrolled', scrollTop > 14);
     if (readingProgress && articleContent) {
@@ -734,8 +735,8 @@
     requestAnimationFrame(updateScrollInterface);
   };
 
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(() => { refreshArticleMetrics(); requestScrollUpdate(); }).observe(document.body);
+  if (articleContent && 'ResizeObserver' in window) {
+    new ResizeObserver(() => { refreshArticleMetrics(); requestScrollUpdate(); }).observe(articleContent);
   }
   refreshArticleMetrics();
   window.addEventListener('scroll', requestScrollUpdate, { passive: true });
@@ -768,8 +769,33 @@
     tocHeadings.forEach((heading) => observer.observe(heading));
   }
 
-  // Content remains visible; motion is reserved for arrival and direct interactions.
+  // Reveal navigational cards once; article text always stays visible.
+  const revealSelector = '.article-row, .taxonomy-card, .explore-card, .link-card, .gallery-card, .post-nav-card';
+  if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('reveal-pending');
+        if (!reducedMotion.matches) {
+          entry.target.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
+        }
+        revealObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px 40px 0px', threshold: 0 });
+    document.querySelectorAll(revealSelector).forEach((element) => {
+      if (element.getBoundingClientRect().top < window.innerHeight || element.hidden) return;
+      element.classList.add('reveal-pending');
+      revealObserver.observe(element);
+    });
+  }
   window.addEventListener('pageshow', () => {
+    document.querySelectorAll('.reveal-pending').forEach((element) => {
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        element.classList.remove('reveal-pending');
+        revealObserver?.unobserve(element);
+      }
+    });
     refreshArticleMetrics();
     requestScrollUpdate();
   });
