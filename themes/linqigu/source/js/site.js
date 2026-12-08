@@ -701,6 +701,173 @@
   };
   syncHeaderHeight();
   if (headerBar && 'ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(headerBar);
+  const readingEntry = document.querySelector('[data-reading-entry]');
+  const readingShelf = document.querySelector('[data-reading-shelf]');
+  const readingSave = document.querySelector('[data-reading-save]');
+  const readingSaveLabel = document.querySelector('[data-reading-save-label]');
+  const readingResume = document.querySelector('[data-reading-resume]');
+  const readingStatus = document.querySelector('[data-reading-status]');
+  const readingListKey = 'houseboat-reading-list-v1';
+  const readingHistoryKey = 'houseboat-reading-history-v1';
+  const readReadingArray = (key) => {
+    try {
+      const value = JSON.parse(storage.getItem(key) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch { return []; }
+  };
+  const safeReadingUrl = (value) => {
+    try {
+      const url = new URL(value, window.location.origin);
+      return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : null;
+    } catch { return null; }
+  };
+  const normalizeReadingItem = (item) => {
+    const url = safeReadingUrl(item?.url);
+    if (!url || !item?.title) return null;
+    return {
+      url,
+      title: String(item.title).slice(0, 160),
+      category: String(item.category || '随笔').slice(0, 30),
+      date: String(item.date || '').slice(0, 20),
+      minutes: Math.max(1, Number(item.minutes) || 1),
+      progress: Math.max(0, Math.min(1, Number(item.progress) || 0)),
+      lastReadAt: Number(item.lastReadAt) || 0,
+    };
+  };
+  let readingList = readReadingArray(readingListKey).map(normalizeReadingItem).filter(Boolean);
+  let readingHistory = readReadingArray(readingHistoryKey).map(normalizeReadingItem).filter(Boolean);
+  const currentReading = readingEntry ? normalizeReadingItem({
+    url: readingEntry.dataset.readingUrl,
+    title: readingEntry.dataset.readingTitle,
+    category: readingEntry.dataset.readingCategory,
+    date: readingEntry.dataset.readingDate,
+    minutes: readingEntry.dataset.readingMinutes,
+  }) : null;
+  const writeReadingArray = (key, entries) => storage.setItem(key, JSON.stringify(entries));
+  const readingHistoryFor = (url) => readingHistory.find((item) => item.url === url);
+  let currentReadingProgress = currentReading ? (readingHistoryFor(currentReading.url)?.progress || 0) : 0;
+  const updateReadingTools = () => {
+    if (!currentReading || !readingSave) return;
+    const saved = readingList.some((item) => item.url === currentReading.url);
+    readingSave.setAttribute('aria-pressed', String(saved));
+    readingSave.classList.toggle('is-saved', saved);
+    if (readingSaveLabel) readingSaveLabel.textContent = saved ? '移出阅读清单' : '加入阅读清单';
+    if (readingStatus) readingStatus.textContent = saved ? '已放进阅读清单，可以去“我的”里继续阅读。' : '读到喜欢的文章，可以先放进清单。';
+    if (readingResume) {
+      const canResume = currentReadingProgress >= .05 && currentReadingProgress < .96;
+      readingResume.hidden = !canResume;
+      if (canResume) readingResume.textContent = `继续上次阅读 · ${Math.round(currentReadingProgress * 100)}%`;
+    }
+  };
+  const makeReadingCard = (item, removable) => {
+    const card = document.createElement('article');
+    card.className = 'reading-card';
+    const link = document.createElement('a');
+    link.className = 'reading-card__link';
+    link.href = item.url;
+    const meta = document.createElement('span');
+    meta.className = 'reading-card__meta';
+    meta.textContent = [item.category, item.date, `${item.minutes} 分钟`].filter(Boolean).join(' · ');
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    link.append(meta, title);
+    card.append(link);
+    if (item.progress > 0) {
+      const progress = document.createElement('div');
+      progress.className = 'reading-card__progress';
+      progress.setAttribute('aria-label', `已读 ${Math.round(item.progress * 100)}%`);
+      const bar = document.createElement('span');
+      bar.style.width = `${Math.round(item.progress * 100)}%`;
+      progress.append(bar);
+      card.append(progress);
+    }
+    if (removable) {
+      const remove = document.createElement('button');
+      remove.className = 'reading-card__remove';
+      remove.type = 'button';
+      remove.textContent = '移除';
+      remove.setAttribute('aria-label', `从阅读清单移除：${item.title}`);
+      remove.addEventListener('click', () => {
+        readingList = readingList.filter((entry) => entry.url !== item.url);
+        writeReadingArray(readingListKey, readingList);
+        updateReadingTools();
+        renderReadingShelf();
+      });
+      card.append(remove);
+    }
+    return card;
+  };
+  function renderReadingShelf() {
+    if (!readingShelf) return;
+    const list = readingShelf.querySelector('[data-reading-list]');
+    const history = readingShelf.querySelector('[data-reading-history]');
+    const summary = readingShelf.querySelector('[data-reading-shelf-summary]');
+    if (summary) summary.textContent = readingList.length ? `已收藏 ${readingList.length} 篇，记录只保存在当前浏览器。` : '把想读的文章留在这里。';
+    if (list) {
+      list.replaceChildren();
+      if (!readingList.length) {
+        const empty = document.createElement('p');
+        empty.className = 'reading-shelf__empty';
+        empty.textContent = '还没有收藏文章，遇到想慢慢读的内容就先加入清单。';
+        list.append(empty);
+      } else readingList.forEach((item) => list.append(makeReadingCard(item, true)));
+    }
+    if (history) {
+      history.replaceChildren();
+      const recent = readingHistory.slice().sort((first, second) => second.lastReadAt - first.lastReadAt).slice(0, 5);
+      if (!recent.length) {
+        const empty = document.createElement('p');
+        empty.className = 'reading-shelf__empty';
+        empty.textContent = '打开一篇文章后，这里会留下最近的阅读足迹。';
+        history.append(empty);
+      } else recent.forEach((item) => history.append(makeReadingCard(item, false)));
+    }
+  }
+  readingSave?.addEventListener('click', () => {
+    if (!currentReading) return;
+    const saved = readingList.some((item) => item.url === currentReading.url);
+    readingList = saved ? readingList.filter((item) => item.url !== currentReading.url) : [currentReading, ...readingList.filter((item) => item.url !== currentReading.url)].slice(0, 30);
+    writeReadingArray(readingListKey, readingList);
+    updateReadingTools();
+    renderReadingShelf();
+  });
+  readingResume?.addEventListener('click', () => {
+    if (!currentReading || !currentReadingProgress) return;
+    const target = Math.max(0, articleStart + currentReadingProgress * articleDistance - window.innerHeight * .35);
+    window.scrollTo({ top: target, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  });
+  renderReadingShelf();
+  updateReadingTools();
+  if (currentReading && !readingHistoryFor(currentReading.url)) {
+    readingHistory = [{ ...currentReading, lastReadAt: Date.now() }, ...readingHistory].slice(0, 12);
+    writeReadingArray(readingHistoryKey, readingHistory);
+    renderReadingShelf();
+  }
+  if (currentReading) {
+    readingHistory = readingHistory.map((item) => item.url === currentReading.url ? { ...item, title: currentReading.title, category: currentReading.category, date: currentReading.date, minutes: currentReading.minutes } : item);
+  }
+  updateReadingTools();
+  let readingSaveTimer = null;
+  let lastSavedReadingProgress = currentReadingProgress;
+  let latestReadingProgress = currentReadingProgress;
+  let hasReadScroll = window.scrollY > 0;
+  const rememberReadingProgress = (progress) => {
+    if (!currentReading || Math.abs(progress - lastSavedReadingProgress) < .015 && (progress < .96 || lastSavedReadingProgress >= .96)) return;
+    lastSavedReadingProgress = progress;
+    readingHistory = [{ ...currentReading, progress, lastReadAt: Date.now() }, ...readingHistory.filter((item) => item.url !== currentReading.url)].slice(0, 12);
+    writeReadingArray(readingHistoryKey, readingHistory);
+    currentReadingProgress = progress;
+    updateReadingTools();
+  };
+  const scheduleReadingProgress = (progress) => {
+    latestReadingProgress = progress;
+    window.clearTimeout(readingSaveTimer);
+    readingSaveTimer = window.setTimeout(() => rememberReadingProgress(progress), 260);
+  };
+  window.addEventListener('pagehide', () => {
+    window.clearTimeout(readingSaveTimer);
+    if (hasReadScroll) rememberReadingProgress(latestReadingProgress);
+  });
   let scrollTicking = false;
   let articleStart = 0;
   let articleDistance = 1;
@@ -725,6 +892,7 @@
     if (readingProgress && articleContent) {
       const progress = Math.min(1, Math.max(0, (scrollTop - articleStart + window.innerHeight * .35) / articleDistance));
       readingProgress.style.transform = `scaleX(${progress})`;
+      if (hasReadScroll) scheduleReadingProgress(progress);
     }
     scrollTicking = false;
   };
@@ -740,6 +908,7 @@
   }
   refreshArticleMetrics();
   window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+  window.addEventListener('scroll', () => { hasReadScroll = true; requestScrollUpdate(); }, { passive: true });
   window.addEventListener('resize', () => {
     syncHeaderHeight();
     refreshArticleMetrics();

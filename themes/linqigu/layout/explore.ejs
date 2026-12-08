@@ -15,6 +15,22 @@
       </div>
     </section>
     <%- partial('_partial/explore-portals') %>
+    <section class="reading-shelf" data-reading-shelf aria-labelledby="readingShelfTitle">
+      <header class="reading-shelf__heading">
+        <div><p class="mini-heading">本地阅读记录</p><h2 id="readingShelfTitle">我的阅读清单</h2></div>
+        <p data-reading-shelf-summary>把想读的文章留在这里。</p>
+      </header>
+      <div class="reading-shelf__columns">
+        <section class="reading-shelf__column" aria-labelledby="readingListTitle">
+          <h3 id="readingListTitle">稍后再读</h3>
+          <div class="reading-shelf__list" data-reading-list><p class="reading-shelf__empty">还没有收藏文章，遇到想慢慢读的内容就先加入清单。</p></div>
+        </section>
+        <section class="reading-shelf__column" aria-labelledby="readingHistoryTitle">
+          <h3 id="readingHistoryTitle">最近读过</h3>
+          <div class="reading-shelf__list" data-reading-history><p class="reading-shelf__empty">打开一篇文章后，这里会留下最近的阅读足迹。</p></div>
+        </section>
+      </div>
+    </section>
     <div class="explore-about-grid">
       <article class="explore-writing" aria-labelledby="exploreWritingTitle">
         <h2 id="exploreWritingTitle">关于这个博客</h2>

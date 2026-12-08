@@ -10,7 +10,7 @@
   const olderPost = currentIndex >= 0 && currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 %>
 <%- partial('_partial/document-start') %>
-<main class="inner-page article-detail-page" id="top">
+<main class="inner-page article-detail-page" id="top" data-reading-entry data-reading-url="<%- url_for(page.path) %>" data-reading-title="<%= page.title %>" data-reading-category="<%= category %>" data-reading-date="<%= date(page.date, 'YYYY.MM.DD') %>" data-reading-minutes="<%= readingMinutes %>">
   <div class="status-bar"><span>文章详情</span><strong><%= category %></strong><a class="status-bar__back" href="<%- url_for('/archives/') %>">← 返回文章列表</a></div>
   <div class="article-detail-layout">
       <section class="article-cover" style="--article-cover: url('<%- url_for(page.cover || '/images/header-landscape.png') %>')" aria-label="文章封面">
@@ -36,6 +36,12 @@
           <%- tocHtml %>
         </nav>
       <% } %>
+      <div class="article-rail-card article-reading-tools">
+        <p class="mini-heading">阅读工具</p>
+        <button class="reading-save" type="button" data-reading-save aria-pressed="false"><span data-reading-save-label>加入阅读清单</span><span aria-hidden="true">＋</span></button>
+        <button class="reading-resume" type="button" data-reading-resume hidden>继续上次阅读</button>
+        <p class="reading-tool-status" data-reading-status role="status" aria-live="polite">读到喜欢的文章，可以先放进清单。</p>
+      </div>
       <a class="article-rail-card article-rss" href="<%- url_for('/atom.xml') %>">
         <span>订阅更新</span><strong>RSS ↗</strong>
       </a>
