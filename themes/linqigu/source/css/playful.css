@@ -79,7 +79,7 @@ body.gallery-view .gallery-album-list { grid-template-columns: repeat(auto-fit, 
 body.wind-on .newsletter::before { animation: newsletter-tide 12s ease-in-out infinite; }
 body.wind-on .newsletter .houseboat-vignette__boat { animation: playful-boat 5s ease-in-out infinite; }
 body.wind-on .site-header .brand-logo { transform-origin: 50% 80%; animation: logo-bob 8s ease-in-out infinite; }
-@keyframes scene-breathe { from { transform: scale(1.04) translate(var(--drift-x,0px),var(--drift-y,0px)); } to { transform: scale(1.09) translate(var(--drift-x,0px),var(--drift-y,0px)); } }
+@keyframes scene-breathe { from { scale: 1; } to { scale: 1.025; } }
 @keyframes swallow-pass { 0%,100% { transform: translate(0,0) scale(.8) rotate(-8deg); opacity: 0; } 10% { opacity:.8; } 40% { transform: translate(100px,-12px) scale(.55) rotate(7deg); opacity:.8; } 70%,99% { transform: translate(350px,5px) scale(.35) rotate(-6deg); opacity:0; } }
 @keyframes stamp-nod { 0%,100% { transform: rotate(-13deg); } 50% { transform: rotate(-8deg); } }
 @keyframes firefly-idle { 0%,100% { opacity: .1; transform: translateY(5px); } 45% { opacity: .85; transform: translate(7px,-7px); } }
@@ -155,7 +155,9 @@ body.dark .scene-controls__frames button { background:#e7e3c688; }
 /* Home refresh: a paper-and-wind layer for the illustrated journal. */
 body.home-page {
   --paper-shadow: rgba(37, 68, 43, .12);
-  background-image: radial-gradient(circle at 86% 7%, rgba(232, 198, 119, .2), transparent 23rem), radial-gradient(circle at 4% 42%, rgba(145, 185, 166, .13), transparent 25rem), url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23554825' opacity='.035' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background-image: radial-gradient(circle at 86% 7%, rgba(232, 198, 119, .15), transparent 23rem), radial-gradient(circle at 4% 42%, rgba(145, 185, 166, .08), transparent 25rem), url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23554825' opacity='.035' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background-size: auto, auto, 180px 180px;
+  background-repeat: no-repeat, no-repeat, repeat;
 }
 body.home-page .site-shell { max-width: 1320px; }
 body.home-page .site-header::after { content: ''; position: absolute; right: 0; bottom: -3px; width: 54px; height: 5px; border-top: 1px solid var(--selection-accent); border-radius: 50%; opacity: .7; transform: rotate(-5deg); }
@@ -185,20 +187,14 @@ body.home-page .journal-section-title > div { display: grid; gap: 7px; }
 body.home-page .journal-section-title h2 { font-size: 28px; }
 body.home-page .journal-section-note { margin: 0; color: var(--soft-ink); font-size: 11px; line-height: 1.8; }
 body.home-page .home-article-toolbar { background: linear-gradient(90deg, color-mix(in srgb, var(--selection-accent) 5%, transparent), transparent 65%); }
-body.home-page .article-row { position: relative; transition: padding-left .35s ease, background .35s ease, transform .35s ease; }
+body.home-page .article-row { position: relative; transition: background-color .25s ease; }
 body.home-page .article-row::before { content: ''; position: absolute; left: -12px; top: 27px; width: 4px; height: 4px; border-radius: 50%; background: var(--selection-accent); opacity: .5; transition: transform .35s, opacity .35s; }
-body.home-page .article-row:nth-child(1) { animation: journal-row-in .7s .1s both; }
-body.home-page .article-row:nth-child(2) { animation: journal-row-in .7s .18s both; }
-body.home-page .article-row:nth-child(3) { animation: journal-row-in .7s .26s both; }
-body.home-page .article-row:nth-child(4) { animation: journal-row-in .7s .34s both; }
-body.home-page .article-row:nth-child(5) { animation: journal-row-in .7s .42s both; }
 body.home-page .journal-sidebar .profile-card { box-shadow: 6px 7px 0 rgba(50, 74, 44, .06); }
 body.home-page .journal-sidebar .profile-card::before { content: ''; position: absolute; top: -7px; left: 31px; width: 62px; height: 16px; background: #e1c98399; transform: rotate(-4deg); }
 body.home-page .photo-pile__stack { filter: drop-shadow(0 9px 7px rgba(45, 70, 42, .06)); }
 body.home-page .newsletter { border: 1px solid #d4d9a834; box-shadow: 0 12px 30px rgba(33, 64, 42, .09); }
-@keyframes journal-row-in { from { opacity: 0; transform: translateY(13px); } to { opacity: 1; transform: translateY(0); } }
 @media (hover:hover) and (pointer:fine) {
-  body.home-page .article-row:hover { padding-left: 8px; background: color-mix(in srgb, var(--forest) 3%, transparent); }
+  body.home-page .article-row:hover { background: color-mix(in srgb, var(--forest) 3%, transparent); }
   body.home-page .article-row:hover::before { opacity: 1; transform: scale(1.8); }
   body.home-page .journal-sidebar .profile-card:hover::before { animation: tape-wiggle .55s ease both; }
 }
@@ -232,4 +228,117 @@ body.home-page .newsletter { border: 1px solid #d4d9a834; box-shadow: 0 12px 30p
 @media (prefers-reduced-motion: reduce) {
   body.home-page .article-row { animation: none; }
   body.home-page .journal-sidebar .profile-card:hover::before { animation: none; }
+}
+/* Scene changes settle gently; ambient movement stays rare and the controls answer input. */
+.voyage-hero__art {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(1.075);
+  translate: var(--drift-x, 0px) var(--drift-y, 0px);
+  transition: opacity .62s cubic-bezier(.22,.7,.2,1), visibility 0s linear .64s, transform 1.35s cubic-bezier(.18,.72,.15,1);
+}
+.voyage-hero__art.is-current {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1.04);
+  transition-delay: 0s, 0s, 0s;
+}
+.voyage-hero__window .scene-annotation, .scene-controls__name {
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2,.7,.2,1);
+}
+.voyage-hero__window[aria-busy="true"] :is(.scene-annotation, .scene-controls__name) { opacity: 0; transform: translateY(4px); }
+.scene-controls__frames button, .scene-controls__shuffle, .gust-button {
+  transition: transform .18s cubic-bezier(.2,.7,.2,1), border-color .18s ease, background-color .18s ease;
+}
+.scene-controls__frames button:active, .scene-controls__shuffle:active, .gust-button:active { transform: scale(.96); }
+.scene-fireflies > i:nth-child(n+4) { display: none; }
+body.wind-on .scene-swallow { animation-iteration-count: 1; }
+body.wind-on .scene-fireflies > i { animation-duration: 6s; animation-iteration-count: 2; }
+body.wind-on .voyage-hero__window .journal-stamp { animation-duration: 13s; animation-iteration-count: 2; }
+body.wind-on .voyage-hero__art.is-current { animation-duration: 28s; }
+body.wind-on .voyage-hero__window .houseboat-breeze > i { animation-duration: 18s; animation-iteration-count: 1; }
+body.wind-on .voyage-hero__ticket { animation-duration: 12s; animation-iteration-count: 2; }
+body.wind-on .site-header .brand-logo, body.wind-on .newsletter::before,
+body.wind-on .newsletter .houseboat-vignette__boat, body.wind-on .voyage-ticket__boat { animation-iteration-count: 1; }
+@keyframes desk-note-arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.desk-notepad__page.is-entering { animation: desk-note-arrive 260ms cubic-bezier(.2,.7,.2,1) both; }
+@media (max-width: 720px) {
+  body.home-page .voyage-hero { min-height: 0; margin-top: 16px; padding: 0 0 16px; gap: 14px; }
+  body.home-page .voyage-hero__copy { padding: 0; }
+  body.home-page .voyage-hero__eyebrow { margin-bottom: 12px; font-size: 12px; }
+  body.home-page .voyage-hero h1 { font-size: clamp(30px, 7.7vw, 36px); margin-bottom: 12px; }
+  body.home-page .voyage-hero__description { font-size: 14px; line-height: 1.8; }
+  body.home-page .voyage-hero__actions { margin-top: 16px; }
+  body.home-page .voyage-hero__window { height: 182px; }
+  body.home-page .voyage-hero__ticket,
+  body.home-page .voyage-hero__eyebrow .eyebrow-weather,
+  body.home-page .voyage-hero__actions .journal-text-button { display: none; }
+  body.home-page .journal-content { padding-top: 18px; }
+  body.home-page .scene-controls { left: 10px; right: 10px; gap: 6px; }
+  .scene-controls__frames { flex: 1 1 auto; min-width: 0; max-width: calc(100% - 50px); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .scene-controls__frames::-webkit-scrollbar { display: none; }
+  .scene-controls__frames button { flex: 0 0 44px; width: 44px; height: 44px; scroll-snap-align: center; }
+  .scene-controls__shuffle { flex: 0 0 44px; width: 44px; height: 44px; }
+  .gust-button { width: 44px; height: 44px; }
+  body.home-page .home-article-toolbar { align-items: stretch; flex-direction: column; gap: 8px; }
+  body.home-page .home-article-toolbar .content-tabs { flex: 0 0 auto; flex-wrap: wrap; width: 100%; max-width: 100%; gap: 3px 5px; padding-bottom: 0; }
+  body.home-page .content-tabs a { flex: 0 0 auto; min-height: 44px; padding-inline: 11px; font-size: 12px; }
+  body.home-page .content-tabs a b { min-width: 20px; height: 20px; font-size: 10px; }
+  body.home-page .article-layout-options { align-self: flex-end; min-height: 44px; }
+  body.home-page .article-layout-options button { min-width: 44px; min-height: 44px; }
+  body.home-page .journal-home .article-meta { gap: 8px; font-size: 10px; }
+  body.home-page .journal-home .article-row { grid-template-columns: 88px minmax(0,1fr) auto; gap: 13px; min-height: 0; padding: 16px 0; }
+  body.home-page .journal-home .article-thumb { height: 88px; min-height: 88px; }
+  body.home-page .journal-home .article-body h3 { font-size: 16px; line-height: 1.45; }
+  body.home-page .journal-home .article-body p { font-size: 14px; line-height: 1.65; }
+  .site-header .header-actions .search-box, .site-header .header-actions .icon-button { flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
+  .site-header .header-actions { gap: 0; }
+  .site-header .main-nav { gap: 4px; }
+  .site-header .main-nav a { min-height: 44px; }
+  .site-header .main-nav > a { flex: 1 1 44px; min-width: 44px; }
+  .site-header .main-nav > .nav-dropdown { flex: 0 0 auto; }
+  .site-header .main-nav .nav-dropdown__link { flex: 0 0 auto; min-width: 44px; padding-inline: 4px; white-space: nowrap; }
+  .site-header .main-nav .nav-dropdown__toggle { flex: 0 0 44px; width: 44px; min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 380px) {
+  body.home-page .journal-home .article-row { grid-template-columns: 78px minmax(0,1fr) auto; gap: 10px; }
+  body.home-page .journal-home .article-body h3 { font-size: 15px; }
+  .site-header .brand { gap: 6px; }
+  .site-header .brand-logo { flex-basis: 32px; width: 32px; height: 32px; }
+  .site-header .brand-wordmark { font-size: 18px; }
+}
+:root[data-motion="reduced"] .voyage-hero__art,
+:root[data-motion="reduced"] .voyage-hero__window .scene-annotation,
+:root[data-motion="reduced"] .scene-controls__name,
+:root[data-motion="reduced"] .scene-controls__frames button,
+:root[data-motion="reduced"] .scene-controls__shuffle,
+:root[data-motion="reduced"] .gust-button,
+:root[data-motion="reduced"] .desk-notepad__page { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .voyage-hero__art, .voyage-hero__window .scene-annotation, .scene-controls__name,
+  .scene-controls__frames button, .scene-controls__shuffle, .gust-button,
+  .desk-notepad__page { animation: none !important; transition: none !important; }
+}
+body.home-page .home-article-toolbar { min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; }
+.journal-toolbar-bottom { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 5px 0 8px; border-bottom: 1px solid var(--card-border); }
+.journal-toolbar-bottom .journal-count { margin: 0; color: var(--soft-ink); font-size: 11px; text-align: left; }
+.journal-toolbar-bottom .article-layout-options { margin-left: auto; padding-left: 8px; }
+body.wind-on .wind-layer .wind-streak { animation-iteration-count: 1; }
+body.wind-on .houseboat-vignette * { animation-iteration-count: 1; }
+:root[data-motion="reduced"] :is(.wind-layer, .houseboat-vignette) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .wind-layer, .houseboat-vignette { animation: none !important; }
+}
+body.home-page .home-article-toolbar .content-tabs { min-width: 0; flex-wrap: wrap; }
+.voyage-hero[data-motion-paused] *, .voyage-hero[data-motion-paused] *::before,
+.voyage-hero[data-motion-paused] *::after { animation-play-state: paused !important; }
+:root[data-motion="reduced"] .voyage-hero__art { transform: none; translate: none; scale: none; }
+@media (prefers-reduced-motion: reduce) {
+  .voyage-hero .voyage-hero__art { transform: none; translate: none; scale: none; }
+}
+@media (max-width: 720px) {
+  body.home-page.layout-grid .journal-home .article-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: 132px auto; gap: 0; padding: 0; }
+  body.home-page.layout-grid .journal-home .article-thumb { height: 132px; min-height: 132px; }
+  body.home-page.layout-grid .journal-home .article-body { padding: 15px; }
+  body.home-page.layout-grid .journal-home .row-actions { right: 7px; bottom: 8px; }
 }

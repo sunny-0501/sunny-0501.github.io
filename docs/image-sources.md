@@ -14,6 +14,7 @@
 ## 晴空航志航空主题
 
 以下照片下载至 `themes/aeronote/source/images/`，页面不依赖远程图片请求。照片用于航空氛围配图，不表示照片中的飞机就是程序化示意模型对应的具体机型。
+画舫主题复用这些航空照片作为文章封面；本地副本位于 `themes/linqigu/source/images/`。它们是氛围配图，不表示文章讨论的具体机型。
 
 | 本地文件 | 图片源 |
 | --- | --- |
@@ -21,5 +22,14 @@
 | aircraft-runway.jpg | https://images.unsplash.com/photo-1569154941061-e231b4725ef1 |
 | wing-sunset.jpg | https://images.unsplash.com/photo-1474302770737-173ee21bab63 |
 | cloud-window.jpg | https://images.unsplash.com/photo-1436491865332-7a61a109cc05 （另一尺寸） |
+
+画舫封面文件与原照片的对应关系：
+
+| 画舫封面文件 | 来源文件 |
+| --- | --- |
+| aviation-cloud-window.svg | aircraft-fallback.svg（原创插图） |
+| aviation-wing-clouds.jpg | wing-clouds.jpg |
+| aviation-runway.jpg | aircraft-runway.jpg |
+| aviation-wingtip-sunset.jpg | wing-sunset.jpg |
 
 三维客机、云朵纹理、航空标志、俯视轮廓与静态飞机插图为本次主题内程序化/原创绘制。Three.js 授权随 `source/js/vendor/THREE-LICENSE.txt` 保存。

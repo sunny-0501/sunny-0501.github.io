@@ -1,10 +1,11 @@
 <% const thumbMap = { '项目': 'thumb-tool', '阅读': 'thumb-book', '随笔': 'thumb-walk' }; const coverMap = { '项目': '/images/explore-moving-castle.jpg', '阅读': '/images/links-cottage.jpg', '随笔': '/images/forest-rest.png' }; %>
 <% posts.filter((post) => post.archived !== true).forEach(function(post) { %>
   <% const category = post.categories && post.categories.length ? post.categories.first().name : '随笔'; %>
+  <% const categories = post.categories && post.categories.length ? post.categories.toArray().map((item) => item.name) : [category]; %>
   <% const sourcePath = ['source', ...String(post.source || '').replace(/^source\//, '').split('/')].map(encodeURIComponent).join('/'); %>
   <% const originalSummary = (post.excerpt || post.content || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); const summary = (typeof summaries !== 'undefined' && summaries[String(post.source || '').split('/').pop()]) || originalSummary; %>
   <% const readingMinutes = Math.max(1, Math.ceil(originalSummary.length / 400)); %>
-  <article class="article-row" data-category="<%= category %>">
+  <article class="article-row" data-category="<%= category %>" data-categories="<%= JSON.stringify(categories) %>">
     <div class="article-thumb <%= thumbMap[category] || 'thumb-tool' %>"><img src="<%- url_for(post.cover || (category === '随笔' && String(post.title).includes('城市') ? '/images/hat-shop.jpg' : coverMap[category]) || '/images/header-landscape.png') %>" alt="" loading="lazy" width="320" height="220" /></div>
     <div class="article-body">
       <div class="article-meta"><span class="tag"><%= category %></span><time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time><span><%= readingMinutes %> MIN</span></div>

@@ -72,37 +72,26 @@
       });
     }
   }
-  if (sceneWindow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let parallaxFrame = 0;
-    const resetParallax = () => {
-      window.cancelAnimationFrame(parallaxFrame);
-      parallaxFrame = window.requestAnimationFrame(() => pictures.forEach((picture) => {
-        picture.style.setProperty('--drift-x', '0px');
-        picture.style.setProperty('--drift-y', '0px');
-      }));
-    };
-    sceneWindow.addEventListener('pointermove', (event) => {
-      if (!allowed()) return;
-      const bounds = sceneWindow.getBoundingClientRect();
-      const x = ((event.clientX - bounds.left) / bounds.width - .5) * 10;
-      const y = ((event.clientY - bounds.top) / bounds.height - .5) * 7;
-      window.cancelAnimationFrame(parallaxFrame);
-      parallaxFrame = window.requestAnimationFrame(() => pictures.forEach((picture) => {
-        picture.style.setProperty('--drift-x', `${x.toFixed(2)}px`);
-        picture.style.setProperty('--drift-y', `${y.toFixed(2)}px`);
-      }));
-    }, { passive: true });
-    sceneWindow.addEventListener('pointerleave', resetParallax, { passive: true });
-  }
   const notepad = document.querySelector('[data-desk-notepad]');
   const notes = [...(notepad?.querySelectorAll('[data-desk-note]') || [])];
   const nextNote = notepad?.querySelector('[data-desk-next]');
   if (notes.length > 1 && nextNote) {
     let noteIndex = 0;
     nextNote.hidden = false;
+    const showNote = (index) => {
+      notes.forEach((note, noteIndex) => {
+        note.hidden = noteIndex !== index;
+        note.classList.remove('is-entering');
+      });
+      if (!allowed()) return;
+      const note = notes[index];
+      void note.offsetWidth;
+      note.classList.add('is-entering');
+      note.addEventListener('animationend', () => note.classList.remove('is-entering'), { once: true });
+    };
     nextNote.addEventListener('click', () => {
       noteIndex = (noteIndex + 1) % notes.length;
-      notes.forEach((note, index) => { note.hidden = index !== noteIndex; });
+      showNote(noteIndex);
       const count = notepad.querySelector('[data-desk-count]');
       if (count) count.textContent = `${noteIndex + 1} / ${notes.length}`;
     });
@@ -143,8 +132,9 @@
     stack.addEventListener('animationend', (event) => { if (event.animationName === 'print-flip') finishFlip(); });
     syncPrints();
   }
-  const syncMotion = () => { if (!allowed()) { stopGust(); finishFlip(); } };
+  const syncMotion = () => { if (!allowed() || document.hidden) { stopGust(); finishFlip(); notes.forEach((note) => note.classList.remove('is-entering')); } };
   motion.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
   document.querySelector('#windIntensity')?.addEventListener('input', syncMotion);
   new MutationObserver(syncMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
   window.addEventListener('pagehide', () => { stopGust(); finishFlip(); });

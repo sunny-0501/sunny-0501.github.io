@@ -29,14 +29,14 @@
   </section>
   <% } %>
   <nav class="desk-books" aria-label="按话题翻文章">
-    <h2>从哪一页翻起？</h2>
+    <h2>常翻的栏目</h2>
     <div class="desk-books__row">
       <% deskTopics.forEach((topic) => { %>
       <a class="desk-book desk-book--<%= topic.color %>" href="<%- url_for('/categories/' + topic.category + '/') %>" aria-label="<%= topic.title %>，<%= topic.category %>分类，共 <%= topic.count %> 篇文章"><span class="desk-book__category"><%= topic.category %></span><strong><%= topic.title %></strong><small><%= topic.count %> 篇</small></a>
       <% }); %>
       <svg class="desk-books__cat" viewBox="0 0 104 60" fill="none" aria-hidden="true"><path d="M88 43c18-3 16-18 5-17-7 1-2 10-7 10" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M26 48c-10 0-17-7-17-17L7 10l13 8 12-9 3 16c9-10 45-7 49 8 5 17-12 19-28 19L26 48Z" fill="currentColor"/><path d="m14 30 4 2 4-3m5-1 4 2 3-3" stroke="#e9e3c7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m23 36 2 1 2-2" stroke="#c7b99b" stroke-width="1.5" stroke-linecap="round"/></svg>
     </div>
-    <p>正事、闲事，分开放着。</p>
+    <p>精选入口；完整分类见上方文章筛选。</p>
   </nav>
   <a class="desk-letter" href="<%- url_for('/links/#guestbook') %>">
     <span class="desk-letter__to">给 sunny</span>

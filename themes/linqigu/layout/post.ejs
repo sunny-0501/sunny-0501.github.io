@@ -16,6 +16,12 @@
       <section class="article-cover" style="--article-cover: url('<%- url_for(page.cover || '/images/header-landscape.png') %>')" aria-label="文章封面">
         <div class="article-cover__copy"><div class="article-detail-meta"><a class="tag" href="<%- url_for('/categories/' + category + '/') %>"><%= category %></a><time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY.MM.DD') %></time><span><%= readingMinutes %> MIN READ</span></div><h1><%= page.title %></h1><% if (page.description) { %><p><%= page.description %></p><% } %></div>
       </section>
+    <% if (tocHtml && tocHtml.trim()) { %>
+      <details class="article-mobile-toc">
+        <summary><span>文章目录</span><span aria-hidden="true">＋</span></summary>
+        <div><%- tocHtml %></div>
+      </details>
+    <% } %>
       <article class="article-detail">
         <div class="sr-only"><h1><%= page.title %></h1></div>
       <div class="article-content"><%- page.content %></div>

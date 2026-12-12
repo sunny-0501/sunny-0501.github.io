@@ -617,7 +617,8 @@
   const filterRows = () => {
     let visible = 0;
     rows.forEach((row) => {
-      const show = activeCategory === 'all' || row.dataset.category === activeCategory;
+      const categories = row.dataset.categories ? JSON.parse(row.dataset.categories) : [row.dataset.category];
+      const show = activeCategory === 'all' || categories.includes(activeCategory);
       if (show) visible += 1;
       const wasHidden = row.hidden;
       row.hidden = !show;
@@ -919,11 +920,11 @@
     window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
   });
 
-  const tocLinks = [...document.querySelectorAll('.article-toc a')];
+  const tocLinks = [...document.querySelectorAll('.article-toc a, .article-mobile-toc a')];
   const headingForLink = (link) => {
     try { return document.getElementById(decodeURIComponent(link.hash.slice(1))); } catch { return null; }
   };
-  const tocHeadings = tocLinks.map(headingForLink).filter(Boolean);
+  const tocHeadings = [...new Set(tocLinks.map(headingForLink).filter(Boolean))];
   if (tocHeadings.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       const entry = entries.find((item) => item.isIntersecting);
@@ -939,7 +940,7 @@
   }
 
   // Reveal navigational cards once; article text always stays visible.
-  const revealSelector = '.article-row, .taxonomy-card, .explore-card, .link-card, .gallery-card, .post-nav-card';
+  const revealSelector = '.taxonomy-card, .explore-card, .link-card, .gallery-card, .post-nav-card';
   if (!reducedMotion.matches && 'IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {

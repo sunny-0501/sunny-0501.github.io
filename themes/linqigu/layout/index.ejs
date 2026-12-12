@@ -1,6 +1,13 @@
 <%
   const posts = site.posts.sort('date', -1).toArray().filter((post) => post.archived !== true);
-  const categoryCount = (name) => posts.filter((post) => post.categories.toArray().some((category) => category.name === name)).length;
+  const categoriesForPost = (post) => {
+    const categories = post.categories.toArray().map((category) => category.name);
+    return categories.length ? categories : ['随笔'];
+  };
+  const categoryCount = (name) => posts.filter((post) => categoriesForPost(post).includes(name)).length;
+  const categoryOrder = ['项目', '随笔', '阅读', '飞行原理', '机型观察', '云端手记'];
+  const postCategories = [...new Set(posts.flatMap(categoriesForPost))];
+  const homeCategories = [...categoryOrder.filter((name) => postCategories.includes(name)), ...postCategories.filter((name) => !categoryOrder.includes(name))];
   const totalWords = posts.reduce((sum, post) => sum + (post.content || '').replace(/<[^>]*>/g, '').replace(/\s+/g, '').length, 0);
   const homeSummaries = Object.fromEntries((site.data.desk?.notes || []).filter((note) => note.teaser).map((note) => [note.post, note.teaser]));
   const scenes = [
@@ -17,7 +24,7 @@
     <div class="voyage-hero__copy">
       <p class="voyage-hero__eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span><span>sunny 的个人手记</span><span class="eyebrow-weather"><i aria-hidden="true"></i>写得不勤，想起来就写</span></p>
       <h1 id="homeTitle">写点东西，<br />趁还没忘。</h1>
-      <p class="voyage-hero__description">我是 sunny，白天做产品。<br />下班后读几页书，走一段路，再把脑子里<br class="hero-line-break" />没关掉的窗口挪到纸上。</p>
+      <p class="voyage-hero__description">我是 sunny，白天做产品。<br />下班读书、散步，也把日常记下来。</p>
       <div class="voyage-hero__actions"><a class="journal-button" href="#articles">翻开手记 <span aria-hidden="true">↓</span></a><button class="journal-text-button" type="button" data-boarding-open hidden>登船看看 <span aria-hidden="true">→</span></button><button class="gust-button" type="button" data-gust hidden aria-label="吹阵风" title="吹阵风"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M2 13h16a3 3 0 1 1-3 3M5 17h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
       <div class="desk-photos" aria-label="相册预览"><a class="desk-photo desk-photo--back" href="<%- url_for('/gallery/scenes/') %>" aria-label="查看午后草地插画"><img src="<%- url_for('/images/meadow-afternoon.jpg') %>" alt="草地上的琪琪" width="180" height="110" loading="lazy" /><span>想躺一会儿</span></a><a class="desk-photo desk-photo--front" href="<%- url_for('/gallery/scenes/') %>" aria-label="查看海上电车插画"><img src="<%- url_for('/images/sea-train.jpg') %>" alt="驶过海面的电车" width="180" height="110" loading="lazy" /><span>先不下车</span></a><span class="desk-photos__pencil" aria-hidden="true"></span></div>
     </div>
@@ -37,15 +44,21 @@
     <span class="sr-only" data-scene-status role="status"></span>
     <div class="voyage-hero__ticket" aria-hidden="true"><img src="<%- url_for('/images/ghibli-houseboat-logo.svg') %>" alt="" width="44" height="44" /><span>吉卜力画舫<small>GHIBLI HOUSEBOAT</small></span><i>〰</i></div>
   </section>
-  <%- partial('_partial/desk-shelf', { posts: posts }) %>
   <section class="content-layout journal-content" id="articles">
     <div class="articles-column">
       <div class="journal-section-title"><div><h2>最近写下的</h2><p class="journal-section-note">有时聊工作，有时只是记一段路。</p></div><a href="<%- url_for('/archives/') %>">全部文章 <span aria-hidden="true">↗</span></a></div>
       <div class="home-article-toolbar">
-        <nav class="content-tabs" aria-label="按分类浏览文章"><a class="selected" aria-current="true" href="<%- url_for('/') %>" data-filter="all"><span>全部</span><b><%= posts.length %></b></a><a href="<%- url_for('/categories/项目/') %>" data-filter="项目"><span>项目</span><b><%= categoryCount('项目') %></b></a><a href="<%- url_for('/categories/随笔/') %>" data-filter="随笔"><span>随笔</span><b><%= categoryCount('随笔') %></b></a><a href="<%- url_for('/categories/阅读/') %>" data-filter="阅读"><span>阅读</span><b><%= categoryCount('阅读') %></b></a></nav>
+        <nav class="content-tabs" aria-label="按分类浏览文章">
+          <a class="selected" aria-current="true" href="<%- url_for('/') %>" data-filter="all"><span>全部</span><b><%= posts.length %></b></a>
+          <% homeCategories.forEach((category) => { %>
+            <a href="<%- url_for('/categories/' + category + '/') %>" data-filter="<%= category %>"><span><%= category %></span><b><%= categoryCount(category) %></b></a>
+          <% }); %>
+        </nav>
+      </div>
+      <div class="journal-toolbar-bottom">
+        <p class="journal-count filter-hint" id="filterHint" aria-live="polite">共 <%= posts.length %> 篇文章</p>
         <%- partial('_partial/article-layout-options') %>
       </div>
-      <p class="journal-count filter-hint" id="filterHint" aria-live="polite">共 <%= posts.length %> 篇文章</p>
       <div class="article-list" id="articleList"><%- partial('_partial/article-row', { posts: posts, summaries: homeSummaries }) %></div>
       <p class="empty-state" id="emptyState" hidden>没有找到匹配的文章。</p>
     </div>
@@ -59,6 +72,7 @@
       <%- partial('_partial/photo-pile') %>
     </aside>
   </section>
+  <%- partial('_partial/desk-shelf', { posts: posts }) %>
   <section class="journal-wander" id="voyage" aria-label="随风漫游"><%- partial('_partial/voyage') %></section>
   <section class="newsletter" id="newsletter"><div><h2>有新文章，阅读器里见。</h2><p>把 RSS 放进阅读器。这里一更新，那边就能读到。</p></div><a class="read-link newsletter-link" href="<%- url_for('/rss/') %>">订阅 RSS <span aria-hidden="true">↗</span></a><%- partial('_partial/houseboat-vignette') %></section>
 </main>
