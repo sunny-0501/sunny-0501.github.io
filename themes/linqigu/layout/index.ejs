@@ -31,6 +31,7 @@
     <figure class="voyage-hero__scene">
       <div class="voyage-hero__window" data-scene-window>
         <% scenes.forEach((scene, index) => { %><img class="voyage-hero__art<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>" data-scene-caption="<%= scene.caption %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>" width="1280" height="720" loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>"<%- index === 0 ? '' : ' aria-hidden="true"' %> /><% }); %>
+        <span class="scene-wipe" aria-hidden="true"></span>
         <div class="voyage-hero__wash" aria-hidden="true"></div>
         <svg class="scene-swallow" viewBox="0 0 80 40" aria-hidden="true"><path d="M40 27C30 7 7 8 1 5c13 15 23 23 39 22C50 7 73 8 79 5 66 20 56 28 40 27l-7 11 7-5 7 5-7-11Z" fill="currentColor"/></svg>
         <div class="scene-fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>

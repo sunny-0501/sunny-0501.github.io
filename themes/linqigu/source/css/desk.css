@@ -110,3 +110,14 @@ body.dark .desk-books__cat { color: #a9b8a6; }
 }
 :root[data-motion='reduced'] .desk-book { transition: none; }
 :root[data-motion='reduced'] .desk-notepad__page.is-entering { animation: none !important; }
+
+/* A quick page turn follows the paper grain instead of lifting the whole note. */
+.desk-notepad__pages { perspective: 760px; }
+.desk-notepad__page { transform-origin: left center; backface-visibility: hidden; }
+.desk-notepad__page.is-entering { animation: desk-note-turn 360ms cubic-bezier(.2,.7,.2,1) both; }
+@keyframes desk-note-turn {
+  from { opacity: .8; transform: perspective(760px) rotateY(calc(-10deg * var(--journal-motion-strength, .6))) translateX(calc(-8px * var(--journal-motion-strength, .6))); }
+  to { opacity: 1; transform: perspective(760px) rotateY(0) translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .desk-notepad__page.is-entering { animation: none !important; } }
+:root[data-motion='reduced'] .desk-notepad__page.is-entering { animation: none !important; }

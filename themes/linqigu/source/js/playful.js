@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const allowed = () => !motion.matches && document.documentElement.dataset.motion !== 'reduced';
+  const allowed = () => !document.hidden && !motion.matches && document.documentElement.dataset.motion !== 'reduced';
   const hero = document.querySelector('.voyage-hero');
   const sceneWindow = hero?.querySelector('[data-scene-window]');
   const pictures = [...(hero?.querySelectorAll('[data-scene-image]') || [])];
@@ -10,6 +10,15 @@
   let current = 0;
   let revision = 0;
   let gustTimer;
+  let sceneWipeTimer;
+  const stopSceneWipe = () => { window.clearTimeout(sceneWipeTimer); sceneWindow?.classList.remove('is-wiping'); };
+  const playSceneWipe = () => {
+    if (!sceneWindow || !allowed() || document.hidden) return;
+    stopSceneWipe();
+    void sceneWindow.offsetWidth;
+    sceneWindow.classList.add('is-wiping');
+    sceneWipeTimer = window.setTimeout(stopSceneWipe, 720);
+  };
   const stopGust = () => { window.clearTimeout(gustTimer); hero?.classList.remove('is-gust'); };
   const chooseScene = async (index) => {
     if (!pictures[index]) return;
@@ -26,6 +35,7 @@
       if (typeof picture.decode === 'function') await picture.decode();
       if (picture.complete && !picture.naturalWidth) throw new Error('Image unavailable');
       if (request !== revision) return;
+      playSceneWipe();
       pictures.forEach((item, position) => {
         item.classList.toggle('is-current', position === index);
         item.setAttribute('aria-hidden', String(position !== index));
@@ -78,6 +88,7 @@
   if (notes.length > 1 && nextNote) {
     let noteIndex = 0;
     nextNote.hidden = false;
+    notes.forEach((note) => note.addEventListener('animationend', () => note.classList.remove('is-entering')));
     const showNote = (index) => {
       notes.forEach((note, noteIndex) => {
         note.hidden = noteIndex !== index;
@@ -87,7 +98,6 @@
       const note = notes[index];
       void note.offsetWidth;
       note.classList.add('is-entering');
-      note.addEventListener('animationend', () => note.classList.remove('is-entering'), { once: true });
     };
     nextNote.addEventListener('click', () => {
       noteIndex = (noteIndex + 1) % notes.length;
@@ -132,10 +142,10 @@
     stack.addEventListener('animationend', (event) => { if (event.animationName === 'print-flip') finishFlip(); });
     syncPrints();
   }
-  const syncMotion = () => { if (!allowed() || document.hidden) { stopGust(); finishFlip(); notes.forEach((note) => note.classList.remove('is-entering')); } };
+  const syncMotion = () => { if (!allowed() || document.hidden) { stopGust(); stopSceneWipe(); finishFlip(); notes.forEach((note) => note.classList.remove('is-entering')); } };
   motion.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
   document.querySelector('#windIntensity')?.addEventListener('input', syncMotion);
   new MutationObserver(syncMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-  window.addEventListener('pagehide', () => { stopGust(); finishFlip(); });
+  window.addEventListener('pagehide', () => { stopGust(); stopSceneWipe(); finishFlip(); notes.forEach((note) => note.classList.remove('is-entering')); });
 })();

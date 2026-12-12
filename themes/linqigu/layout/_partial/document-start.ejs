@@ -17,12 +17,12 @@
     <% if (typeof isAlbum !== 'undefined' && isAlbum) { %><link rel="stylesheet" href="<%- url_for('/css/gallery-album.css') %>?v=gallery-album-v1" /><% } %>
     <link rel="stylesheet" href="<%- url_for('/css/houseboat.css') %>?v=houseboat-japanese-breeze-v2" />
     <link rel="stylesheet" href="<%- url_for('/css/journal.css') %>?v=sticky-nav-v3" />
-    <link rel="stylesheet" href="<%- url_for('/css/journal-inner.css') %>?v=reading-shelf-v3" />
+    <link rel="stylesheet" href="<%- url_for('/css/journal-inner.css') %>?v=reading-shelf-v4" />
     <link rel="stylesheet" href="<%- url_for('/css/voyage.css') %>?v=playful-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/friends.css') %>?v=playful-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/boarding.css') %>?v=playful-v1" />
-    <link rel="stylesheet" href="<%- url_for('/css/playful.css') %>?v=journal-art-v1" />
-    <% if (is_home()) { %><link rel="stylesheet" href="<%- url_for('/css/desk.css') %>?v=desk-v2" /><% } %>
+    <link rel="stylesheet" href="<%- url_for('/css/playful.css') %>?v=scene-wipe-v2" />
+    <% if (is_home()) { %><link rel="stylesheet" href="<%- url_for('/css/desk.css') %>?v=desk-v3" /><% } %>
     <link rel="stylesheet" href="<%- url_for('/css/gallery-play.css') %>?v=playful-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/navigation.css') %>?v=wide-nav-v1" />
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
@@ -32,7 +32,7 @@
     <%- partial('_partial/boarding') %>
     <script>try { const savedMode = localStorage.getItem('blog-theme-mode'); const legacyMode = localStorage.getItem('blog-theme'); const mode = ['light', 'dark', 'system'].includes(savedMode) ? savedMode : ['light', 'dark'].includes(legacyMode) ? legacyMode : 'system'; if (mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.body.classList.add('dark'); } catch {}</script>
     <% if (is_post()) { %>
-      <div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"></span></div>
+      <div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"></span><svg class="reading-progress__train" viewBox="0 0 44 28" focusable="false"><path d="M5 18h30l5 5H3l2-5Z" fill="var(--deep-forest)"/><rect x="8" y="4" width="26" height="15" rx="5" fill="var(--forest)"/><path d="M12 8h6v5h-6zm10 0h7v5h-7z" fill="var(--card)"/><circle cx="33" cy="10" r="2" fill="var(--selection-accent)"/><circle cx="12" cy="21" r="2" fill="var(--selection-accent)"/><circle cx="30" cy="21" r="2" fill="var(--selection-accent)"/><path d="M2 26c4-2 6 2 10 0s6 2 10 0 6 2 10 0 6 2 10 0" fill="none" stroke="var(--selection-accent)" stroke-width="1.4" stroke-linecap="round"/></svg></div>
     <% } %>
     <div class="wind-layer" id="windLayer" aria-hidden="true"></div>
     <dialog class="search-dialog" id="siteSearchDialog" aria-labelledby="siteSearchTitle" data-search-url="<%- url_for('/search.xml') %>">

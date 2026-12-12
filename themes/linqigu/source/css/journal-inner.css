@@ -362,3 +362,56 @@ body.dark .article-detail-page .article-cover { border-color: var(--card); }
   .article-detail-page .article-content p { font-size: 15px; line-height: 1.95; }
   .article-detail-page .article-content h2 { margin-top: 38px; padding-inline-start: 13px; }
 }
+
+/* A saved article catches one small glint, then returns to the quiet paper surface. */
+body .article-detail-page .reading-save { position: relative; isolation: isolate; overflow: hidden; }
+body .article-detail-page .reading-save::before {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--selection-accent) 68%, transparent);
+  border-radius: 50%;
+  content: '';
+  opacity: 0;
+  transform: translate(0, -50%) scale(.35);
+}
+body .article-detail-page .reading-save.is-feedback::before { animation: reading-bookmark-ring 620ms ease-out both; }
+body .article-detail-page .reading-save.is-bookmarking::after {
+  position: absolute;
+  top: 1px;
+  right: 8px;
+  color: var(--selection-accent);
+  content: '✦';
+  font-size: 10px;
+  animation: reading-bookmark-glint 680ms cubic-bezier(.2,.7,.2,1) both;
+}
+body .article-detail-page .reading-save.is-feedback > span:last-child { animation: reading-bookmark-mark 520ms cubic-bezier(.2,.7,.2,1) both; }
+body .article-detail-page .reading-save.is-saved > span:last-child { color: var(--selection-accent); }
+@keyframes reading-bookmark-ring { 0% { opacity: 0; transform: translate(0, -50%) scale(.35); } 28% { opacity: var(--journal-motion-strength, .6); } 100% { opacity: 0; transform: translate(0, -50%) scale(1.65); } }
+@keyframes reading-bookmark-glint { 0% { opacity: 0; transform: translate(-2px, 8px) scale(.45) rotate(-20deg); } 35% { opacity: var(--journal-motion-strength, .6); } 100% { opacity: 0; transform: translate(-9px, -3px) scale(1.1) rotate(22deg); } }
+@keyframes reading-bookmark-mark { 0% { transform: scale(.8) rotate(-6deg); } 58% { transform: scale(calc(1 + .25 * var(--journal-motion-strength, .6))) rotate(4deg); } 100% { transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { body .article-detail-page .reading-save.is-feedback::before, body .article-detail-page .reading-save.is-bookmarking::after, body .article-detail-page .reading-save.is-feedback > span:last-child { animation: none !important; } }
+:root[data-motion="reduced"] body .article-detail-page .reading-save.is-feedback::before,
+:root[data-motion="reduced"] body .article-detail-page .reading-save.is-bookmarking::after,
+:root[data-motion="reduced"] body .article-detail-page .reading-save.is-feedback > span:last-child { animation: none !important; }
+
+/* The train sits on the fixed reading route and follows the same measured progress. */
+.reading-progress { top: var(--site-header-height, 78px); height: 28px; overflow: hidden; }
+.reading-progress::before { position: absolute; top: 20px; left: 22px; right: 22px; height: 1px; background: repeating-linear-gradient(90deg, var(--card-border) 0 5px, transparent 5px 9px); content: ''; }
+.reading-progress > #readingProgressBar { position: absolute; top: 19px; left: 22px; width: calc(100% - 44px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--selection-surface), var(--selection-accent)); }
+.reading-progress__train {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 28px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px color-mix(in srgb, var(--forest) 18%, transparent));
+  transform: translateX(var(--reading-train-x, 0px));
+  transition: transform .12s linear;
+}
+:root[data-motion="reduced"] .reading-progress__train { display: none; }
+@media (prefers-reduced-motion: reduce) { .reading-progress__train { display: none; } }

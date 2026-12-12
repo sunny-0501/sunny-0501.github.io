@@ -243,10 +243,13 @@ body.home-page .newsletter { border: 1px solid #d4d9a834; box-shadow: 0 12px 30p
   transform: scale(1.04);
   transition-delay: 0s, 0s, 0s;
 }
-.voyage-hero__window .scene-annotation, .scene-controls__name {
+.voyage-hero__scene-caption .scene-annotation, .scene-controls__name {
   transition: opacity .2s ease, transform .24s cubic-bezier(.2,.7,.2,1);
 }
-.voyage-hero__window[aria-busy="true"] :is(.scene-annotation, .scene-controls__name) { opacity: 0; transform: translateY(4px); }
+.voyage-hero__scene:has(.voyage-hero__window[aria-busy="true"]) :is(.scene-annotation, .scene-controls__name) { opacity: 0; transform: translateY(4px); }
+.scene-wipe { position: absolute; z-index: 5; top: -12%; bottom: -12%; left: -55%; width: 55%; background: linear-gradient(100deg, transparent 0%, rgba(255,249,224,.08) 24%, rgba(255,249,224,.7) 52%, rgba(215,190,132,.23) 72%, transparent 100%); opacity: 0; pointer-events: none; }
+.voyage-hero__window.is-wiping .scene-wipe { animation: scene-window-wipe 680ms cubic-bezier(.2,.65,.2,1) both; }
+@keyframes scene-window-wipe { 0% { opacity: 0; transform: translateX(-60%) skewX(-12deg); } 18% { opacity: calc(.2 + .6 * var(--journal-motion-strength, .6)); } 100% { opacity: 0; transform: translateX(300%) skewX(-12deg); } }
 .scene-controls__frames button, .scene-controls__shuffle, .gust-button {
   transition: transform .18s cubic-bezier(.2,.7,.2,1), border-color .18s ease, background-color .18s ease;
 }

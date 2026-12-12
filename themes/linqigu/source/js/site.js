@@ -52,6 +52,7 @@
     if (!windLayer) return;
     const intensity = Math.round(Math.max(0, Math.min(100, Number(rawIntensity) || 0)) / 10) * 10;
     createWind(intensity);
+    document.documentElement.style.setProperty('--journal-motion-strength', String(intensity / 100));
     const opacity = .12 + intensity / 100 * .55;
     windLayer.querySelectorAll('.wind-streak').forEach((streak) => {
       streak.style.setProperty('--wind-opacity', String(opacity * Number(streak.dataset.windFactor)));
@@ -694,6 +695,7 @@
 
   const backToTop = document.querySelector('#backToTop');
   const readingProgress = document.querySelector('#readingProgressBar');
+  const readingProgressTrain = document.querySelector('.reading-progress__train');
   const articleContent = document.querySelector('.article-content');
   const siteHeader = document.querySelector('.site-header');
   const headerBar = document.querySelector('.site-header-bar') || siteHeader;
@@ -708,6 +710,18 @@
   const readingSaveLabel = document.querySelector('[data-reading-save-label]');
   const readingResume = document.querySelector('[data-reading-resume]');
   const readingStatus = document.querySelector('[data-reading-status]');
+  const readingSaveMark = readingSave?.querySelector('[aria-hidden="true"]');
+  let readingSaveFeedbackTimer = null;
+  const stopReadingSaveFeedback = () => {
+    window.clearTimeout(readingSaveFeedbackTimer);
+    readingSave?.classList.remove('is-feedback', 'is-bookmarking');
+  };
+  const syncReadingSaveFeedback = () => { if (reducedMotion.matches || document.hidden) stopReadingSaveFeedback(); };
+  if (readingSave) {
+    motionMedia.addEventListener('change', syncReadingSaveFeedback);
+    windIntensity?.addEventListener('input', syncReadingSaveFeedback);
+    document.addEventListener('visibilitychange', syncReadingSaveFeedback);
+  }
   const readingListKey = 'houseboat-reading-list-v1';
   const readingHistoryKey = 'houseboat-reading-history-v1';
   const readReadingArray = (key) => {
@@ -753,6 +767,7 @@
     readingSave.setAttribute('aria-pressed', String(saved));
     readingSave.classList.toggle('is-saved', saved);
     if (readingSaveLabel) readingSaveLabel.textContent = saved ? '移出阅读清单' : '加入阅读清单';
+    if (readingSaveMark) readingSaveMark.textContent = saved ? '✦' : '＋';
     if (readingStatus) readingStatus.textContent = saved ? '已放进阅读清单，可以去“我的”里继续阅读。' : '读到喜欢的文章，可以先放进清单。';
     if (readingResume) {
       const canResume = currentReadingProgress >= .05 && currentReadingProgress < .96;
@@ -831,6 +846,13 @@
     writeReadingArray(readingListKey, readingList);
     updateReadingTools();
     renderReadingShelf();
+    stopReadingSaveFeedback();
+    if (readingSave && !reducedMotion.matches && !document.hidden) {
+      void readingSave.offsetWidth;
+      readingSave.classList.add('is-feedback');
+      if (!saved) readingSave.classList.add('is-bookmarking');
+      readingSaveFeedbackTimer = window.setTimeout(stopReadingSaveFeedback, 760);
+    }
   });
   readingResume?.addEventListener('click', () => {
     if (!currentReading || !currentReadingProgress) return;
@@ -867,11 +889,13 @@
   };
   window.addEventListener('pagehide', () => {
     window.clearTimeout(readingSaveTimer);
+    stopReadingSaveFeedback();
     if (hasReadScroll) rememberReadingProgress(latestReadingProgress);
   });
   let scrollTicking = false;
   let articleStart = 0;
   let articleDistance = 1;
+  let readingTrainTravel = 0;
 
   const setClass = (element, className, enabled) => {
     if (!element || element.classList.contains(className) === enabled) return;
@@ -882,6 +906,7 @@
     if (!articleContent) return;
     articleStart = articleContent.getBoundingClientRect().top + window.scrollY;
     articleDistance = Math.max(articleContent.offsetHeight - window.innerHeight * .65, 1);
+    readingTrainTravel = Math.max((readingProgress?.parentElement.clientWidth || 0) - 44, 0);
   };
 
   const updateScrollInterface = () => {
@@ -893,6 +918,7 @@
     if (readingProgress && articleContent) {
       const progress = Math.min(1, Math.max(0, (scrollTop - articleStart + window.innerHeight * .35) / articleDistance));
       readingProgress.style.transform = `scaleX(${progress})`;
+      if (readingProgressTrain) readingProgressTrain.style.setProperty('--reading-train-x', `${progress * readingTrainTravel}px`);
       if (hasReadScroll) scheduleReadingProgress(progress);
     }
     scrollTicking = false;
