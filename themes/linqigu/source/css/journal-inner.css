@@ -317,3 +317,48 @@ body.dark .article-detail-page .article-endnote { background: #294735; }
 }
 @media (prefers-reduced-motion: reduce) { .article-mobile-toc summary > span:last-child { transition: none; } }
 :root[data-motion="reduced"] .article-mobile-toc summary > span:last-child { transition: none; }
+
+/* The cover and chapter markers echo the wide white margins of a printed journal. */
+.article-detail-page .article-cover {
+  border: 7px solid var(--card);
+  border-radius: 4px;
+  outline: 1px solid var(--card-border);
+  box-shadow: 0 7px 0 color-mix(in srgb, var(--forest) 5%, transparent), 0 18px 34px color-mix(in srgb, var(--forest) 9%, transparent);
+}
+.article-detail-page .article-cover::after {
+  position: absolute;
+  z-index: 0;
+  inset: 10px;
+  border: 1px solid rgba(255, 250, 225, .34);
+  content: '';
+  pointer-events: none;
+}
+.article-detail-page .article-cover__copy { position: relative; z-index: 1; padding: clamp(30px, 5vw, 58px); }
+.article-detail-page .article-detail-layout { column-gap: clamp(24px, 3vw, 42px); }
+.article-detail-page .article-detail { padding: clamp(28px, 3.5vw, 44px) clamp(24px, 3.4vw, 42px); }
+.article-detail-page .article-content { max-width: 40rem; }
+.article-detail-page .article-content h2 {
+  position: relative;
+  margin-top: 48px;
+  padding-inline-start: 17px;
+  font-size: clamp(23px, 2.4vw, 28px);
+  letter-spacing: .025em;
+}
+.article-detail-page .article-content h2::before {
+  position: absolute;
+  inset: .26em auto .28em 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--selection-accent);
+  content: '';
+}
+.article-detail-page .article-content h3 { margin-top: 30px; color: var(--forest); }
+.article-detail-page .article-content p { max-width: 68ch; font-size: 16px; line-height: 2.05; }
+.article-detail-page .article-content blockquote { border-left-width: 3px; }
+body.dark .article-detail-page .article-cover { border-color: var(--card); }
+@media (max-width: 600px) {
+  .article-detail-page .article-cover { border-width: 5px; }
+  .article-detail-page .article-cover::after { inset: 7px; }
+  .article-detail-page .article-content p { font-size: 15px; line-height: 1.95; }
+  .article-detail-page .article-content h2 { margin-top: 38px; padding-inline-start: 13px; }
+}
