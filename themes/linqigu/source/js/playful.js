@@ -76,8 +76,10 @@
           return;
         }
         void hero.offsetWidth;
+        const strength = Number(document.querySelector('#windIntensity')?.value ?? 60) / 100;
+        hero.dataset.gustLevel = strength <= .4 ? 'gentle' : 'full';
         hero.classList.add('is-gust');
-        gustTimer = window.setTimeout(stopGust, 1700);
+        gustTimer = window.setTimeout(stopGust, (2.15 - strength * .55) * 1000);
         if (sceneStatus) sceneStatus.textContent = '起风了。';
       });
     }
@@ -142,10 +144,18 @@
     stack.addEventListener('animationend', (event) => { if (event.animationName === 'print-flip') finishFlip(); });
     syncPrints();
   }
-  const syncMotion = () => { if (!allowed() || document.hidden) { stopGust(); stopSceneWipe(); finishFlip(); notes.forEach((note) => note.classList.remove('is-entering')); } };
+  const letter = document.querySelector('.desk-letter');
+  const stopLetterOpen = () => letter?.classList.remove('is-opening');
+  if (letter) {
+    letter.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse' && allowed()) letter.classList.add('is-opening'); }, { passive: true });
+    document.addEventListener('pointerup', stopLetterOpen, { passive: true });
+    document.addEventListener('pointercancel', stopLetterOpen, { passive: true });
+    window.addEventListener('blur', stopLetterOpen);
+  }
+  const syncMotion = () => { if (!allowed() || document.hidden) { stopGust(); stopSceneWipe(); finishFlip(); stopLetterOpen(); notes.forEach((note) => note.classList.remove('is-entering')); } };
   motion.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
   document.querySelector('#windIntensity')?.addEventListener('input', syncMotion);
   new MutationObserver(syncMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-  window.addEventListener('pagehide', () => { stopGust(); stopSceneWipe(); finishFlip(); notes.forEach((note) => note.classList.remove('is-entering')); });
+  window.addEventListener('pagehide', () => { stopGust(); stopSceneWipe(); finishFlip(); stopLetterOpen(); notes.forEach((note) => note.classList.remove('is-entering')); });
 })();

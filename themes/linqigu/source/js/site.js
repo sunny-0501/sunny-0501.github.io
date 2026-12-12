@@ -52,7 +52,17 @@
     if (!windLayer) return;
     const intensity = Math.round(Math.max(0, Math.min(100, Number(rawIntensity) || 0)) / 10) * 10;
     createWind(intensity);
-    document.documentElement.style.setProperty('--journal-motion-strength', String(intensity / 100));
+    const strength = intensity / 100;
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--journal-motion-strength', String(strength));
+    rootStyle.setProperty('--journal-bookmark-scale', String(1 + strength * .2));
+    rootStyle.setProperty('--journal-note-angle', `${-10 * strength}deg`);
+    rootStyle.setProperty('--journal-note-shift', `${-8 * strength}px`);
+    rootStyle.setProperty('--journal-gust-distance', `${Math.max(window.innerWidth * .9, 320)}px`);
+    rootStyle.setProperty('--journal-gust-flight', `${Math.max(window.innerWidth * .7, 240)}px`);
+    rootStyle.setProperty('--journal-gust-lift', `${-(24 + strength * 42)}px`);
+    rootStyle.setProperty('--journal-gust-duration', `${1.8 - strength * .55}s`);
+    rootStyle.setProperty('--journal-gust-action-duration', `${.45 + strength * .35}s`);
     const opacity = .12 + intensity / 100 * .55;
     windLayer.querySelectorAll('.wind-streak').forEach((streak) => {
       streak.style.setProperty('--wind-opacity', String(opacity * Number(streak.dataset.windFactor)));
@@ -695,7 +705,6 @@
 
   const backToTop = document.querySelector('#backToTop');
   const readingProgress = document.querySelector('#readingProgressBar');
-  const readingProgressTrain = document.querySelector('.reading-progress__train');
   const articleContent = document.querySelector('.article-content');
   const siteHeader = document.querySelector('.site-header');
   const headerBar = document.querySelector('.site-header-bar') || siteHeader;
@@ -895,7 +904,8 @@
   let scrollTicking = false;
   let articleStart = 0;
   let articleDistance = 1;
-  let readingTrainTravel = 0;
+  let readingJourneyStart = 0;
+  let readingJourneyDistance = 1;
 
   const setClass = (element, className, enabled) => {
     if (!element || element.classList.contains(className) === enabled) return;
@@ -906,7 +916,10 @@
     if (!articleContent) return;
     articleStart = articleContent.getBoundingClientRect().top + window.scrollY;
     articleDistance = Math.max(articleContent.offsetHeight - window.innerHeight * .65, 1);
-    readingTrainTravel = Math.max((readingProgress?.parentElement.clientWidth || 0) - 44, 0);
+    const maximumScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+    const journeyStart = readingEntry ? readingEntry.getBoundingClientRect().top + window.scrollY : articleStart;
+    readingJourneyStart = Math.min(journeyStart, Math.max(maximumScroll - window.innerHeight, 0));
+    readingJourneyDistance = Math.max(maximumScroll - readingJourneyStart, 1);
   };
 
   const updateScrollInterface = () => {
@@ -917,8 +930,8 @@
     setClass(headerBar, 'is-scrolled', scrollTop > 14);
     if (readingProgress && articleContent) {
       const progress = Math.min(1, Math.max(0, (scrollTop - articleStart + window.innerHeight * .35) / articleDistance));
-      readingProgress.style.transform = `scaleX(${progress})`;
-      if (readingProgressTrain) readingProgressTrain.style.setProperty('--reading-train-x', `${progress * readingTrainTravel}px`);
+      const journeyProgress = Math.min(1, Math.max(0, (scrollTop - readingJourneyStart) / readingJourneyDistance));
+      readingProgress.style.setProperty('--reading-progress-value', String(journeyProgress));
       if (hasReadScroll) scheduleReadingProgress(progress);
     }
     scrollTicking = false;

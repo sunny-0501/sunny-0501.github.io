@@ -1,0 +1,48 @@
+/* A quiet journey stays inside the reading rail, never above the prose. */
+.reading-progress { position: fixed; inset: 0 0 auto; z-index: 200; width: auto; height: 2px; overflow: hidden; }
+.reading-progress::before { content: none; }
+.reading-progress > #readingProgressBar { position: relative; inset: auto; width: 100%; height: 100%; background: var(--selection-accent); transform: scaleX(var(--reading-progress-value, 0)); transform-origin: left; }
+.article-detail-page .article-rail { top: calc(var(--site-header-height, 78px) + 18px); }
+.article-detail-page .reading-voyage { padding: 16px 14px 12px; overflow: hidden; }
+.reading-voyage__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--forest); font-family: var(--serif); font-size: 12px; }
+.reading-voyage__heading output { color: var(--soft-ink); font-family: var(--sans); font-size: 10px; font-variant-numeric: tabular-nums; }
+.reading-voyage__sea { position: relative; height: 84px; margin: 10px -14px 9px; overflow: hidden; color: var(--forest); background: color-mix(in srgb, var(--forest) 7%, var(--card)); }
+.reading-voyage__horizon { position: absolute; inset: 0; width: 100%; height: 100%; }
+.reading-voyage__track { position: absolute; inset: 30px 12px 20px; }
+.reading-voyage__track::after { position: absolute; inset: auto 0 7px; height: 1px; content: ''; background: color-mix(in srgb, var(--forest) 30%, transparent); }
+.reading-voyage__stations { position: absolute; inset: auto 28px 4px; display: flex; justify-content: space-between; }
+.reading-voyage__stations i { z-index: 1; width: 5px; height: 5px; border: 1px solid var(--card-border); border-radius: 50%; background: var(--card); }
+.reading-voyage__stations i.is-reached { border-color: var(--selection-accent); background: var(--selection-accent); }
+.reading-voyage__car { position: absolute; z-index: 2; inset: auto auto 5px 0; width: 56px; height: 28px; }
+.article-detail-page .reading-voyage__chapter { margin: 0; overflow: hidden; color: var(--soft-ink); font-family: var(--serif); font-size: 11px; line-height: 1.8; text-overflow: ellipsis; white-space: nowrap; }
+.reading-voyage.is-arriving .reading-voyage__lamp { animation: train-window-welcome 700ms ease-out; }
+@keyframes train-window-welcome { from { opacity: .25; } 45% { opacity: 1; } to { opacity: .7; } }
+@media (max-width: 940px) { .article-detail-page .reading-voyage { display: none; } }
+
+/* A letter lifts its flap without changing the link's size or click behavior. */
+.desk-letter { isolation: isolate; }
+.desk-letter__flap { position: absolute; z-index: 1; inset: 0 0 auto; height: 56px; background: color-mix(in srgb, var(--selection-accent) 10%, var(--card)); clip-path: polygon(0 0, 100% 0, 50% 92%); transform-origin: 50% 0; backface-visibility: hidden; transition: transform 380ms cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.desk-letter > :is(.desk-letter__to, strong, p, .desk-letter__open) { position: relative; z-index: 2; }
+.desk-letter .desk-letter__stamp { z-index: 2; }
+.desk-letter::before { position: absolute; z-index: 0; inset: 7px 12px auto; height: 44px; border: 1px solid var(--card-border); background: var(--card); content: ''; opacity: 0; transition: transform 380ms cubic-bezier(.2,.7,.2,1), opacity .25s ease; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .desk-letter:hover .desk-letter__flap { transform: perspective(700px) rotateX(-150deg); }
+  .desk-letter:hover::before { opacity: 1; transform: translateY(-13px); }
+}
+.desk-letter:is(:focus-visible, :active, .is-opening) .desk-letter__flap { transform: perspective(700px) rotateX(-150deg); }
+.desk-letter:is(:focus-visible, :active, .is-opening)::before { opacity: 1; transform: translateY(-13px); }
+@media (max-width: 720px) {
+  .desk-letter__flap { inset: 0 10px auto auto; width: 48px; height: 24px; }
+  .desk-letter::before { inset: 4px 14px auto auto; width: 40px; height: 21px; }
+}
+
+/* Color changes resemble a room lamp settling, without flashing the page. */
+body, .site-header-bar, .voyage-hero__scene, .article-detail-page .article-detail, .article-detail-page .article-rail-card { transition: background-color .45s ease, color .35s ease, border-color .35s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .reading-voyage *, .desk-letter__flap, .desk-letter::before { animation: none !important; transition: none !important; }
+  body, .site-header-bar, .voyage-hero__scene, .article-detail-page .article-detail, .article-detail-page .article-rail-card { transition: none !important; }
+  .desk-letter__flap, .desk-letter::before { transform: none !important; }
+}
+:root[data-motion='reduced'] .reading-voyage *, :root[data-motion='reduced'] .desk-letter__flap, :root[data-motion='reduced'] .desk-letter::before { animation: none !important; transition: none !important; }
+:root[data-motion='reduced'] .desk-letter__flap, :root[data-motion='reduced'] .desk-letter::before { transform: none !important; }
+:root[data-motion='reduced'] :is(body, .site-header-bar, .voyage-hero__scene, .article-detail-page .article-detail, .article-detail-page .article-rail-card) { transition: none !important; }

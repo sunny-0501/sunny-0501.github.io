@@ -70,3 +70,21 @@ body.wind-on .site-header-bar .brand-logo { animation: none; }
 :root[data-motion='reduced'] .site-header-bar,
 :root[data-motion='reduced'] .site-header-bar *,
 :root[data-motion='reduced'] .site-header-bar::after { animation: none !important; transition: none !important; }
+
+/* The appearance controls open like a small room inside the moving castle. */
+.site-header-bar .appearance-control .appearance-panel:not([hidden]) {
+  transform-origin: left top;
+  animation: castle-room-open 380ms cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes castle-room-open {
+  from { opacity: 0; transform: perspective(720px) rotateY(-8deg) translateY(-6px) scale(.985); }
+  to { opacity: 1; transform: perspective(720px) rotateY(0) translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .site-header-bar .appearance-control .appearance-panel:not([hidden]) { animation: none; } }
+:root[data-motion='reduced'] .site-header-bar .appearance-control .appearance-panel:not([hidden]) { animation: none; }
+.appearance-castle { position: absolute; top: 15px; right: 19px; width: 82px; height: 70px; color: var(--forest); pointer-events: none; }
+.appearance-panel > :is(.mini-heading, h2) { padding-right: 82px; }
+.appearance-castle__window { fill: color-mix(in srgb, var(--selection-accent) 30%, var(--card)); transition: fill .45s ease, filter .45s ease; }
+body.dark .appearance-castle__window { fill: #f0cd83; filter: drop-shadow(0 0 3px #f0cd8366); }
+.appearance-panel:not([hidden]) .appearance-castle__steam { animation: castle-kettle 900ms ease-out 2; }
+@keyframes castle-kettle { from { opacity: .45; transform: translateY(0); } to { opacity: 0; transform: translateY(-7px); } }
