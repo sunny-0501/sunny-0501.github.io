@@ -7,15 +7,97 @@
     return;
   }
   const mailbox = document.querySelector('details#guestbook');
-  const revealMailbox = () => {
+  const letterMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const letterMotionAllowed = () => !document.hidden && !letterMotion.matches && document.documentElement.dataset.motion !== 'reduced';
+  let setMailboxOpen = (open) => { if (mailbox) mailbox.open = open; };
+  const summary = mailbox?.querySelector('summary');
+  const letterBody = mailbox?.querySelector('.harbor-letter__body');
+  if (mailbox && summary && letterBody) {
+    let expanded = mailbox.open;
+    let progress = expanded ? 1 : 0;
+    let frame = 0;
+    let endHeight = 0;
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    const draw = () => {
+      mailbox.style.setProperty('--letter-progress', progress.toFixed(4));
+      // Change layers only as the flap passes edge-on, in either direction.
+      mailbox.style.setProperty('--letter-flap-layer', progress < .35 ? '4' : '0');
+    };
+    const syncAccess = () => {
+      summary.setAttribute('aria-expanded', String(expanded));
+      if (!expanded && letterBody.contains(document.activeElement)) summary.focus({ preventScroll: true });
+      letterBody.inert = !expanded;
+    };
+    const finish = () => {
+      stop();
+      progress = expanded ? 1 : 0;
+      mailbox.open = expanded;
+      draw();
+      syncAccess();
+      mailbox.style.removeProperty('height');
+      delete mailbox.dataset.letterAnimating;
+    };
+    const targetHeight = () => {
+      const style = getComputedStyle(mailbox);
+      return summary.getBoundingClientRect().height + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth) + (expanded ? letterBody.getBoundingClientRect().height : 0);
+    };
+    setMailboxOpen = (open, { animate = true } = {}) => {
+      if (expanded === open && !frame && mailbox.open === open) return;
+      const fromHeight = mailbox.getBoundingClientRect().height;
+      const fromProgress = progress;
+      stop();
+      expanded = open;
+      syncAccess();
+      if (!animate || !letterMotionAllowed()) { finish(); return; }
+      mailbox.style.height = `${fromHeight}px`;
+      // Keep native content available until the closing animation has finished.
+      mailbox.open = true;
+      mailbox.dataset.letterAnimating = '';
+      endHeight = targetHeight();
+      const toProgress = expanded ? 1 : 0;
+      const duration = (expanded ? 520 : 420) * Math.max(.35, Math.abs(toProgress - fromProgress));
+      const started = performance.now();
+      const tick = (time) => {
+        const elapsed = Math.min(1, (time - started) / duration);
+        const eased = 1 - Math.pow(1 - elapsed, 3);
+        progress = fromProgress + (toProgress - fromProgress) * eased;
+        mailbox.style.height = `${fromHeight + (endHeight - fromHeight) * eased}px`;
+        draw();
+        if (elapsed < 1) frame = requestAnimationFrame(tick);
+        else finish();
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    mailbox.dataset.letterReady = '';
+    summary.setAttribute('aria-controls', letterBody.id);
+    finish();
+    summary.addEventListener('click', (event) => {
+      event.preventDefault();
+      setMailboxOpen(!expanded);
+    });
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (frame && Math.abs(targetHeight() - endHeight) > .5) setMailboxOpen(expanded);
+    }).observe(letterBody);
+    const syncMotion = () => { if (!letterMotionAllowed()) finish(); };
+    letterMotion.addEventListener('change', syncMotion);
+    new MutationObserver(syncMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
+    document.addEventListener('visibilitychange', syncMotion);
+    window.addEventListener('pagehide', finish);
+    window.addEventListener('pageshow', finish);
+  }
+  const revealMailbox = (initial = false) => {
     if (window.location.hash !== '#guestbook' || !mailbox) return;
-    mailbox.open = true;
-    requestAnimationFrame(() => mailbox.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    setMailboxOpen(true, { animate: false });
+    if (initial) requestAnimationFrame(() => mailbox.scrollIntoView({ block: 'start', behavior: 'instant' }));
   };
-  revealMailbox();
-  window.addEventListener('hashchange', revealMailbox);
-  document.querySelectorAll('a[href="#guestbook"]').forEach((link) => {
-    link.addEventListener('click', () => { if (mailbox) mailbox.open = true; });
+  revealMailbox(true);
+  window.addEventListener('hashchange', () => revealMailbox());
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search && url.hash === '#guestbook') setMailboxOpen(true, { animate: false });
   });
   const message = document.querySelector('#guestbookMessage');
   const count = document.querySelector('#guestbookCount');

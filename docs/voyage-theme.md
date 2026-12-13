@@ -10,6 +10,7 @@
 | 公共导航、页脚与资源加载 | `themes/linqigu/layout/_partial/header.ejs`、`footer.ejs`、`document-start.ejs`、`document-end.ejs` |
 | 随风漫游 | `themes/linqigu/layout/_partial/voyage.ejs`、`source/css/voyage.css`、`source/js/voyage.js` |
 | 友链与附属留言 | `themes/linqigu/layout/links.ejs`、`layout/_partial/guestbook-note.ejs`、`source/css/friends.css`、`source/js/friends.js` |
+| 信封开合与站内页面转场 | `source/css/friends.css`、`source/js/friends.js`、`source/css/page-transitions.css`、`source/js/page-transitions.js`、`layout/_partial/document-start.ejs`、`layout/_partial/guestbook-note.ejs` |
 | 登船画面 | `themes/linqigu/layout/_partial/boarding.ejs`、`source/css/boarding.css`、`source/js/boarding.js` |
 | 场景切换、吹风与翻照片 | `themes/linqigu/layout/index.ejs`、`layout/_partial/photo-pile.ejs`、`source/css/playful.css`、`source/js/playful.js` |
 | 图集封面与照片互动 | `themes/linqigu/layout/gallery.ejs`、`gallery-album.ejs`、`source/css/gallery-play.css`、`source/js/gallery-play.js` |
@@ -95,3 +96,11 @@
 新增 `voyage-motion.css` / `voyage-motion.js` 隔离阅读旅程和信封样式；删除废弃的覆盖式列车规则。列车追上目标后停止 RAF，离屏和页面隐藏时暂停，返回后限速继续。强度为 0 或系统减少动态效果时使用静态同步，其它操作保留即时反馈。触屏状态在抬手、取消、失焦和离开页面时清理；进度读数不实时播报，避免滚动时打扰屏幕阅读器。
 
 验证：Hexo 构建、`site.js` / `playful.js` / `voyage-motion.js` 的语法检查及 `git diff --check` 通过。浏览器共 71 项检查通过：列车回归 14 项、首页与收藏 23 项、响应式和触屏 34 项。短文快速滚到底后 300ms，列车仅行驶约 4%，随后正常到岸；正文和列车卡片矩形无交集，到岸后 RAF 停止。长文章章节站点、反向滚动、离屏与后台生命周期模拟、连续操作、强度 0、系统减少动态效果、键盘和触屏信封均通过。首页和文章页覆盖 320、390、720、1024、1440px，无横向溢出；手机关键操作区域至少为 44×44px，无脚本时正文可读。未捕获页面异常、控制台错误或本地 HTTP 错误。
+
+## 信封开合与页面转场
+
+留言信封保留原生 `<details>` 和 `<summary>`，信封翻盖、信纸、加号、表单淡入和信箱高度共用一段可反向的开合进度。快速重复操作从当前帧继续，不等待上一段结束；通过 `#guestbook` 直达和同页锚点继续即时展开。收合时将表单移出焦点顺序，键盘状态由 `aria-expanded` 同步；切换系统或站内减少动效、页面隐藏或离开时立即完成并清理动画。
+
+站内跨文档跳转优先使用浏览器 View Transitions，柔和交叠正文并让通栏导航保持稳定；不支持此 API 的浏览器保留普通链接，并以短淡入作为回退。锚点、首页筛选、新标签、外站链接和下载不被拦截，浏览器照常管理历史与返回。系统或站内关闭动效时跳过转场；不支持脚本仍使用浏览器原生跳转和原生信封展开。
+
+2026-12-13 验证：Hexo 构建、两份交互脚本的 `node --check` 与 `git diff --check` 通过。浏览器验证 1440px 和 390px 信封开合、连续反向操作、信件焦点与惯性、同页留言锚点及系统减少动态效果；实际站内点击与浏览器返回触发原生跨页转场。通过兼容回退模拟验证 320px 布局、普通页面跳转、进场动画复位和信封展开；页面无脚本异常和超出视口的横向滚动。

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="<%= page.description || config.description %>" />
     <title><%= page.title ? page.title + ' · ' : '' %><%= config.title %></title>
+    <script src="<%- url_for('/js/page-transitions.js') %>?v=paper-v1"></script>
     <link rel="icon" href="<%- url_for('/images/ghibli-houseboat-logo.svg') %>" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,13 +20,14 @@
     <link rel="stylesheet" href="<%- url_for('/css/journal.css') %>?v=sticky-nav-v3" />
     <link rel="stylesheet" href="<%- url_for('/css/journal-inner.css') %>?v=reading-shelf-v5" />
     <link rel="stylesheet" href="<%- url_for('/css/voyage.css') %>?v=playful-v1" />
-    <link rel="stylesheet" href="<%- url_for('/css/friends.css') %>?v=playful-v1" />
+    <link rel="stylesheet" href="<%- url_for('/css/friends.css') %>?v=letter-flow-v2" />
     <link rel="stylesheet" href="<%- url_for('/css/boarding.css') %>?v=playful-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/playful.css') %>?v=scene-wipe-v3" />
     <% if (is_home()) { %><link rel="stylesheet" href="<%- url_for('/css/desk.css') %>?v=desk-v4" /><% } %>
     <link rel="stylesheet" href="<%- url_for('/css/gallery-play.css') %>?v=playful-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/navigation.css') %>?v=castle-room-v2" />
     <link rel="stylesheet" href="<%- url_for('/css/voyage-motion.css') %>?v=sea-journey-v1" />
+    <link rel="stylesheet" href="<%- url_for('/css/page-transitions.css') %>?v=paper-v1" />
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
   <body class="<%= is_home() ? 'home-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">

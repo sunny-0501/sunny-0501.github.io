@@ -93,7 +93,7 @@
 .harbor-envelope__front { z-index: 3; inset: 0; background: linear-gradient(145deg, transparent 49%, var(--harbor-line) 50%, var(--harbor-paper) 53%) left / 51% 100% no-repeat, linear-gradient(215deg, transparent 49%, var(--harbor-line) 50%, var(--harbor-paper) 53%) right / 51% 100% no-repeat; }
 .harbor-letter[open] .harbor-envelope__flap { z-index: 0; transform: rotateX(155deg); }
 .harbor-letter[open] .harbor-envelope__paper { transform: translateY(-8px); }
-.harbor-letter[open] .harbor-note-form { animation: harbor-unfold .42s ease both; }
+.harbor-letter:not([data-letter-ready])[open] .harbor-note-form { animation: harbor-unfold .42s ease both; }
 .harbor-note-form:focus-within .harbor-send > span { transform: translate(2px,-2px); }
 .harbor-send > span { transition: transform .2s ease; }
 @keyframes harbor-unfold { from { opacity: .4; transform: translateY(-9px) rotateX(-3deg); } to { opacity: 1; transform: none; } }
@@ -105,6 +105,14 @@
 .harbor-letter__toggle { font-family: var(--serif); font-size: 29px; color: var(--harbor-gold); transition: transform .2s ease; }
 .harbor-letter[open] .harbor-letter__toggle { transform: rotate(45deg); }
 .harbor-letter__body { display: grid; grid-template-columns: .65fr 1.25fr; gap: 24px; margin: 0 22px; padding: 20px 0; border-top: 1px dashed var(--harbor-line); }
+/* One progress value keeps the flap, paper, content and outer height in step. */
+.harbor-letter[data-letter-animating] { overflow: hidden; overflow: clip; }
+.harbor-letter[data-letter-ready] { --letter-flap: clamp(0, calc(var(--letter-progress) * 1.65), 1); --letter-paper: clamp(0, calc((var(--letter-progress) - .3) * 1.4286), 1); }
+.harbor-letter[data-letter-ready] .harbor-envelope__flap { z-index: var(--letter-flap-layer); transform: rotateX(calc(155deg * var(--letter-flap))); transition: none; }
+.harbor-letter[data-letter-ready] .harbor-envelope__paper { transform: translateY(calc(-8px * var(--letter-paper))); transition: none; }
+.harbor-letter[data-letter-ready] .harbor-letter__toggle { transform: rotate(calc(45deg * var(--letter-progress))); transition: none; }
+.harbor-letter[data-letter-ready] .harbor-letter__body { opacity: clamp(0, calc((var(--letter-progress) - .12) * 1.1364), 1); transform: translateY(calc(-8px * (1 - var(--letter-progress)))); }
+.harbor-letter[data-letter-animating] > summary:focus-visible { outline-offset: -5px; }
 .harbor-letter__aside { display: flex; flex-direction: column; align-items: start; gap: 15px; padding: 3px 0; }
 .harbor-letter__to { color: var(--harbor-gold); font-family: var(--mono); font-size: 10px; letter-spacing: .14em; }
 .harbor-letter__aside p { margin: 0; color: var(--harbor-soft); font-family: var(--sans); font-size: 12px; line-height: 1.9; }
