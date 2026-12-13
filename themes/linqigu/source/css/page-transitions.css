@@ -1,28 +1,13 @@
-/* A brief paper-like crossfade; the navigation stays in place. */
+/* Keep navigation instant; animate only the incoming content, without snapshots. */
+@view-transition { navigation: none; }
+
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+  :root[data-page-enter]:not([data-motion='reduced']) body > .site-shell > main {
+    animation: voyage-content-in 140ms ease-out both;
+  }
 }
-:root[data-page-transition='native'] .site-header-bar { view-transition-name: voyage-header; }
-::view-transition-group(root) { z-index: 0; animation-duration: 360ms; }
-::view-transition-image-pair(root) { isolation: isolate; }
-::view-transition-old(root) { animation: voyage-page-out 260ms cubic-bezier(.4,0,.8,.3) both; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: voyage-page-in 360ms cubic-bezier(.2,.7,.2,1) both; mix-blend-mode: normal; }
-::view-transition-group(voyage-header) { z-index: 1; animation: none; }
-::view-transition-old(voyage-header), ::view-transition-new(voyage-header) { animation-duration: 180ms; }
 
-/* Older browsers keep normal links and receive a short entrance instead. */
-:root[data-page-transition='fallback'] body > .site-shell { transition: opacity 160ms ease; }
-:root[data-page-enter] body > .site-shell { animation: voyage-page-in 360ms cubic-bezier(.2,.7,.2,1) both; }
-:root[data-page-leave] body > .site-shell { opacity: .68; }
-@keyframes voyage-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes voyage-page-out { to { opacity: 0; transform: translateY(-6px); } }
-
-:root[data-motion='reduced']::view-transition-group(*),
-:root[data-motion='reduced']::view-transition-old(*),
-:root[data-motion='reduced']::view-transition-new(*) { animation: none !important; }
-:root[data-motion='reduced'] body > .site-shell { animation: none !important; transition: none !important; opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-  body > .site-shell { animation: none !important; transition: none !important; opacity: 1; transform: none; }
+@keyframes voyage-content-in {
+  from { opacity: .96; }
+  to { opacity: 1; }
 }
