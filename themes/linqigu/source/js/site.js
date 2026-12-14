@@ -625,7 +625,21 @@
   const filterHint = document.querySelector('#filterHint');
   const tabFilters = [...document.querySelectorAll('.home-page .content-tabs [data-filter]')];
   const isHomeFilter = Boolean(document.querySelector('.home-page #articleList'));
-  const filterRows = () => {
+  const filterAnimations = new Set();
+  const filterMotionAllowed = () => !document.hidden && !reducedMotion.matches && document.documentElement.dataset.motion !== 'reduced';
+  const stopFilterFeedback = () => {
+    filterAnimations.forEach((animation) => animation.cancel());
+    filterAnimations.clear();
+  };
+  const animateFilterFeedback = (element, opacity) => {
+    if (!element || !filterMotionAllowed()) return;
+    const animation = element.animate([{ opacity }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    filterAnimations.add(animation);
+    const forget = () => filterAnimations.delete(animation);
+    animation.finished.then(forget, forget);
+  };
+  const filterRows = (feedback) => {
+    stopFilterFeedback();
     let visible = 0;
     rows.forEach((row) => {
       const categories = row.dataset.categories ? JSON.parse(row.dataset.categories) : [row.dataset.category];
@@ -636,18 +650,17 @@
       if (show) {
         revealObserver?.unobserve(row);
         row.classList.remove('reveal-pending');
-        if (wasHidden && !reducedMotion.matches) {
-          row.getAnimations().forEach((animation) => animation.cancel());
-          row.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
-        }
+        if (wasHidden && feedback) animateFilterFeedback(row, .88);
       }
     });
     if (emptyState) emptyState.hidden = visible > 0;
     if (filterHint) filterHint.textContent = activeCategory === 'all' ? '共 ' + visible + ' 篇文章' : activeCategory + ' · ' + visible + ' 篇文章';
   };
-  const setActiveCategory = (category) => {
+  const setActiveCategory = (category, feedback = false) => {
+    const previousCategory = activeCategory;
     activeCategory = tabFilters.some((tab) => tab.dataset.filter === category) ? category : 'all';
-    filterRows();
+    filterRows(feedback && previousCategory !== activeCategory);
+    if (feedback && previousCategory !== activeCategory) animateFilterFeedback(filterHint, .6);
     tabFilters.forEach((item) => {
       const selected = item.dataset.filter === activeCategory;
       item.classList.toggle('selected', selected);
@@ -657,6 +670,11 @@
   };
   if (isHomeFilter) {
     setActiveCategory(new URLSearchParams(window.location.search).get('category') || 'all');
+    const syncFilterMotion = () => { if (!filterMotionAllowed()) stopFilterFeedback(); };
+    motionMedia.addEventListener('change', syncFilterMotion);
+    new MutationObserver(syncFilterMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
+    document.addEventListener('visibilitychange', syncFilterMotion);
+    window.addEventListener('pagehide', stopFilterFeedback);
     tabFilters.forEach((tab) => tab.addEventListener('click', (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -667,10 +685,10 @@
       if (category === 'all') url.searchParams.delete('category');
       else url.searchParams.set('category', category);
       window.history.pushState({ category }, '', url);
-      setActiveCategory(category);
+      setActiveCategory(category, true);
     }));
     window.addEventListener('popstate', () => {
-      setActiveCategory(new URLSearchParams(window.location.search).get('category') || 'all');
+      setActiveCategory(new URLSearchParams(window.location.search).get('category') || 'all', true);
     });
   }
 

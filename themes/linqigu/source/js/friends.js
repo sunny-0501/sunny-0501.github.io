@@ -105,19 +105,47 @@
   const siteInfo = document.querySelector('#friendSiteInfo');
   const copyButton = document.querySelector('[data-copy-site]');
   const copyStatus = document.querySelector('#siteCopyStatus');
+  const copyLabel = copyButton?.querySelector('[data-copy-label]');
+  let copyPending = false;
+  let copyTimer = 0;
+  let copyRequest = 0;
+  const setCopyState = (state) => {
+    if (!copyButton) return;
+    copyButton.dataset.copyState = state;
+    copyButton.setAttribute('aria-busy', String(state === 'copying'));
+    copyButton.setAttribute('aria-disabled', String(state === 'copying'));
+    if (copyLabel) copyLabel.textContent = { idle: '复制本站信息', copying: '正在复制…', copied: '已复制', failed: '重试复制' }[state];
+  };
   copyButton?.addEventListener('click', async () => {
-    if (!siteInfo) return;
+    if (!siteInfo || copyPending) return;
+    clearTimeout(copyTimer);
+    copyPending = true;
+    const request = ++copyRequest;
+    setCopyState('copying');
     try {
       await navigator.clipboard.writeText(siteInfo.textContent);
+      if (request !== copyRequest) return;
+      setCopyState('copied');
       if (copyStatus) copyStatus.textContent = '本站信息已复制，可以粘贴到你的友链页。';
+      copyTimer = setTimeout(() => setCopyState('idle'), 2600);
     } catch {
+      if (request !== copyRequest) return;
       const range = document.createRange();
       range.selectNodeContents(siteInfo);
       const selection = window.getSelection();
       selection?.removeAllRanges();
       selection?.addRange(range);
+      setCopyState('failed');
       if (copyStatus) copyStatus.textContent = '请按 Ctrl / ⌘ + C 复制已选中的站点信息。';
+    } finally {
+      if (request === copyRequest) copyPending = false;
     }
+  });
+  window.addEventListener('pagehide', () => {
+    copyRequest += 1;
+    copyPending = false;
+    clearTimeout(copyTimer);
+    setCopyState('idle');
   });
   document.querySelectorAll('.harbor-friend__avatar img').forEach((avatar) => {
     const hideBrokenAvatar = () => { avatar.hidden = true; };
