@@ -1,0 +1,29 @@
+/* Open houseboat artwork shares the journal's paper and forest palette. */
+.site-header .brand-logo,
+body.dark .site-header .brand-logo,
+.boarding__brand > img,
+.voyage-hero__ticket > img,
+.harbor-sitecard__brand > img {
+  display: block;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+}
+
+.voyage-hero__ticket > img {
+  flex-basis: 36px;
+  width: 36px;
+  height: 36px;
+}
+
+.harbor-sitecard__brand > img {
+  flex-basis: 48px;
+  width: 48px;
+  height: 48px;
+}

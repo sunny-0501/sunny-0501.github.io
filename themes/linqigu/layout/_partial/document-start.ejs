@@ -6,8 +6,8 @@
     <meta name="description" content="<%= page.description || config.description %>" />
     <title><%= page.title ? page.title + ' · ' : '' %><%= config.title %></title>
     <script src="<%- url_for('/js/page-transitions.js') %>?v=quiet-v2"></script>
-    <link rel="icon" href="<%- url_for('/images/favicon.ico') %>?v=houseboat-ink-v1" type="image/x-icon" sizes="16x16 32x32 48x48" />
-    <link rel="apple-touch-icon" href="<%- url_for('/images/apple-touch-icon.png') %>?v=houseboat-ink-v1" sizes="180x180" />
+    <link rel="icon" href="<%- url_for('/images/favicon.ico') %>?v=houseboat-journal-v1" type="image/x-icon" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="<%- url_for('/images/apple-touch-icon.png') %>?v=houseboat-journal-v1" sizes="180x180" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="<%- url_for('/css/voyage-motion.css') %>?v=sea-journey-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/page-transitions.css') %>?v=quiet-v2" />
     <link rel="stylesheet" href="<%- url_for('/css/micro-interactions.css') %>?v=harbor-details-v1" />
+    <link rel="stylesheet" href="<%- url_for('/css/brand-mark.css') %>?v=houseboat-journal-v1" />
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
   <body class="<%= is_home() ? 'home-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">

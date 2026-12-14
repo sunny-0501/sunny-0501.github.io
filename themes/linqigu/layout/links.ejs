@@ -3,7 +3,7 @@
   const neighbors = friendSites.filter((friend) => friend.kind === 'blog');
   const inspirations = friendSites.filter((friend) => friend.kind !== 'blog');
   const friendIllustrations = ['gallery-poppy-hill.jpg', 'header-landscape.png', 'explore-moving-castle.jpg', 'guestbook-country-house.jpg'];
-  const siteInfo = '名称：' + config.title + '\n地址：' + config.url.replace(/\/$/, '') + '/\n简介：' + config.description + '\n头像：' + config.url.replace(/\/$/, '') + url_for('/images/ghibli-houseboat-logo.png?v=houseboat-ink-v1');
+  const siteInfo = '名称：' + config.title + '\n地址：' + config.url.replace(/\/$/, '') + '/\n简介：' + config.description + '\n头像：' + config.url.replace(/\/$/, '') + url_for('/images/ghibli-houseboat-logo.png?v=houseboat-journal-v1');
 %>
 <%- partial('_partial/document-start', { friendsView: true }) %>
 <main class="inner-page friends-page harbor-page" id="top">
@@ -43,7 +43,7 @@
   <% } %>
   <section class="harbor-exchange" aria-labelledby="friendsApplyTitle">
     <div class="harbor-exchange__copy"><h2 id="friendsApplyTitle">交换友链</h2><p>先添加本站，再把你的站名、网址、简介和头像发给我。</p><a class="harbor-email" href="mailto:2522015679@qq.com?subject=%E5%8F%8B%E9%93%BE%E7%94%B3%E8%AF%B7%20%C2%B7%20%E5%90%89%E5%8D%9C%E5%8A%9B%E7%94%BB%E8%88%AB">邮件申请 <span aria-hidden="true">↗</span></a><span class="harbor-exchange__or">也可以在下方留言申请。</span></div>
-    <div class="harbor-sitecard"><span class="harbor-sitecard__tag">本站信息</span><div class="harbor-sitecard__brand"><img src="<%- url_for('/images/ghibli-houseboat-logo.webp?v=houseboat-ink-v1') %>" alt="" width="48" height="48" /><div><strong><%= config.title %></strong><span>sunny 的个人博客</span></div></div><pre id="friendSiteInfo"><%= siteInfo %></pre><button class="harbor-copy" type="button" data-copy-site aria-describedby="siteCopyStatus"><span class="harbor-copy__label" data-copy-label>复制本站信息</span><svg class="harbor-copy__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="harbor-copy__sheets"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g><path class="harbor-copy__check" d="m5 12 4 4L19 6"/></svg></button><p id="siteCopyStatus" role="status" aria-live="polite">申请请附：名称、网址、简介与头像。</p></div>
+    <div class="harbor-sitecard"><span class="harbor-sitecard__tag">本站信息</span><div class="harbor-sitecard__brand"><img src="<%- url_for('/images/ghibli-houseboat-logo.webp?v=houseboat-journal-v1') %>" alt="" width="48" height="48" /><div><strong><%= config.title %></strong><span>sunny 的个人博客</span></div></div><pre id="friendSiteInfo"><%= siteInfo %></pre><button class="harbor-copy" type="button" data-copy-site aria-describedby="siteCopyStatus"><span class="harbor-copy__label" data-copy-label>复制本站信息</span><svg class="harbor-copy__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="harbor-copy__sheets"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g><path class="harbor-copy__check" d="m5 12 4 4L19 6"/></svg></button><p id="siteCopyStatus" role="status" aria-live="polite">申请请附：名称、网址、简介与头像。</p></div>
     <p class="harbor-exchange__note">欢迎以原创为主、还在更新的个人博客。我会确认网站能正常访问后添加。</p>
   </section>
   <%- partial('_partial/guestbook-note') %>

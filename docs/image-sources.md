@@ -13,22 +13,22 @@
 
 ## 吉卜力画舫 Logo
 
-初版为绿顶帆船。根据反馈加入龙猫式森林精灵后，又将敞口小木舟改为带舱体的木屋画舫。本次以木屋画舫图为参考精修，减少密集纹理、光晕和装饰，让船身、船舱和角色在小尺寸下更清楚。
+当前版本以带船舱的圆章 Logo 为参考，由 PI-Desktop `GenerateImages` 使用 `gpt-image-2.6-sunburst` 编辑生成 1 张图。为融入博客的奶油纸色、森林绿文字和旧金色细线，去掉圆章与外圈，船身和舱体改为低饱和绿色，窗户保留少量旧金色。绿顶、两扇窗户、弯曲船身与舱门中的尖耳森林精灵共同保留画舫意象。
 
-最终版由 PI-Desktop `GenerateImages` 使用 `gpt-image-2.6-sunburst` 编辑生成 1 张图。保留灰色尖耳森林精灵、两只煤球精灵、木板船身、深绿尖顶和木屋舱门；去掉树林、荷叶和倒影，将窗户收成哑光赭黄色，金色外圈改为低饱和橄榄色。采用较平的色块、略有起伏的深色轮廓与少量笔触。图像仍为 AI 生成并经透明背景处理，不标注为人工手绘；中文与英文字标继续由页面文字呈现。
+图像为 AI 编辑生成并经透明背景处理，未标注为人工手绘；中文与英文字标继续由 HTML 呈现。导航、船票、登船画面与友链名片使用开放轮廓，不再添加圆形裁切、底色、边框或投影。样式集中在公共样式末尾加载的 `brand-mark.css`，沿用现有导航尺寸和字标间距。
 
-实际精修提示词：“Refine this exact houseboat logo into a restrained, thoughtfully drawn editorial illustration for a literary blog. Preserve the wooden boat hull, raised cabin, peaked dark-green roof, two windows and friendly big-eared gray forest spirit sitting in the doorway. Keep the two little soot sprites. Simplify strongly: matte flat gouache, a limited muted cream/forest-green/ochre/gray palette, slightly uneven dark pencil outlines and a few deliberate brush marks. Clear architectural shapes and believable boat construction. Warm ochre window panes without luminous glow. Only three or four broad hull planks, simple roof planes. Remove background trees, lily pads, reflections and ornamental clutter; use just two quiet water strokes. Give the cream circular badge breathing room and a thin muted olive rim. Gentle asymmetry, no gradients, no shiny finish, no dense wood grain, no generic fantasy rendering. Readable at 40 pixels. Transparent outside the cream badge. No text or watermark.”
+实际编辑提示词：“Redesign the supplied logo to belong beside fine forest-green serif typography on a quiet Japanese travel journal website. Preserve BOTH an unmistakable wooden HOUSEBOAT with a raised little cabin, peaked green roof, two windows and curved boat hull, AND the friendly big-eared forest spirit in its doorway. Make a real small brand mark, not a detailed scene. Remove the circular badge, rim and cream disk completely. Open silhouette directly on plain white, no enclosing shape. Restrained two-color ink illustration: forest-green #385c49 contours and main shapes, pale sage #bbc9ad washes, very small muted old-gold #a58b4d window accents. Large clear forms, about a dozen deliberate pen strokes, barely any grain. Simplify wood and roof into broad shapes; no tiles, dense hatching, planks texture, lantern, rope, railings, trees or soot-sprite clutter. Keep the gray-green spirit small but recognizable in the cabin; its cream belly is plain paper. One short calm water stroke below. Slightly imperfect ink edges, flat print appearance. Centered, nearly square composition with generous clear margin, readable at 36px. White background for clean cutout. No circle, sticker, 3D, glow, brown/orange mass, drop shadow, text, lettering or watermark.”
 
-原始精修图为 1254×1254 的 RGB PNG，透明区域被生成为灰色棋盘格。依据连续的橄榄色圆章边缘提取主体遮罩，清除棋盘格并收边、柔化一像素后，裁切补边导出真正带透明通道的资源。以下文件均位于 `themes/linqigu/source/images/`；页面展示不需要调用生图服务。
+原图为 1254×1254 的 RGB PNG，1,842,544 bytes，背景为近白色。按近白且中性的像素识别画外背景，从画布边缘连通去底，并单独清除船尾栏杆末端的封闭白色空隙；保留角色眼睛、奶油色肚皮和舱体内部浅色。遮罩在原尺寸收边一像素、柔化 0.35px，按主体范围裁切并补透明留白，得到 1160×1160 的透明母版，再缩小导出。以下文件均位于 `themes/linqigu/source/images/`；网页展示不调用生图服务。
 
 | 文件 | 尺寸 | 大小 | 用途 |
 | --- | --- | --- | --- |
-| `ghibli-houseboat-logo.webp` | 128×128 | 7,298 bytes | 顶部导航、登船画面、首页船票与友链名片 |
-| `ghibli-houseboat-logo.png` | 512×512 | 390,752 bytes | 可复制的友链头像地址与图库 |
-| `apple-touch-icon.png` | 180×180 | 55,373 bytes | Apple 触屏图标 |
-| `favicon.ico` | 16×16、32×32、48×48 | 9,876 bytes | 浏览器标签图标 |
+| `ghibli-houseboat-logo.webp` | 128×128 | 6,912 bytes | 顶部导航、登船画面、首页船票与友链名片 |
+| `ghibli-houseboat-logo.png` | 512×512 | 304,558 bytes | 可复制的友链头像地址与图库 |
+| `apple-touch-icon.png` | 180×180 | 45,254 bytes | Apple 触屏图标 |
+| `favicon.ico` | 16×16、32×32、48×48 | 8,316 bytes | 浏览器标签图标 |
 
-全部引用使用 `houseboat-ink-v1` 缓存版本。尺寸预览包含浅奶油和深绿背景下的 16、32、40、46、88、128、180px 显示。
+Logo、分享头像、图库、favicon、触屏图标与品牌样式使用 `houseboat-journal-v1` 缓存版本。尺寸预览包含浅纸色和深绿背景下的 16、32、35、39、46、88、128、180px 显示。
 
 
 ## 晴空航志航空主题
