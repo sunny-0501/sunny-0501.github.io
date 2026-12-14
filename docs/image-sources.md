@@ -13,18 +13,20 @@
 
 ## 吉卜力画舫 Logo
 
-本站新 Logo 通过 PI-Desktop 的 `GenerateImages` 实际生成 1 张图片，模型为 `gpt-image-2.6-sunburst`。图形为原创木质画舫、森林绿叶形屋顶、琥珀色窗、奶油白帆、旧金色桅杆与水纹，置于奶油圆章内；提示词排除了现有角色与工作室标志，图片不含文字。中文及英文字标由页面文字呈现。
+初版 Logo 使用绿顶画舫构图，见 Git 历史。根据反馈，新版改为龙猫式森林精灵主题。
 
-原始图为 1254×1254 的透明 RGBA PNG。按圆章主体裁切、清理外围低透明度噪点并补边后，导出以下本地资源，均位于 `themes/linqigu/source/images/`；页面展示不需要调用生图服务。
+新版由 PI-Desktop `GenerateImages` 使用 `gpt-image-2.6-sunburst` 生成 1 张原创图。精灵采用尖耳、奶油色肚皮与深色花纹，头顶绿叶，和两只黑色煤球精灵一起乘坐木舟；以温暖手绘水粉动画质感呈现于奶油圆章。没有文字，中文及英文字标继续由页面文字呈现。实际提示词：“One square website logo: an iconic friendly gray forest spirit with pointed ears, a round cream belly and simple dark chevrons, sitting in a tiny wooden boat. A green leaf rests on its head; two tiny black puffball spirits with bright eyes ride at the bow. Two forest green water strokes below. Whimsical Japanese hand-painted animated film style, warm gentle hand inked lines and gouache, cream circular badge with a thin old gold rim, transparent background outside the circle. Simple bold silhouette readable at 32px, centered, no text, no watermark, no mockup.”
+
+原始图为 1254×1254 的透明 RGBA PNG。按主体透明边缘裁切、清理外围低透明度噪点并补边后，导出以下本地资源，均位于 `themes/linqigu/source/images/`；页面展示不需要调用生图服务。
 
 | 文件 | 尺寸 | 大小 | 用途 |
 | --- | --- | --- | --- |
-| `ghibli-houseboat-logo.webp` | 128×128 | 6,674 bytes | 顶部导航、登船画面、首页船票与友链名片 |
-| `ghibli-houseboat-logo.png` | 512×512 | 294,779 bytes | 可复制的友链头像地址与图库 |
-| `apple-touch-icon.png` | 180×180 | 44,984 bytes | Apple 触屏图标 |
-| `favicon.ico` | 16×16、32×32、48×48 | 9,463 bytes | 浏览器标签图标 |
+| `ghibli-houseboat-logo.webp` | 128×128 | 7,006 bytes | 顶部导航、登船画面、首页船票与友链名片 |
+| `ghibli-houseboat-logo.png` | 512×512 | 396,522 bytes | 可复制的友链头像地址与图库 |
+| `apple-touch-icon.png` | 180×180 | 52,834 bytes | Apple 触屏图标 |
+| `favicon.ico` | 16×16、32×32、48×48 | 9,727 bytes | 浏览器标签图标 |
 
-尺寸预览核对了浅奶油和深绿背景下的 16、32、40、46、88、128、180px 显示：32px 及以上可辨认船形，16px 保留圆章与船的轮廓。
+尺寸预览核对了浅奶油和深绿背景下的 16、32、40、46、88、128、180px 显示：32px 及以上可辨认精灵的尖耳、面部和肚皮花纹；16px 仍保留角色及圆章轮廓。
 
 ## 晴空航志航空主题
 
