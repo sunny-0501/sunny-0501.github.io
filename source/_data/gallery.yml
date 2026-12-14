@@ -70,9 +70,9 @@ albums:
         categories: [illustration]
         search: 博客 头像 吉卜力画舫 插画
         soft: true
-      - src: /images/ghibli-houseboat-logo.png
+      - src: /images/ghibli-houseboat-logo.png?v=houseboat-ink-v1
         title: 吉卜力画舫标识
-        alt: 头顶绿叶的灰色森林精灵坐在木舟里，船下有水纹。
+        alt: 奶油圆章里，灰色森林精灵坐在绿顶木屋画舫的舱门中，船头有两只煤球精灵。
         categories: [illustration]
         search: 博客 标识 吉卜力画舫 logo 插画
         soft: true
