@@ -13,11 +13,14 @@
 | 信封开合与站内页面转场 | `source/css/friends.css`、`source/js/friends.js`、`source/css/page-transitions.css`、`source/js/page-transitions.js`、`layout/_partial/document-start.ejs`、`layout/_partial/guestbook-note.ejs` |
 | 登船画面 | `themes/linqigu/layout/_partial/boarding.ejs`、`source/css/boarding.css`、`source/js/boarding.js` |
 | 场景切换、吹风与翻照片 | `themes/linqigu/layout/index.ejs`、`layout/_partial/photo-pile.ejs`、`source/css/playful.css`、`source/js/playful.js` |
+| 首页场景数据与介绍文字 | `source/_data/home-scenes.yml`、`source/_data/gallery.yml`、`themes/linqigu/layout/index.ejs` |
+| 首页窗景与说明卡布局 | `source/css/scenery-ui.css` |
+| 窗景切换与细节反馈 | `source/js/playful.js`、`source/js/scene-details.js`、`source/css/scene-details.css` |
 | 图集封面与照片互动 | `themes/linqigu/layout/gallery.ejs`、`gallery-album.ejs`、`source/css/gallery-play.css`、`source/js/gallery-play.js` |
 | 首页桌边便笺、话题书架与留言信封 | `source/_data/desk.yml`、`themes/linqigu/layout/_partial/desk-shelf.ejs`、`themes/linqigu/source/css/desk.css` |
 | Logo、按钮与复制反馈 | `source/images/ghibli-houseboat-logo.webp`、`ghibli-houseboat-logo.png`、`favicon.ico`、`apple-touch-icon.png`、`source/css/brand-mark.css`、`source/css/micro-interactions.css`、`source/js/site.js`、`source/js/friends.js` |
 
-表中 CSS、JS 的 `source/` 均位于 `themes/linqigu/` 下。原有 `site.js` 继续负责搜索、首页分类筛选、列表/网格、外观设置和 GitHub 留言跳转；`archive.js` 继续负责归档页的分类与标签切换。
+表中 CSS、JS 的 `source/` 均位于 `themes/linqigu/` 下。`home-scenes.yml` 是首页五个场景的标题、配图、替代文字、原创介绍、来源名和短标签的数据源；`index.ejs` 据此生成画面和控件，`gallery.yml` 单独维护图库内容，场景图的标题、替代文字和作品信息应与首页保持一致。`site.js` 继续负责搜索、首页分类筛选、列表/网格、外观设置和 GitHub 留言跳转；`archive.js` 继续负责归档页的分类与标签切换。
 
 ## 更新邻岸站点
 
@@ -48,6 +51,14 @@
 首页头图有五个手动切换的场景和随机按钮；「吹阵风」按钮播放一次落叶与纸飞机动画。关闭动效时，该按钮改为直接切换场景。侧栏照片堆可逐张翻看，点击正面照片打开新图集。图集页的「打乱顺序」移动原有图片节点，保留筛选、灯箱等监听；「重新显影」为有限动画，关闭动效时禁用。相册首页的底片可选封面，支持方向键与 Home/End。
 
 新增四张官方剧照和压缩说明见 [image-sources.md](image-sources.md)。图集数据仍统一在 `source/_data/gallery.yml`，新增 `/gallery/scenes/` 展示这四张图片。
+
+## 首页窗景介绍与互动
+
+编辑 `source/_data/home-scenes.yml` 更新五个首页场景。`caption` 是结合画面写的原创介绍，不作为作品台词；只有来源核对过的图片才标出作品名，出处未确认时保留中性来源名。`alt` 描述图片内容，`note` 是说明卡上的短标签。同步检查 `source/_data/gallery.yml` 中对应照片的标题、替代文字和检索词。
+
+`index.ejs` 从场景数据生成图片、缩略图选择器和说明卡。`playful.js` 负责图片解码后的切换、文字和主题色同步、随机选择及加载失败提示；正在加载时保留当前画面和说明，过期的图片请求不会覆盖较新的选择。浏览器不支持 `decode()` 时使用原生加载事件回退。
+
+`scenery-ui.css` 只负责首页窗景、纸页边框、说明卡和底片选择器的布局；`scene-details.css` / `scene-details.js` 负责选景后的胶片扫光与文字显现、书脊上短暂露出的书签叶片，以及主按钮箭头的折带反馈。反馈只在操作后有限播放，跟随系统减少动态效果和站内动效强度；强度归零、页面隐藏或离开时清理正在运行的动画。布局保持深浅主题配色、键盘焦点提示与至少 44px 的触控目标。
 
 ## 首页的桌边便笺
 

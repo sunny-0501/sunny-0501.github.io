@@ -1,30 +1,30 @@
 albums:
   - slug: scenes
     title: 几张喜欢的画面
-    description: 草地、海面、电车和一家帽子店
+    description: 琪琪的草地小憩、海天之间的白龙、去往沼底的电车与苏菲的帽子店。
     cover: /images/sea-train.jpg
     tags: [电影, 插画]
     photos:
       - src: /images/meadow-afternoon.jpg
-        title: 草地上的午后
+        title: 草地小憩
         alt: 琪琪躺在草地上，身旁放着收音机
         categories: [wallpaper, illustration]
-        search: 魔女宅急便 琪琪 草地 午后 动漫 电影
+        search: 魔女宅急便 琪琪 草地 小憩 收音机 出发前 动漫 电影
       - src: /images/sea-flight.jpg
-        title: 飞过海面
-        alt: 白龙掠过晴朗的海面
+        title: 带伤的白龙
+        alt: 白龙带伤飞过海面，身后有白色纸鸟追逐
         categories: [wallpaper, illustration]
-        search: 千与千寻 白龙 海 蓝天 动漫 电影
+        search: 千与千寻 白龙 带伤 海面 白色纸鸟 追逐 动漫
       - src: /images/sea-train.jpg
         title: 海上电车
-        alt: 千寻和无脸男坐在驶过海面的电车里
+        alt: 千寻和无脸男并坐在海上电车里，窗外是蓝色水面
         categories: [wallpaper, illustration]
-        search: 千与千寻 千寻 无脸男 电车 海 动漫 电影
+        search: 千与千寻 千寻 无脸男 电车 海面 沼底 旅途 动漫 电影
       - src: /images/hat-shop.jpg
         title: 帽子店
-        alt: 苏菲坐在摆满帽子的店里
+        alt: 苏菲坐在摆满帽子的小店里做着制帽工作
         categories: [wallpaper, illustration]
-        search: 哈尔的移动城堡 苏菲 帽子 店 动漫 电影
+        search: 哈尔的移动城堡 苏菲 帽子店 制帽 日常 动漫 电影
   - slug: site-assets
     title: 博客内置图片
     description: 收录站点页面使用的插画、壁纸与标识
@@ -35,10 +35,10 @@ albums:
       - 博客素材
     photos:
       - src: /images/header-landscape.png
-        title: 晴日的草坡
-        alt: 晴天下的草坡与画画的人
+        title: 阳伞下的作画时光
+        alt: 蓝天下，少女撑着阳伞在草坡上作画
         categories: [wallpaper]
-        search: 晴日 草坡 壁纸 背景 首页 插画
+        search: 晴日 草坡 阳伞 作画 壁纸 背景 首页 插画
       - src: /images/forest-rest.png
         title: 林间休憩
         alt: 林间休憩的插画

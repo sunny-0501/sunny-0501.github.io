@@ -1,0 +1,103 @@
+/* Local film, paper and bookmark details; no scene or control layout rules. */
+.voyage-hero [data-scene-select] > .scene-detail-exposure {
+  position: absolute;
+  inset: 2px;
+  border-radius: 1px;
+  background: linear-gradient(108deg, transparent 5%, var(--scene-detail-paper, #fff0c8) 48%, transparent 95%);
+  box-shadow: inset 0 -2px 0 var(--scene-detail-paper, #fff0c8);
+  opacity: 0;
+  transform: scaleX(.12);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.voyage-hero .scene-detail-exposure[data-tone='meadow'] { --scene-detail-paper: #dceab8; }
+.voyage-hero .scene-detail-exposure[data-tone='sea'] { --scene-detail-paper: #ccece7; }
+.voyage-hero .scene-detail-exposure[data-tone='train'] { --scene-detail-paper: #ebe0b6; }
+.voyage-hero .scene-detail-exposure[data-tone='shop'] { --scene-detail-paper: #efd3af; }
+
+/* Keep the old annotation readable while loading; new ink starts after decode. */
+.voyage-hero .voyage-hero__scene-caption :is(.scene-annotation, [data-scene-name], .scene-detail-ink) {
+  transition: none;
+}
+.voyage-hero .voyage-hero__scene:has(.voyage-hero__window[aria-busy='true']) > figcaption :is(.scene-annotation, [data-scene-name]) {
+  opacity: 1;
+  transform: none;
+}
+
+.desk-books .desk-book.scene-detail-book { --scene-detail-book-rest: none; }
+.desk-books .desk-book--ochre.scene-detail-book { --scene-detail-book-rest: rotate(6deg); }
+.desk-books .desk-book > .scene-detail-bookmark {
+  position: absolute;
+  top: 1px;
+  right: 6px;
+  width: 13px;
+  height: 22px;
+  border: 1px solid #6b8257;
+  border-radius: 1px 90% 1px 90%;
+  background: linear-gradient(140deg, #d5dfaa, #91ab70 65%, #71895b);
+  box-shadow: 1px 2px 2px #223e2920;
+  opacity: 0;
+  transform: translateY(3px) rotate(12deg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.desk-books .scene-detail-bookmark::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 6px;
+  border-left: 1px solid #f8f4cfb3;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+.voyage-hero .scene-detail-open > .scene-detail-arrow {
+  position: relative;
+  isolation: isolate;
+  transform-origin: center top;
+}
+.voyage-hero .scene-detail-open > .scene-detail-arrow::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3px -5px -4px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  opacity: .13;
+  pointer-events: none;
+}
+.desk-books .desk-book.scene-detail-book:focus-visible,
+.voyage-hero .scene-detail-open:focus-visible {
+  outline: 2px solid var(--selection-accent, #6b8257);
+  outline-offset: 4px;
+}
+@media (max-width: 720px) {
+  .desk-books .desk-book--ochre.scene-detail-book { --scene-detail-book-rest: none; }
+}
+
+:root[data-motion='reduced'] :is(.scene-detail-exposure, .scene-detail-bookmark) { opacity: 0 !important; }
+:root[data-motion='reduced'] :is(.scene-detail-exposure, .scene-detail-bookmark, .scene-detail-arrow, .scene-detail-ink) {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+:root[data-motion='reduced'] .scene-detail-ink { opacity: 1 !important; }
+:root[data-motion='reduced'] .desk-books .desk-book.scene-detail-book {
+  transform: var(--scene-detail-book-rest) !important;
+  transition: none !important;
+}
+:root[data-motion='reduced'] .voyage-hero :is([data-scene-select], .scene-detail-open):is(:hover, :active, :focus-visible) { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.scene-detail-exposure, .scene-detail-bookmark) { opacity: 0 !important; }
+  :is(.scene-detail-exposure, .scene-detail-bookmark, .scene-detail-arrow, .scene-detail-ink) {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .scene-detail-ink { opacity: 1 !important; }
+  .desk-books .desk-book.scene-detail-book {
+    transform: var(--scene-detail-book-rest) !important;
+    transition: none !important;
+  }
+  .voyage-hero :is([data-scene-select], .scene-detail-open):is(:hover, :active, :focus-visible) { transform: none !important; }
+}

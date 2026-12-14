@@ -1,7 +1,14 @@
 (() => {
   'use strict';
+  const root = document.documentElement;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const allowed = () => !document.hidden && !motion.matches && document.documentElement.dataset.motion !== 'reduced';
+  const allowed = () => !document.hidden && !motion.matches && root.dataset.motion !== 'reduced';
+  const readStrength = () => {
+    const input = document.querySelector('#windIntensity');
+    const value = input ? Number(input.value) / 100 : parseFloat(getComputedStyle(root).getPropertyValue('--journal-motion-strength'));
+    return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : .6;
+  };
+  let suspended = false;
   const hero = document.querySelector('.voyage-hero');
   const sceneWindow = hero?.querySelector('[data-scene-window]');
   const pictures = [...(hero?.querySelectorAll('[data-scene-image]') || [])];
@@ -11,51 +18,82 @@
   let revision = 0;
   let gustTimer;
   let sceneWipeTimer;
+  let cancelImageWait;
   const stopSceneWipe = () => { window.clearTimeout(sceneWipeTimer); sceneWindow?.classList.remove('is-wiping'); };
   const playSceneWipe = () => {
-    if (!sceneWindow || !allowed() || document.hidden) return;
+    if (!sceneWindow || !allowed() || suspended || !readStrength()) return;
     stopSceneWipe();
     void sceneWindow.offsetWidth;
     sceneWindow.classList.add('is-wiping');
     sceneWipeTimer = window.setTimeout(stopSceneWipe, 720);
   };
   const stopGust = () => { window.clearTimeout(gustTimer); hero?.classList.remove('is-gust'); };
+  const waitForImage = (picture) => {
+    if (picture.complete) return picture.naturalWidth ? Promise.resolve() : Promise.reject(new Error('Image unavailable'));
+    return new Promise((resolve, reject) => {
+      const clean = () => {
+        picture.removeEventListener('load', loaded);
+        picture.removeEventListener('error', failed);
+        if (cancelImageWait === cancel) cancelImageWait = null;
+      };
+      const loaded = () => { clean(); picture.naturalWidth ? resolve() : reject(new Error('Image unavailable')); };
+      const failed = () => { clean(); reject(new Error('Image unavailable')); };
+      const cancel = () => { clean(); reject(new Error('Scene superseded')); };
+      cancelImageWait = cancel;
+      picture.addEventListener('load', loaded, { once: true });
+      picture.addEventListener('error', failed, { once: true });
+    });
+  };
   const chooseScene = async (index) => {
-    if (!pictures[index]) return;
+    if (!pictures[index] || !sceneWindow || suspended) return;
     const request = ++revision;
+    cancelImageWait?.();
+    stopSceneWipe();
+    document.dispatchEvent(new CustomEvent('houseboat:scenepending', { detail: { index, revision: request } }));
+    if (sceneStatus) sceneStatus.textContent = '';
     if (index === current) {
       sceneWindow.removeAttribute('aria-busy');
-      if (sceneStatus) sceneStatus.textContent = '';
       return;
     }
     const picture = pictures[index];
+    const decoded = typeof picture.decode === 'function';
     picture.loading = 'eager';
     sceneWindow.setAttribute('aria-busy', 'true');
     try {
-      if (typeof picture.decode === 'function') await picture.decode();
-      if (picture.complete && !picture.naturalWidth) throw new Error('Image unavailable');
-      if (request !== revision) return;
-      playSceneWipe();
+      if (decoded) await picture.decode();
+      else await waitForImage(picture);
+      if (request !== revision || suspended) return;
+      if (!picture.naturalWidth) throw new Error('Image unavailable');
+      const detail = {
+        index, previousIndex: current, revision: request, decoded,
+        tone: picture.dataset.sceneTone || 'day',
+        name: (choices[index]?.getAttribute('aria-label') || picture.alt).replace(/^看/, ''),
+        work: picture.dataset.sceneWork || '',
+        note: picture.dataset.sceneNote || '',
+        caption: picture.dataset.sceneCaption || ''
+      };
       pictures.forEach((item, position) => {
         item.classList.toggle('is-current', position === index);
         item.setAttribute('aria-hidden', String(position !== index));
       });
       choices.forEach((choice, position) => choice.setAttribute('aria-pressed', String(position === index)));
-      const label = choices[index].getAttribute('aria-label').replace(/^看/, '');
-      const caption = hero.querySelector('[data-scene-name]');
-      if (caption) caption.textContent = label;
-      const annotation = hero.querySelector('[data-scene-caption]:not(img)');
-      if (annotation) annotation.textContent = picture.dataset.sceneCaption;
-      sceneWindow.dataset.tone = picture.dataset.sceneTone;
+      hero.querySelectorAll('[data-scene-name]').forEach((node) => { node.textContent = detail.name; });
+      ['work', 'note', 'caption'].forEach((field) => {
+        hero.querySelectorAll(`[data-scene-${field}]:not(img)`).forEach((node) => { node.textContent = detail[field]; });
+      });
+      sceneWindow.dataset.tone = detail.tone;
       current = index;
+      sceneWindow.removeAttribute('aria-busy');
       if (sceneStatus) sceneStatus.textContent = '';
+      if (decoded) playSceneWipe();
+      document.dispatchEvent(new CustomEvent('houseboat:scenechange', { detail }));
     } catch {
       if (request === revision && sceneStatus) sceneStatus.textContent = '这张图片暂时没能打开，再试试其他的。';
     } finally {
       if (request === revision) sceneWindow.removeAttribute('aria-busy');
     }
   };
-  if (pictures.length && choices.length) {
+  if (sceneWindow && pictures.length && choices.length) {
     const controls = hero.querySelector('.scene-controls');
     if (controls) controls.hidden = false;
     sceneWindow.dataset.tone = pictures[0].dataset.sceneTone;
@@ -70,13 +108,13 @@
       gust.addEventListener('click', () => {
         stopGust();
         if (sceneStatus) sceneStatus.textContent = '';
-        if (!allowed()) {
+        if (!allowed() || !readStrength()) {
           chooseScene((current + 1) % pictures.length);
           if (sceneStatus) sceneStatus.textContent = '已换一张风景。';
           return;
         }
         void hero.offsetWidth;
-        const strength = Number(document.querySelector('#windIntensity')?.value ?? 60) / 100;
+        const strength = readStrength();
         hero.dataset.gustLevel = strength <= .4 ? 'gentle' : 'full';
         hero.classList.add('is-gust');
         gustTimer = window.setTimeout(stopGust, (2.15 - strength * .55) * 1000);
@@ -96,7 +134,7 @@
         note.hidden = noteIndex !== index;
         note.classList.remove('is-entering');
       });
-      if (!allowed()) return;
+      if (!allowed() || !readStrength()) return;
       const note = notes[index];
       void note.offsetWidth;
       note.classList.add('is-entering');
@@ -137,7 +175,7 @@
     flip.addEventListener('click', () => {
       finishFlip();
       flipping = stack.lastElementChild;
-      if (!allowed()) { finishFlip(); return; }
+      if (!allowed() || !readStrength()) { finishFlip(); return; }
       flipping.classList.add('is-flipping');
       flipTimer = window.setTimeout(finishFlip, 450);
     });
@@ -152,10 +190,31 @@
     document.addEventListener('pointercancel', stopLetterOpen, { passive: true });
     window.addEventListener('blur', stopLetterOpen);
   }
-  const syncMotion = () => { if (!allowed() || document.hidden) { stopGust(); stopSceneWipe(); finishFlip(); stopLetterOpen(); notes.forEach((note) => note.classList.remove('is-entering')); } };
+  const stopFeedback = () => {
+    stopGust();
+    stopSceneWipe();
+    finishFlip();
+    stopLetterOpen();
+    notes.forEach((note) => note.classList.remove('is-entering'));
+  };
+  const motionObserver = new MutationObserver(() => syncMotion());
+  const syncMotion = () => {
+    stopFeedback();
+    motionObserver.disconnect();
+    if (!suspended && !document.hidden) motionObserver.observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+  };
   motion.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
   document.querySelector('#windIntensity')?.addEventListener('input', syncMotion);
-  new MutationObserver(syncMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-  window.addEventListener('pagehide', () => { stopGust(); stopSceneWipe(); finishFlip(); stopLetterOpen(); notes.forEach((note) => note.classList.remove('is-entering')); });
+  window.addEventListener('pagehide', () => {
+    suspended = true;
+    revision += 1;
+    cancelImageWait?.();
+    sceneWindow?.removeAttribute('aria-busy');
+    if (sceneStatus) sceneStatus.textContent = '';
+    stopFeedback();
+    motionObserver.disconnect();
+  });
+  window.addEventListener('pageshow', () => { suspended = false; syncMotion(); });
+  syncMotion();
 })();

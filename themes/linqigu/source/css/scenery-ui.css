@@ -1,0 +1,382 @@
+/*
+ * Scenery notes: a film still, a short journal entry, then a strip of frames.
+ * Keep the existing hue, paper and type tokens; all refinements stay on home.
+ * Rhythm: 4 / 8 / 12 / 16px. Small corners: 2 / 4px. Touch targets: 44px.
+ * Let captions grow. Keep controls and the ticket outside the illustrated view.
+ * Buttons acknowledge input; scene-details and journal.js own scene motion.
+ */
+body.home-page {
+  --scenery-paper: color-mix(in srgb, var(--card) 96%, var(--selection-accent));
+  --scenery-rule: color-mix(in srgb, var(--card-border) 80%, var(--selection-accent));
+  --scenery-gold: var(--selection-accent);
+  --scenery-shadow: hsl(var(--theme-hue) 24% 12% / .11);
+  --scenery-frame: 8px;
+  --scenery-arch: clamp(64px, 8vw, 112px);
+  --scenery-feedback: var(--feedback-ease, cubic-bezier(.2, .7, .3, 1));
+}
+
+body.home-page.dark {
+  --scenery-paper: color-mix(in srgb, var(--card) 97%, var(--selection-accent));
+  --scenery-shadow: hsl(var(--theme-hue) 24% 5% / .3);
+}
+
+/* The copy spans both rows; the ticket has its own berth below the frame. */
+body.home-page .voyage-hero {
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  grid-template-rows: auto auto;
+  column-gap: clamp(24px, 4vw, 48px);
+  row-gap: 12px;
+  min-height: 0;
+  padding: 16px 0 28px;
+}
+
+body.home-page .voyage-hero__copy {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  min-width: 0;
+  max-width: 27rem;
+  padding: 8px 0 12px 4px;
+}
+
+body.home-page .voyage-hero h1 {
+  font-size: clamp(36px, 3.6vw, 48px);
+  line-height: 1.45;
+  letter-spacing: .025em;
+}
+
+body.home-page .voyage-hero__description { max-width: 28em; }
+body.home-page .voyage-hero__actions { flex-wrap: wrap; gap: 12px 16px; }
+body.home-page .desk-photos { margin-top: 20px; }
+
+body.home-page .voyage-hero__scene {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  padding: var(--scenery-frame);
+  border: 1px solid var(--scenery-rule);
+  border-radius: 44% 44% 4px 4px / var(--scenery-arch) var(--scenery-arch) 4px 4px;
+  background: var(--card);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--forest) 5%, transparent), 0 14px 28px var(--scenery-shadow);
+  transition: background-color 160ms var(--scenery-feedback), border-color 160ms var(--scenery-feedback);
+}
+
+body.home-page .voyage-hero__window {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 44% 44% 2px 2px / calc(var(--scenery-arch) - var(--scenery-frame)) calc(var(--scenery-arch) - var(--scenery-frame)) 2px 2px;
+  box-shadow: none;
+}
+
+body.home-page .voyage-hero__window::after { inset: 8px; }
+body.home-page .voyage-hero__window .voyage-hero__wash {
+  background: linear-gradient(180deg, transparent 65%, hsl(var(--theme-hue) 30% 20% / .12));
+}
+
+body.home-page .voyage-hero__ticket {
+  position: relative;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  justify-self: end;
+  inset: auto;
+  width: 210px;
+  margin: 0 16px 0 0;
+  border-color: var(--scenery-rule);
+  box-shadow: 2px 3px 0 color-mix(in srgb, var(--forest) 4%, transparent), 0 6px 14px var(--scenery-shadow);
+}
+
+/* One continuous note, followed by a quiet ruled footer. No fixed text height. */
+body.home-page .voyage-hero__scene-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px 16px 8px;
+  color: var(--forest);
+  background: var(--scenery-paper);
+}
+
+body.home-page .scene-annotation {
+  position: static;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0 12px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--scenery-gold) 72%, var(--card));
+  color: var(--forest);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.8;
+  text-shadow: none;
+}
+
+body.home-page .scene-annotation__source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+body.home-page .scene-annotation__source > span[data-scene-work] {
+  min-width: 0;
+  color: var(--deep-forest);
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+}
+
+body.home-page .scene-annotation__source > span[data-scene-note] {
+  min-width: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--scenery-rule);
+  color: var(--soft-ink);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+}
+
+body.home-page .scene-annotation__text {
+  max-width: 40em;
+  min-width: 0;
+  margin: 0;
+  color: var(--soft-ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+body.home-page .scene-controls {
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--scenery-rule);
+}
+
+body.home-page .scene-controls[hidden] { display: none !important; }
+body.home-page .scene-controls::before {
+  flex: 0 0 auto;
+  margin-inline-end: 4px;
+  color: var(--soft-ink);
+  content: '底片';
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: .12em;
+}
+
+/* Keep the live scene name available to assistive technology, without repetition. */
+body.home-page .scene-controls__name {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+body.home-page .scene-controls__frames {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+body.home-page .scene-controls__frames button {
+  position: relative;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 3px;
+  border: 1px solid var(--scenery-rule);
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow: none;
+  transform: none;
+  touch-action: manipulation;
+  transition: transform 140ms var(--scenery-feedback), border-color 160ms var(--scenery-feedback), background-color 160ms var(--scenery-feedback), box-shadow 160ms var(--scenery-feedback);
+}
+
+body.home-page .scene-controls__frames img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+  object-fit: cover;
+}
+
+body.home-page .scene-controls__frames button[aria-pressed='true'] {
+  border-color: var(--scenery-gold);
+  background: color-mix(in srgb, var(--scenery-gold) 13%, var(--card));
+  box-shadow: 0 0 0 1px var(--scenery-gold);
+  transform: none;
+}
+
+body.home-page .scene-controls__frames button[aria-pressed='true']::after {
+  position: absolute;
+  right: 12px;
+  bottom: 1px;
+  left: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--scenery-gold);
+  content: '';
+}
+
+body.home-page .scene-controls__shuffle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 11px;
+  border: 1px solid var(--scenery-rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--forest);
+  box-shadow: none;
+  backdrop-filter: none;
+  touch-action: manipulation;
+  transition: transform 140ms var(--scenery-feedback), border-color 160ms var(--scenery-feedback), background-color 160ms var(--scenery-feedback);
+}
+
+body.home-page .scene-controls__shuffle svg { width: 18px; height: 18px; }
+body.home-page .scene-controls button:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--scenery-gold);
+  outline-offset: 3px;
+}
+
+body.home-page .scene-controls button:is(:disabled, [aria-disabled='true']) {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.home-page .scene-controls__frames button:hover:not(:disabled):not([aria-disabled='true']) {
+    border-color: var(--scenery-gold);
+    transform: translateY(-1px);
+  }
+  body.home-page .scene-controls__shuffle:hover:not(:disabled):not([aria-disabled='true']) {
+    border-color: var(--scenery-gold);
+    background: color-mix(in srgb, var(--forest) 7%, var(--card));
+    color: var(--forest);
+  }
+}
+
+body.home-page .scene-controls button:active:not(:disabled):not([aria-disabled='true']) { transform: scale(.97); }
+
+/* A small reading adjustment connects the scene note to the article section. */
+body.home-page .journal-section-title h2 { font-size: 26px; letter-spacing: .035em; }
+body.home-page .journal-section-note { font-size: 12px; line-height: 1.75; }
+body.home-page .journal-home .article-body { min-width: 0; }
+body.home-page .journal-home .article-body h3 { overflow-wrap: anywhere; text-wrap: pretty; }
+body.home-page .journal-home .article-body p { max-width: 46em; }
+
+@media (max-width: 1050px) {
+  body.home-page .voyage-hero__scene-caption { padding-inline: 12px; }
+  body.home-page .scene-controls { gap: 8px; }
+  body.home-page .scene-controls::before { content: none; }
+  body.home-page .scene-controls__frames { gap: 6px; }
+  body.home-page .scene-controls__frames button { flex-basis: 44px; width: 44px; }
+}
+
+@media (max-width: 900px) and (min-width: 721px) {
+  body.home-page .voyage-hero h1 { font-size: clamp(30px, 3.8vw, 36px); }
+}
+
+@media (max-width: 720px) {
+  body.home-page { --scenery-frame: 6px; --scenery-arch: clamp(40px, 9vw, 64px); }
+  body.home-page .voyage-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 16px;
+    padding: 0 0 24px;
+  }
+  body.home-page .voyage-hero__copy { grid-column: 1; grid-row: auto; max-width: none; padding: 0; }
+  body.home-page .voyage-hero h1 { font-size: clamp(30px, 7.7vw, 36px); }
+  body.home-page .voyage-hero__scene { grid-column: 1; grid-row: auto; }
+  body.home-page .voyage-hero__window { min-height: 176px; max-height: 300px; }
+  body.home-page .voyage-hero__window::after { inset: 6px; }
+  body.home-page .voyage-hero__ticket { display: none; }
+  body.home-page .voyage-hero__scene-caption { gap: 8px; padding: 12px 8px 4px; }
+  body.home-page .scene-annotation { display: grid; padding-inline-start: 10px; }
+  body.home-page .scene-controls { position: relative; inset: auto; gap: 8px; min-height: 0; }
+  body.home-page .scene-controls__frames { gap: 4px; max-width: none; margin: 0; }
+  body.home-page .scene-controls__frames button { border-color: var(--scenery-rule); background: var(--card); }
+  body.home-page .scene-controls__frames button[aria-pressed='true'] {
+    border-color: var(--scenery-gold);
+    background: color-mix(in srgb, var(--scenery-gold) 13%, var(--card));
+  }
+  body.home-page .scene-controls__shuffle { border-color: var(--scenery-rule); background: transparent; color: var(--forest); }
+  body.home-page .scene-controls button:focus-visible { outline-color: var(--scenery-gold); outline-offset: 2px; }
+  body.home-page .journal-section-title h2 { font-size: 24px; }
+  body.home-page .journal-section-title > a { display: inline-flex; align-items: center; min-height: 44px; padding-bottom: 0; }
+}
+
+/* Six 44px targets fit at 320px without a clipped or horizontally scrolling strip. */
+@media (max-width: 380px) {
+  body.home-page { --scenery-frame: 3px; }
+  body.home-page .voyage-hero__scene-caption { padding-inline: 4px; }
+  body.home-page .scene-annotation__source { column-gap: 8px; }
+  body.home-page .scene-annotation__source > span[data-scene-note] { padding-inline-start: 8px; }
+  body.home-page .scene-controls { flex-wrap: wrap; gap: 4px 0; margin-inline: -4px; }
+  body.home-page .scene-controls__frames { gap: 0; }
+  body.home-page .scene-controls__frames button:not([aria-pressed='true']) { border-color: transparent; }
+  body.home-page .scene-controls button:focus-visible { outline-offset: -2px; }
+}
+
+:root[data-motion='reduced'] body.home-page :is(.voyage-hero__scene, .scene-controls button) {
+  transition: none !important;
+}
+:root[data-motion='reduced'] body.home-page .scene-controls button { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body.home-page :is(.voyage-hero__scene, .scene-controls button) { transition: none !important; }
+  body.home-page .scene-controls button { transform: none !important; }
+}
+
+@media (forced-colors: active) {
+  body.home-page .scene-controls__frames button { border-color: ButtonText; }
+  body.home-page .scene-controls__frames button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  body.home-page .scene-controls button:focus-visible { outline-color: Highlight; }
+}
