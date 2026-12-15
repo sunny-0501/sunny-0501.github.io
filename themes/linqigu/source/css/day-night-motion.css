@@ -1,119 +1,111 @@
-/* Visitors live inside the existing window or just above the middle book. */
+/* The page shell sits at z-index 1, the sticky masthead at 100. */
 .home-page [data-day-night] {
-  --visitor-wind: var(--journal-motion-strength, .6);
-  position: absolute;
   pointer-events: none;
   user-select: none;
 }
-
-/* Two overlapping washes keep the face and the wake of the still in focus. */
-.home-page [data-day-night='flight'] {
-  z-index: 1;
-  top: 16%;
-  left: 0;
-  width: 100%;
-  opacity: 0;
-  animation: journal-window-flight 5.2s linear both;
-}
-.home-page [data-day-night='flight'] canvas {
-  --visitor-wash:
-    radial-gradient(ellipse 32% 32% at 66% 34%, #000 56%, #000a 72%, transparent 100%),
-    radial-gradient(ellipse 40% 46% at 41% 53%, #000 44%, #0009 70%, transparent 100%);
-  display: block;
-  width: min(52%, clamp(144px, 40%, 232px));
-  height: auto;
-  margin: auto;
-  border-radius: 50%;
-  -webkit-mask-image: var(--visitor-wash);
-  mask-image: var(--visitor-wash);
-}
-@keyframes journal-window-flight {
-  0% { opacity: 0; transform: translate(-68%, 14%); }
-  24% { opacity: .82; transform: translate(-35%, 2%); }
-  50% { opacity: .96; transform: translate(0, calc(-16% * var(--visitor-wind))); }
-  76% { opacity: .9; transform: translate(35%, 3%); }
-  100% { opacity: 0; transform: translate(68%, -14%); }
-}
-
-/* Little charcoal seeds, each with a brass-coloured sprout and sleepy eyes. */
-.home-page [data-day-night='motes'] {
-  z-index: 1;
-  right: 10%;
-  bottom: 0;
-  width: 60px;
-  height: 44px;
-  overflow: hidden;
-}
-.home-page [data-day-night='motes'] > i {
-  position: absolute;
-  bottom: 0;
-  left: 6px;
-  width: 21px;
-  height: 18px;
-  border-radius: 59% 41% 45% 55% / 65% 62% 38% 35%;
-  background: radial-gradient(ellipse at 38% 14%, #45463f, #191e21 58%, #0d1317);
-  box-shadow: inset 0 1px 0 #ffefbb66, -2px 1px 0 -1px #252826, 2px 1px 0 -1px #171c1d;
-  transform-origin: 50% 100%;
-  animation: journal-seed-hop 2.8s ease-in-out both;
-}
-.home-page [data-day-night='motes'] > i::before {
-  content: '';
-  position: absolute;
-  bottom: 94%;
-  left: 48%;
-  width: 36%;
-  height: 24%;
-  border-radius: 90% 0;
-  background: #d3af66;
-  transform: rotate(-12deg);
-}
-.home-page [data-day-night='motes'] > i::after {
-  content: '';
-  position: absolute;
-  top: 37%;
-  left: 27%;
-  width: 12%;
-  height: 22%;
-  border-radius: 50%;
-  background: #ffedbd;
-  box-shadow: 6px 0 #ffedbd;
-}
-.home-page [data-day-night='motes'] > i + i {
-  left: 34px;
-  width: 16px;
-  height: 14px;
-  animation-delay: .32s;
-}
-/* Keep the jump inside the gap between the heading and the shorter blue spine. */
-.home-page .desk-books__row [data-day-night='motes'] {
+.home-page > [data-day-night='flight'] {
+  --flight-start: calc(max(46vw, 50vw - 60px) - 100%);
+  --flight-step: 8vw;
+  --flight-ink: .88;
+  position: fixed;
   z-index: 0;
-  right: auto;
-  bottom: auto;
-  width: 30px;
-  height: 22px;
-  transform: translate(-50%, -100%);
+  left: 0;
+  top: calc(var(--site-header-height, 78px) + 9px);
+  display: block;
+  width: clamp(300px, 26vw, 420px);
+  height: auto;
+  transform: translate(var(--flight-start), 0) rotate(-2deg);
+  opacity: var(--flight-ink);
+  filter: drop-shadow(0 2px 2px #39535438);
 }
-.home-page .desk-books__row [data-day-night='motes'] > i {
-  --visitor-wind: min(.25, var(--journal-motion-strength, .6));
-  left: 7px;
-  width: 16px;
-  height: 14px;
+.home-page.dark > [data-day-night='flight'] {
+  --flight-ink: .64;
+  filter: saturate(.74) brightness(.88) drop-shadow(0 3px 4px #0a161c55);
 }
-@keyframes journal-seed-hop {
-  0%, 100% { transform: translateY(155%) rotate(8deg); }
-  18%, 36% { transform: translateY(27%) rotate(-7deg); }
-  43% { transform: translateY(32%) scale(1.06, .9); }
-  53% { transform: translateY(calc(-2px - 8px * var(--visitor-wind))) rotate(5deg); }
-  63% { transform: translateY(3%) scale(1.05, .94); }
-  72%, 82% { transform: translateY(10%) rotate(-4deg); }
+.home-page > .site-header-bar.is-scrolled ~ [data-day-night='flight'] { --flight-ink: .14; }
+
+/* Feet sit along the window's inset rule, clear of the caption and controls. */
+.home-page [data-day-night='motes'] {
+  --hop: calc(-4px - 8px * var(--journal-motion-strength, .6));
+  --lag: 0s;
+  display: none;
+  position: absolute;
+  z-index: 6;
+  bottom: 6px;
+  width: 44px;
+  aspect-ratio: 80 / 68;
+  background: url('../images/soot-sprite.svg') center / contain no-repeat;
+  filter: drop-shadow(0 -1px .6px #f0e5c27a) drop-shadow(0 2px 1px #11172140);
+  transform-origin: 50% 95%;
+}
+.home-page.dark [data-day-night='motes'] { display: block; }
+.home-page [data-perch='left'] { left: 7%; width: 37px; --lag: .16s; }
+.home-page [data-perch='right'] { right: 6%; scale: -1 1; }
+.home-page [data-perch='small'] { right: calc(6% + 42px); width: 31px; --lag: .3s; }
+.home-page .desk-book [data-perch='book'] {
+  --hop: -3px;
+  --lag: .07s;
+  bottom: calc(100% - 1px);
+  left: calc(50% - 15px);
+  width: 27px;
 }
 
-:root[data-motion='reduced'] [data-day-night],
-.home-page.dark [data-day-night='flight'],
-.home-page:not(.dark) [data-day-night='motes'] { display: none; }
-@media (max-width: 720px) {
-  .home-page .desk-books__row [data-day-night] { display: none; }
+/* A single eyelid covers both eyes, without squashing the figure. */
+.home-page [data-day-night='motes']::after {
+  content: '';
+  position: absolute;
+  inset: 29% 26% 42% 28%;
+  background: #15181c;
+  transform: scaleY(0);
+  transform-origin: top;
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
-  .home-page [data-day-night] { display: none; }
+@keyframes journal-mote-blink {
+  0%, 95%, 100% { transform: scaleY(0); }
+  97%, 98% { transform: scaleY(1); }
+}
+@keyframes journal-mote-hop {
+  0%, 100% { transform: none; }
+  18% { transform: scale(1.06, .91); }
+  50% { transform: translateY(var(--hop)) rotate(-7deg); }
+  80% { transform: scale(1.05, .94) rotate(3deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .home-page.dark.wind-on [data-day-night='motes'] {
+    animation: journal-mote-hop .55s ease-in-out calc(2.5s + var(--lag)) 1;
+  }
+  :root:not([data-motion='reduced']) .home-page.dark.wind-on [data-day-night='motes']::after {
+    animation: journal-mote-blink calc(5.6s + 8 * var(--lag)) ease-in-out 4;
+  }
+  :root:not([data-motion='reduced']) .home-page.dark.wind-on :is(.voyage-hero__scene, .desk-book):is(:hover, :focus-within) [data-day-night='motes'] {
+    animation: journal-mote-greeting .5s ease-out var(--lag) 1;
+  }
+}
+@keyframes journal-mote-greeting {
+  0%, 100% { transform: none; }
+  42% { transform: translateY(var(--hop)) rotate(9deg); }
+  76% { transform: scale(1.07, .94); }
+}
+.home-page[data-visitors-paused] [data-day-night='motes'],
+.home-page[data-visitors-paused] [data-day-night='motes']::after {
+  animation-play-state: paused !important;
+}
+@media (max-width: 720px) {
+  .home-page > [data-day-night='flight'] {
+    --flight-start: calc(97vw - 100%);
+    --flight-step: 4vw;
+    top: calc(var(--site-header-height, 100px) + 6px);
+    width: clamp(180px, 51vw, 240px);
+  }
+  .home-page.dark [data-perch='book'], .home-page.dark [data-perch='small'] { display: none; }
+  .home-page [data-perch='left'] { width: 33px; }
+  .home-page [data-perch='right'] { width: 39px; }
+}
+/* On short phones the harbor links push the lower sill below the fold. */
+@media (max-width: 720px) and (max-height: 740px) {
+  .home-page [data-perch='left'] { inset: 8px auto auto 32%; }
+  .home-page [data-perch='right'] { inset: 8px 32% auto auto; }
+  .home-page [data-day-night='motes'] { --hop: -4px; }
+}
+@media (forced-colors: active), print {
+  body.home-page [data-day-night] { display: none !important; }
 }

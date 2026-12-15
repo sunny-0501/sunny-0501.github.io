@@ -14,18 +14,12 @@ body.home-page {
   --scenery-arch: clamp(64px, 8vw, 112px);
   --scenery-feedback: var(--feedback-ease, cubic-bezier(.2, .7, .3, 1));
   --scenery-sun: rgb(255 247 219 / .62);
-  --scenery-shade: hsl(var(--theme-hue) 38% 16% / .8);
-  --scenery-shade-blend: multiply;
-  --scenery-shade-opacity: .34;
 }
 
 body.home-page.dark {
   --scenery-paper: color-mix(in srgb, var(--card) 97%, var(--selection-accent));
   --scenery-shadow: hsl(var(--theme-hue) 24% 5% / .3);
   --scenery-sun: rgb(255 235 180 / .16);
-  --scenery-shade: hsl(46 52% 80% / .7);
-  --scenery-shade-blend: screen;
-  --scenery-shade-opacity: .18;
 }
 
 /* The copy spans both rows; the ticket has its own berth below the frame. */
@@ -392,8 +386,8 @@ body.home-page .journal-home .article-body p { max-width: 46em; }
 /* ------------------------------------------------------------------
  * Daylit journal rhythm.
  * Tighter desktop pacing keeps the same paper, forest and old-gold
- * palette. New motion is an occasional sunbeam or leaf shadow, never
- * a permanent loop: it plays once on hover/focus or while entering view.
+ * palette. The letter flight is one short arrival; nothing fades in while
+ * the page scrolls, and all motion answers the saved wind setting.
  * ------------------------------------------------------------------ */
 
 /* A short gold thread begins the rule between the scene and the lead list. */
@@ -771,13 +765,6 @@ body.home-page .desk-notepad::after {
   }
 }
 
-@keyframes scenery-leaf-shade {
-  0% { opacity: 0; transform: translate3d(-14px, 5px, 0) rotate(-2.2deg) scale(.97); }
-  24% { opacity: var(--scenery-shade-opacity); }
-  68% { opacity: calc(var(--scenery-shade-opacity) * .8); }
-  100% { opacity: 0; transform: translate3d(12px, -4px, 0) rotate(1.8deg) scale(1.03); }
-}
-
 @keyframes scenery-paper-sun {
   0% { opacity: 0; background-position: -130% 0; }
   16% { opacity: 1; }
@@ -785,30 +772,16 @@ body.home-page .desk-notepad::after {
   100% { opacity: 0; background-position: 230% 0; }
 }
 
-@keyframes scenery-rise {
-  from { opacity: 0; translate: 0 10px; }
-  to { opacity: 1; translate: 0 0; }
+@keyframes home-harbor-flight {
+  0% { translate: 0 9px; rotate: -7deg; }
+  18% { translate: 20px -6px; rotate: -2deg; }
+  72% { translate: 48px -8px; rotate: 3deg; }
+  100% { translate: 48px -1px; rotate: 0deg; }
 }
 
-/* Leaf shadows drift over the framed scene once per hover or keyboard focus. */
-body.home-page .voyage-hero__window::before {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  inset: -8% -6% auto auto;
-  width: min(46%, 310px);
-  aspect-ratio: 1 / .72;
-  opacity: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(48% 36% at 62% 30%, var(--scenery-shade) 0 58%, transparent 66%),
-    radial-gradient(28% 22% at 84% 22%, var(--scenery-shade) 0 55%, transparent 64%),
-    radial-gradient(34% 26% at 44% 52%, var(--scenery-shade) 0 52%, transparent 62%),
-    radial-gradient(22% 18% at 74% 60%, var(--scenery-shade) 0 50%, transparent 60%);
-  background-repeat: no-repeat;
-  filter: blur(1.5px);
-  mix-blend-mode: var(--scenery-shade-blend);
-  transform-origin: 78% 24%;
+@keyframes home-harbor-boat-bob {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  45% { translate: 0 -4px; rotate: -1deg; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -819,60 +792,159 @@ body.home-page .voyage-hero__window::before {
   :root:not([data-motion='reduced']) body.home-page.wind-on:not(.layout-grid) #articleList > .article-row:first-child:is(:hover, :focus-within)::after {
     animation: scenery-paper-sun 920ms cubic-bezier(.25, .55, .3, 1) 1 both;
   }
+
+  :root:not([data-motion='reduced']) body.home-page.wind-on .home-harbor__plane {
+    animation: home-harbor-flight 4.2s cubic-bezier(.22, .64, .26, 1) .12s 1 both;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  :root:not([data-motion='reduced']) body.home-page.wind-on .voyage-hero__scene:is(:hover, :focus-within) .voyage-hero__window::before {
-    animation: scenery-leaf-shade 1.5s cubic-bezier(.25, .6, .3, 1) 1 both;
+  :root:not([data-motion='reduced']) body.home-page.wind-on .home-harbor:is(:hover, :focus-within) .home-harbor__boat {
+    animation: home-harbor-boat-bob 760ms cubic-bezier(.2, .7, .3, 1) 1 both;
   }
 }
 
-/* Paper pieces settle upward once while entering the viewport, where supported. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion='reduced']) body.home-page.wind-on :is(.journal-section-title, .profile-card, .photo-pile, .desk-notepad, .desk-books, .desk-letter) {
-      animation: scenery-rise linear both;
-      animation-duration: auto;
-      animation-timeline: view();
-      animation-range: entry 4% entry 46%;
-    }
-  }
-}
-
-:root[data-motion='reduced'] body.home-page .voyage-hero__window::before,
 :root[data-motion='reduced'] body.home-page .desk-notepad::after,
 :root[data-motion='reduced'] body.home-page:not(.layout-grid) #articleList > .article-row:first-child::after {
   animation: none !important;
   opacity: 0 !important;
 }
 
-:root[data-motion='reduced'] body.home-page :is(.journal-section-title, .profile-card, .photo-pile, .desk-notepad, .desk-books, .desk-letter) {
-  animation: none !important;
-  translate: none !important;
-  opacity: 1 !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  body.home-page .voyage-hero__window::before,
   body.home-page .desk-notepad::after,
   body.home-page:not(.layout-grid) #articleList > .article-row:first-child::after {
     animation: none !important;
     opacity: 0 !important;
   }
-
-  body.home-page :is(.journal-section-title, .profile-card, .photo-pile, .desk-notepad, .desk-books, .desk-letter) {
-    animation: none !important;
-    translate: none !important;
-    opacity: 1 !important;
-  }
 }
 
 @media (forced-colors: active) {
-  body.home-page .voyage-hero__window::before,
   body.home-page .desk-notepad::after,
   body.home-page:not(.layout-grid) #articleList > .article-row:first-child::after,
   body.home-page .photo-pile__tools > a::before,
   body.home-page .journal-content::before {
     content: none;
   }
+}
+/* A hand-drawn shoreline tucks beneath the existing photo prints. */
+body.home-page {
+  --harbor-sky: color-mix(in srgb, var(--card) 80%, #d7e0c4);
+  --harbor-hill-far: color-mix(in srgb, var(--forest) 23%, var(--card));
+  --harbor-hill-near: color-mix(in srgb, var(--selection-accent) 24%, var(--card));
+  --harbor-water: color-mix(in srgb, var(--card) 68%, #829d9a);
+  --harbor-shore: color-mix(in srgb, var(--forest) 53%, var(--card));
+  --harbor-sun: color-mix(in srgb, var(--selection-accent) 74%, #e9d9a7);
+}
+
+body.home-page.dark {
+  --harbor-sky: color-mix(in srgb, var(--card) 78%, #506c5c);
+  --harbor-hill-far: color-mix(in srgb, var(--forest) 30%, var(--card));
+  --harbor-hill-near: color-mix(in srgb, var(--selection-accent) 23%, var(--card));
+  --harbor-water: color-mix(in srgb, var(--card) 64%, #3e6570);
+  --harbor-shore: color-mix(in srgb, var(--soft-ink) 60%, var(--card));
+  --harbor-sun: color-mix(in srgb, var(--selection-accent) 62%, #c8ad70);
+}
+
+body.home-page .home-harbor {
+  display: grid;
+  gap: 2px;
+  width: min(100%, 420px);
+  margin-top: 5px;
+  color: var(--forest);
+}
+
+body.home-page .home-harbor__art {
+  display: block;
+  width: 100%;
+  max-height: 116px;
+  overflow: visible;
+  color: var(--forest);
+}
+
+body.home-page .home-harbor__sky { fill: var(--harbor-sky); }
+body.home-page .home-harbor__sun { fill: var(--harbor-sun); }
+body.home-page .home-harbor__hill--far { fill: var(--harbor-hill-far); }
+body.home-page .home-harbor__hill--near { fill: var(--harbor-hill-near); }
+body.home-page .home-harbor__water { fill: var(--harbor-water); }
+body.home-page .home-harbor__shore { fill: none; stroke: var(--harbor-shore); stroke-linecap: round; stroke-width: 1.5; }
+body.home-page .home-harbor__flight-path { fill: none; stroke: color-mix(in srgb, var(--selection-accent) 72%, var(--forest)); stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 1.5; }
+body.home-page .home-harbor__plane { transform-box: fill-box; transform-origin: center; }
+body.home-page .home-harbor__plane-face { fill: var(--scenery-paper); stroke: var(--forest); stroke-linejoin: round; stroke-width: 1.5; }
+body.home-page .home-harbor__plane-fold { fill: none; stroke: var(--harbor-shore); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.2; }
+body.home-page .home-harbor__boat { transform-box: fill-box; transform-origin: center; }
+body.home-page .home-harbor__mast { fill: none; stroke: var(--forest); stroke-linecap: round; stroke-width: 1.8; }
+body.home-page .home-harbor__sail { stroke: var(--forest); stroke-linejoin: round; stroke-width: 1.3; }
+body.home-page .home-harbor__sail--light { fill: var(--scenery-paper); }
+body.home-page .home-harbor__sail--gold { fill: var(--harbor-sun); }
+body.home-page .home-harbor__hull { fill: var(--forest); stroke: var(--forest); stroke-linejoin: round; stroke-width: 1.2; }
+
+body.home-page .home-harbor__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  border-top: 1px solid var(--scenery-rule);
+}
+
+body.home-page .home-harbor__links a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 5px;
+  color: var(--forest);
+  font-family: var(--serif);
+  font-size: 11px;
+  line-height: 1.5;
+  text-decoration-color: color-mix(in srgb, var(--selection-accent) 65%, transparent);
+  text-underline-offset: 3px;
+}
+
+body.home-page .home-harbor__links a:focus-visible {
+  outline: 2px solid var(--scenery-gold);
+  outline-offset: -2px;
+  border-radius: 2px;
+}
+
+@media (max-width: 380px) {
+  body.home-page .home-harbor { margin-top: 2px; }
+  body.home-page .home-harbor__links { justify-content: space-between; gap: 0; }
+  body.home-page .home-harbor__links a { padding-inline: 3px; font-size: 10px; }
+}
+
+@media (forced-colors: active) {
+  body.home-page .home-harbor__sky,
+  body.home-page .home-harbor__hill,
+  body.home-page .home-harbor__water,
+  body.home-page .home-harbor__plane-face,
+  body.home-page .home-harbor__sail--light { fill: Canvas; }
+
+  body.home-page .home-harbor__sun,
+  body.home-page .home-harbor__sail--gold,
+  body.home-page .home-harbor__hull { fill: CanvasText; }
+
+  body.home-page .home-harbor__shore,
+  body.home-page .home-harbor__plane-face,
+  body.home-page .home-harbor__plane-fold,
+  body.home-page .home-harbor__flight-path,
+  body.home-page .home-harbor__mast,
+  body.home-page .home-harbor__sail,
+  body.home-page .home-harbor__hull { stroke: CanvasText; }
+
+  body.home-page .home-harbor__links a { color: LinkText; text-decoration: underline; }
+  body.home-page .home-harbor__links a:focus-visible { outline-color: Highlight; }
+}
+@media (forced-colors: active) {
+  body.home-page :is(.home-harbor__hill, .home-harbor__water) { stroke: CanvasText; stroke-width: 1; }
+  body.home-page .home-harbor__sun { stroke: CanvasText; stroke-width: 1; }
+}
+
+@media print {
+  body.home-page .home-harbor { break-inside: avoid; }
+  body.home-page :is(.home-harbor__plane, .home-harbor__boat) {
+    animation: none !important;
+    translate: none !important;
+    rotate: none !important;
+  }
+  body.home-page .home-harbor__links a { min-height: 0; }
 }

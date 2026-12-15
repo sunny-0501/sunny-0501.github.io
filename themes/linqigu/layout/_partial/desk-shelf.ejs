@@ -9,7 +9,7 @@
     { category: '随笔', title: '日常小事', color: 'ochre' }
   ].map((topic) => ({ ...topic, count: posts.filter((post) => post.categories.toArray().some((category) => category.name === topic.category)).length }));
 %>
-<section class="desk-shelf" aria-label="桌边的小东西">
+<section class="desk-shelf" id="deskShelf" aria-label="桌边的小东西">
   <% if (deskNotes.length) { %>
   <section class="desk-notepad" data-desk-notepad aria-labelledby="deskNoteTitle">
     <header class="desk-notepad__header">
