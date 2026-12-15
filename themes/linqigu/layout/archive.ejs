@@ -17,17 +17,22 @@
   })).filter((tag) => tag.count > 0).sort((first, second) => first.name.localeCompare(second.name, 'zh-CN'));
   const taxonomy = typeof taxonomyView === 'string' ? taxonomyView : '';
   const initialKind = taxonomy || (currentCategory ? 'category' : currentTag ? 'tag' : page.year ? 'period' : 'posts');
-  const initialName = currentCategory || currentTag || (page.year ? String(page.year) + (page.month ? '-' + String(page.month).padStart(2, '0') : '') : '');
+  const initialName = currentCategory || currentTag || (page.year ? String(page.year) + (page.month ? '-' + String(page.month).padStart(2, '0') : '') + (page.day ? '-' + String(page.day).padStart(2, '0') : '') : '');
   const postMatches = (post) => currentCategory ? post.categories.toArray().some((category) => category.name === currentCategory)
     : currentTag ? post.tags.toArray().some((tag) => tag.name === currentTag)
-    : page.year ? date(post.date, page.month ? 'YYYY-MM' : 'YYYY') === initialName : true;
-  const visiblePosts = allPosts.filter(postMatches);
+    : page.year ? date(post.date, page.day ? 'YYYY-MM-DD' : page.month ? 'YYYY-MM' : 'YYYY') === initialName : true;
+  const matchingCount = allPosts.filter(postMatches).length;
+  // Hexo-pagination has already sliced page.posts; never rebuild the page from site.posts.
+  const pagePosts = page.posts && typeof page.posts.toArray === 'function' ? page.posts.toArray() : Array.isArray(page.posts) ? page.posts : [];
+  const visiblePosts = pagePosts.filter((post) => post.archived !== true);
+  const currentPage = Number(page.current) || 1;
+  const totalPages = Number(page.total) || 1;
   const postsPaneVisible = !taxonomy;
   const initialGroup = currentCategory ? 'categories' : currentTag ? 'tags' : taxonomy || 'posts';
   const initialLabel = taxonomy === 'categories' ? '文章分类' : taxonomy === 'tags' ? '文章标签' : currentCategory || (currentTag ? '# ' + currentTag : '') || (page.year ? initialName + ' 的文章' : '全部文章');
   const initialHint = taxonomy === 'categories' ? '共 ' + categories.length + ' 个分类 · 按主题继续阅读'
     : taxonomy === 'tags' ? '共 ' + tags.length + ' 个标签 · 从关键词出发'
-    : (currentCategory ? currentCategory + ' · ' : currentTag ? '#' + currentTag + ' · ' : page.year ? initialName + ' · ' : '') + '共 ' + visiblePosts.length + ' 篇公开文章';
+    : (currentCategory ? currentCategory + ' · ' : currentTag ? '#' + currentTag + ' · ' : page.year ? initialName + ' · ' : '') + '共 ' + matchingCount + ' 篇公开文章' + (totalPages > 1 ? ' · 第 ' + currentPage + ' / ' + totalPages + ' 页（本页 ' + visiblePosts.length + ' 篇）' : '');
   const archiveRoutes = [
     { kind: 'posts', name: '', title: '文章', path: url_for('/archives/') },
     { kind: 'categories', name: '', title: '文章分类', path: url_for('/categories/') },
@@ -35,7 +40,7 @@
     ...categories.map((category) => ({ kind: 'category', name: category.name, title: category.name, path: url_for(category.path) })),
     ...tags.map((tag) => ({ kind: 'tag', name: tag.name, title: '# ' + tag.name, path: url_for(tag.path) }))
   ];
-  if (page.year) archiveRoutes.push({ kind: 'period', name: initialName, title: initialName + ' 的文章', path: url_for(page.path || '/archives/') });
+  if (page.year) archiveRoutes.push({ kind: 'period', name: initialName, title: initialName + ' 的文章', path: url_for(page.base || '/archives/') });
   const totalWords = allPosts.reduce((sum, post) => sum + (post.content || '').replace(/<[^>]*>/g, ' ').replace(/&[^;]+;/g, ' ').replace(/\s+/g, '').length, 0);
   const oldestYear = allPosts.length ? new Date(allPosts[allPosts.length - 1].date).getFullYear() : new Date().getFullYear();
   const yearsWriting = Math.max(1, new Date().getFullYear() - oldestYear + 1);
@@ -43,7 +48,7 @@
   const categoryCount = new Set(allPosts.flatMap((post) => post.categories.toArray().map((category) => category.name))).size;
 %>
 <%- partial('_partial/document-start', { archiveView: true }) %>
-<main class="inner-page archive-page" id="top" data-archive-shell data-archive-site-title="<%= config.title %>">
+<main class="inner-page archive-page" id="top" data-archive-shell data-archive-site-title="<%= config.title %>" data-archive-pagination-dir="<%= config.pagination_dir || 'page' %>" data-archive-current-view="<%= initialKind %>" data-archive-current-page="<%= currentPage %>" data-archive-current-path="<%- url_for(page.current_url || page.path || '/archives/') %>">
   <script type="application/json" id="archiveRoutes"><%- JSON.stringify(archiveRoutes).replace(/</g, '\\u003c') %></script>
   <section class="page-hero archive-hero" aria-labelledby="archiveTitle">
     <div class="archive-hero__content">
@@ -79,11 +84,16 @@
           <% }); %>
         </nav>
         <div class="article-list archive-article-list" id="articleList">
-          <% allPosts.forEach(function (post) { %>
-            <div class="archive-post" data-archive-post data-archive-categories="<%= JSON.stringify(post.categories.toArray().map((category) => category.name)) %>" data-archive-tags="<%= JSON.stringify(post.tags.toArray().map((tag) => tag.name)) %>" data-archive-period="<%= date(post.date, 'YYYY-MM') %>"<%- postMatches(post) ? '' : ' hidden' %>><%- partial('_partial/article-row', { posts: [post] }) %></div>
+          <% visiblePosts.forEach(function (post) { %>
+            <div class="archive-post" data-archive-post><%- partial('_partial/article-row', { posts: [post] }) %></div>
           <% }); %>
         </div>
         <p class="empty-state" id="emptyState"<%- visiblePosts.length ? ' hidden' : '' %>>没有找到匹配的文章。</p>
+        <nav class="archive-pagination" id="archivePagination" aria-label="文章分页"<%- totalPages > 1 ? '' : ' hidden' %>>
+          <% if (page.prev && page.prev_link) { %><a href="<%- url_for(page.prev_link) %>" rel="prev">← 上一页</a><% } else { %><span class="archive-pagination__disabled" aria-disabled="true">← 上一页</span><% } %>
+          <span class="archive-pagination__status">第 <%= currentPage %> / <%= totalPages %> 页</span>
+          <% if (page.next && page.next_link) { %><a href="<%- url_for(page.next_link) %>" rel="next">下一页 →</a><% } else { %><span class="archive-pagination__disabled" aria-disabled="true">下一页 →</span><% } %>
+        </nav>
       </section>
       <section class="archive-taxonomy-panel" data-archive-pane="categories" aria-label="文章分类"<%- taxonomy === 'categories' ? '' : ' hidden' %>>
         <div class="taxonomy-grid archive-taxonomy-grid">

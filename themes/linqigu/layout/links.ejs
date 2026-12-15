@@ -12,7 +12,15 @@
     <div class="harbor-intro__copy">
       <h1 id="harborTitle">友链</h1>
       <p class="harbor-intro__description">我平时会看的几个博客。也欢迎来交换链接。</p>
-      <nav class="harbor-intro__anchors" aria-label="友链页内容"><a href="#neighbors">博客列表 <span aria-hidden="true">↓</span></a><a href="#guestbook">留言 <span aria-hidden="true">↗</span></a></nav>
+      <aside class="harbor-intro__note" aria-labelledby="harborNoteTitle">
+        <h2 class="harbor-intro__note-label" id="harborNoteTitle">码头便笺 · 互访路线</h2>
+        <p>从推荐博客慢慢逛，也可以随风漫游，随机去串个门；想聊两句，就到留言信箱。</p>
+        <nav class="harbor-intro__note-links" aria-label="互访路线入口">
+          <a href="#neighbors">推荐博客 <span aria-hidden="true">↓</span></a>
+          <a href="#voyage">随风漫游 <span aria-hidden="true">↓</span></a>
+          <a href="#guestbook">留言信箱 <span aria-hidden="true">↓</span></a>
+        </nav>
+      </aside>
     </div>
     <figure class="harbor-intro__picture">
       <img src="<%- url_for('/images/links-cottage.jpg') %>" alt="绿树掩映下的乡间小屋，阳光洒在通往院子的路上" width="960" height="640" fetchpriority="high" />

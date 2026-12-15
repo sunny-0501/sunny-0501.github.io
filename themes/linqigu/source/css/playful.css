@@ -437,3 +437,91 @@ body.home-page .journal-sidebar .profile-card { box-shadow: 3px 4px 0 color-mix(
   body.home-page .scene-controls__frames button:hover { transform: translateY(-3px); border-color: var(--selection-accent); }
   body.home-page .scene-controls__shuffle:hover { background: color-mix(in srgb, var(--forest) 8%, var(--card)); color: var(--forest); }
 }
+
+/* RSS harbor: input starts one short greeting; leaving clears it for replay. */
+body.home-page .newsletter { --newsletter-strength: clamp(0, var(--journal-motion-strength, .6), 1); }
+/* Replace the older wind-on idle animations here, including their negative delays. */
+body.home-page .newsletter::before,
+body.home-page .newsletter .houseboat-vignette,
+body.home-page .newsletter .houseboat-vignette * { animation: none; }
+body.home-page .newsletter .houseboat-vignette * {
+  --newsletter-reaction: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+body.home-page .newsletter .houseboat-vignette__boat {
+  --newsletter-reaction: newsletter-boat-greeting 2.6s ease-in-out 1 both;
+  transform-box: view-box;
+  transform-origin: 108px 88px;
+}
+body.home-page .newsletter :is(.houseboat-vignette__sail, .houseboat-vignette__flag) {
+  --newsletter-reaction: newsletter-sail-greeting 1.8s ease-in-out .05s 1 both;
+  transform-box: view-box;
+  transform-origin: 104px 69px;
+}
+body.home-page .newsletter .houseboat-vignette__flag { transform-origin: 104px 22px; }
+body.home-page .newsletter .houseboat-vignette__birds {
+  --newsletter-reaction: newsletter-birds-greeting 2.6s ease-in-out .1s 1 both;
+}
+body.home-page .newsletter .houseboat-vignette__cloud {
+  --newsletter-reaction: newsletter-cloud-greeting 2.9s ease-in-out .1s 1 both;
+}
+body.home-page .newsletter .houseboat-vignette__ripple {
+  --newsletter-reaction: newsletter-water-greeting 2.4s ease-in-out .15s 1 both;
+  --newsletter-ripple-x: -7px;
+}
+body.home-page .newsletter .houseboat-vignette__ripple--far {
+  --newsletter-reaction: newsletter-water-greeting 2.4s ease-in-out .35s 1 both;
+  --newsletter-ripple-x: 7px;
+}
+body.home-page .newsletter .houseboat-vignette__spark {
+  --newsletter-reaction: newsletter-spark-greeting 1.8s ease-in-out .4s 1 both;
+}
+body.home-page .newsletter .houseboat-vignette__spark--two {
+  --newsletter-reaction: newsletter-spark-greeting 1.8s ease-in-out .55s 1 both;
+}
+body.home-page .newsletter .houseboat-vignette__spark--three {
+  --newsletter-reaction: newsletter-spark-greeting 1.8s ease-in-out .7s 1 both;
+}
+body.home-page .newsletter .newsletter-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+/* Focus and touch press work without hover; RSS navigation remains entirely native. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) body.home-page.wind-on .newsletter:is(:focus-within, :active) .houseboat-vignette * {
+    animation: var(--newsletter-reaction, none);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :root:not([data-motion='reduced']) body.home-page.wind-on .newsletter:hover .houseboat-vignette * {
+    animation: var(--newsletter-reaction, none);
+  }
+}
+/* SVG-local distances scale down with the existing narrow-screen artwork; colors stay inherited. */
+@keyframes newsletter-boat-greeting {
+  0%,100% { transform: none; }
+  28% { transform: translate(calc(-5px * var(--newsletter-strength)), calc(-3px * var(--newsletter-strength))) rotate(calc(-3deg * var(--newsletter-strength))); }
+  62% { transform: translate(calc(3px * var(--newsletter-strength)), calc(-1px * var(--newsletter-strength))) rotate(calc(2deg * var(--newsletter-strength))); }
+  82% { transform: translateY(calc(1px * var(--newsletter-strength))) rotate(calc(-.6deg * var(--newsletter-strength))); }
+}
+@keyframes newsletter-sail-greeting {
+  0%,100% { transform: none; }
+  25%,65% { transform: skewY(calc(-4deg * var(--newsletter-strength))) scaleX(calc(1 + .08 * var(--newsletter-strength))); }
+  45% { transform: skewY(calc(3deg * var(--newsletter-strength))) scaleX(calc(1 - .04 * var(--newsletter-strength))); }
+}
+@keyframes newsletter-birds-greeting {
+  0%,100% { transform: none; }
+  35% { transform: translate(calc(18px * var(--newsletter-strength)), calc(-7px * var(--newsletter-strength))) rotate(calc(-6deg * var(--newsletter-strength))); }
+  70% { transform: translate(calc(8px * var(--newsletter-strength)), calc(-3px * var(--newsletter-strength))) rotate(calc(3deg * var(--newsletter-strength))); }
+}
+@keyframes newsletter-cloud-greeting {
+  0%,100% { transform: none; }
+  50% { transform: translate(calc(8px * var(--newsletter-strength)), calc(-1px * var(--newsletter-strength))); }
+}
+@keyframes newsletter-water-greeting {
+  0%,100% { transform: none; opacity: 1; }
+  45% { transform: translateX(calc(var(--newsletter-ripple-x, -7px) * var(--newsletter-strength))) scaleX(calc(1 + .15 * var(--newsletter-strength))); opacity: calc(1 - .55 * var(--newsletter-strength)); }
+}
+@keyframes newsletter-spark-greeting {
+  0%,100% { transform: none; opacity: 1; }
+  35% { transform: scale(calc(1 + .45 * var(--newsletter-strength))); opacity: calc(1 - .75 * var(--newsletter-strength)); }
+  65% { transform: scale(calc(1 + .2 * var(--newsletter-strength))); opacity: 1; }
+}

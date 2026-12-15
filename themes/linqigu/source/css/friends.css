@@ -3,18 +3,20 @@
 .harbor-location { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; color: var(--harbor-soft); font-size: 11px; }
 .harbor-location a:hover { color: var(--harbor-ink); }
 .harbor-location__weather { margin-left: auto; letter-spacing: .08em; }
-.harbor-intro { position: relative; display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; gap: 28px; padding: 8px 0 20px; }
-.harbor-intro__copy { position: relative; padding: 0; }
+.harbor-intro { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 28px; padding: 8px 0 20px; }
+.harbor-intro__copy { position: relative; min-width: 0; padding: 0; }
 .harbor-page .eyebrow { color: var(--harbor-soft); font-family: var(--mono); font-size: 10px; line-height: 1.6; letter-spacing: .12em; }
 .harbor-intro .eyebrow { margin-bottom: 26px; }
 .harbor-intro .eyebrow span { margin: 0 9px; color: var(--harbor-gold); }
 .harbor-intro h1 { margin: 0 0 12px; color: var(--harbor-ink); font-family: var(--serif); font-size: clamp(30px, 3.4vw, 42px); font-weight: 500; line-height: 1.44; letter-spacing: -.04em; }
 .harbor-intro h1 em { color: var(--harbor-gold); font-style: normal; }
 .harbor-intro__description { margin: 0; color: var(--harbor-soft); font-size: 13px; line-height: 1.8; }
-.harbor-intro__anchors { display: flex; gap: 22px; margin-top: 13px; }
-.harbor-intro__anchors a { display: inline-flex; align-items: center; gap: 20px; min-height: 36px; border-bottom: 1px solid var(--harbor-ink); color: var(--harbor-ink); font-size: 12px; }
-.harbor-intro__anchors a + a { color: var(--harbor-soft); border-bottom-color: var(--harbor-line); }
-.harbor-intro__footnote { margin: 34px 0 0; color: var(--harbor-soft); font-family: var(--serif); font-size: 11px; letter-spacing: .1em; }
+.harbor-intro__note { margin-top: 18px; padding: 14px 16px 10px; border: 1px solid var(--harbor-line); border-left: 2px solid var(--harbor-gold); background: var(--harbor-paper); }
+.harbor-intro__note-label { margin: 0 0 8px; color: var(--harbor-ink); font-family: var(--serif); font-size: 13px; font-weight: 500; line-height: 1.6; letter-spacing: .08em; }
+.harbor-intro__note p { margin: 0; color: var(--harbor-ink); font-size: 12px; line-height: 1.8; }
+.harbor-intro__note-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; padding-top: 4px; border-top: 1px dashed var(--harbor-line); }
+.harbor-intro__note-links a { display: inline-flex; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 4px 2px; color: var(--harbor-ink); font-size: 12px; line-height: 1.6; text-decoration: underline; text-decoration-color: var(--harbor-line); text-underline-offset: 4px; }
+.harbor-intro__note-links a span { color: var(--harbor-gold); font-size: 16px; }
 .harbor-intro__picture { position: relative; min-width: 0; margin: 4px 0 0; padding: 7px 7px 0; border: 1px solid #d9d6c7; background: var(--harbor-paper); box-shadow: 0 12px 24px #294b3c10; transform: rotate(2deg); }
 .harbor-intro__picture::before { position: absolute; z-index: 2; top: -12px; left: calc(50% - 39px); width: 78px; height: 26px; background: #c7b67772; clip-path: polygon(2% 5%,98% 0,95% 100%,0 90%); transform: rotate(-6deg); content: ''; }
 .harbor-intro__picture > img { display: block; width: 100%; height: clamp(150px, 16vw, 190px); object-fit: cover; object-position: 55% 50%; }
@@ -133,13 +135,15 @@
 .harbor-legacy h1 { color: var(--deep-forest); font-size: clamp(26px,4vw,40px); line-height: 1.5; }
 .harbor-legacy > p:not(.eyebrow) { color: var(--soft-ink); font-size: 13px; line-height: 1.8; }
 .harbor-page :is(a, button, summary):focus-visible, .harbor-legacy a:focus-visible { outline: 2px solid var(--harbor-gold, #b58a45); outline-offset: 5px; }
+.harbor-intro__note-links a:focus-visible { outline-color: var(--harbor-ink); outline-offset: 3px; text-decoration-color: var(--harbor-gold); }
 @media (hover: hover) and (pointer: fine) {
   .harbor-friend:hover { z-index: 2; transform: perspective(650px) translateY(-4px) rotateX(var(--friend-tilt-x, 2deg)) rotateY(var(--friend-tilt-y, -2deg)); border-color: #a6b094; box-shadow: 0 12px 18px #294b3c16; }
   .harbor-friend:hover::before { border-width: 0 0 18px 18px; }
   .harbor-friend:hover .harbor-friend__scene > img { transform: scale(1.08) translateY(-1px); }
   .harbor-friend:hover .harbor-friend__scene::before { animation: harbor-gloss .65s ease both; }
   .harbor-friend:hover .harbor-friend__visit > span { transform: translate(2px,-2px); }
-  .harbor-bookmarks > a:hover strong, .harbor-intro__anchors a:hover, .harbor-copy:hover { color: var(--harbor-gold); }
+  .harbor-bookmarks > a:hover strong, .harbor-copy:hover { color: var(--harbor-gold); }
+  .harbor-intro__note-links a:hover { text-decoration-color: var(--harbor-gold); }
   .harbor-email:hover, .harbor-send:hover { background: #416350; color: #fffbed; }
 }
 .harbor-friend:focus-visible { z-index: 2; transform: perspective(650px) translateY(-3px) rotateX(2deg); box-shadow: 0 10px 18px #294b3c16; }
@@ -149,6 +153,7 @@
 .harbor-friend:active { transform: perspective(650px) scale(.987) rotateX(-1deg); }
 body.dark .harbor-page { --harbor-paper: #273a30; --harbor-ink: #e8e7cf; --harbor-soft: #afbaa6; --harbor-line: #4e5e48; --harbor-gold: #d2b472; }
 body.dark .harbor-intro__picture { border-color: var(--harbor-line); box-shadow: 0 12px 24px #0002; }
+body.dark .harbor-intro__note { background: #304638; }
 body.dark .harbor-friend { background: #293d31; }
 body.dark .harbor-friend:nth-child(3n+2) { background: #2c4032; }
 body.dark .harbor-friend:nth-child(3n+3) { background: #3c4030; }
@@ -171,7 +176,8 @@ body.dark .harbor-email, body.dark .harbor-send { border-color: #8eaa7d; backgro
   .harbor-intro h1 { font-size: 31px; line-height: 1.4; margin-bottom: 9px; }
   .harbor-intro .eyebrow { margin-bottom: 19px; }
   .harbor-intro__description { font-size: 12px; }
-  .harbor-intro__footnote { display: none; }
+  .harbor-intro__note { margin-top: 15px; padding: 12px 13px 8px; }
+  .harbor-intro__note-links { gap: 4px 10px; }
   .harbor-intro__picture { display: none; }
   .harbor-intro__picture > img { height: 260px; }
   .harbor-neighbors, .harbor-inspirations { margin-top: 18px; }
