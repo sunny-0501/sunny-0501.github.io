@@ -12,5 +12,6 @@
     <script src="<%- url_for('/js/scene-details.js') %>?v=scene-journal-v1"></script>
     <script src="<%- url_for('/js/gallery-play.js') %>?v=playful-v1"></script>
     <script src="<%- url_for('/js/voyage-motion.js') %>?v=sea-journey-v1"></script>
+    <% if (is_home()) { %><script src="<%- url_for('/js/day-night-motion.js') %>?v=window-visitors-v1"></script><% } %>
   </body>
 </html>

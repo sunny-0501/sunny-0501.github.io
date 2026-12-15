@@ -10,14 +10,22 @@ body.home-page {
   --scenery-rule: color-mix(in srgb, var(--card-border) 80%, var(--selection-accent));
   --scenery-gold: var(--selection-accent);
   --scenery-shadow: hsl(var(--theme-hue) 24% 12% / .11);
-  --scenery-frame: 8px;
+  --scenery-frame: 6px;
   --scenery-arch: clamp(64px, 8vw, 112px);
   --scenery-feedback: var(--feedback-ease, cubic-bezier(.2, .7, .3, 1));
+  --scenery-sun: rgb(255 247 219 / .62);
+  --scenery-shade: hsl(var(--theme-hue) 38% 16% / .8);
+  --scenery-shade-blend: multiply;
+  --scenery-shade-opacity: .34;
 }
 
 body.home-page.dark {
   --scenery-paper: color-mix(in srgb, var(--card) 97%, var(--selection-accent));
   --scenery-shadow: hsl(var(--theme-hue) 24% 5% / .3);
+  --scenery-sun: rgb(255 235 180 / .16);
+  --scenery-shade: hsl(46 52% 80% / .7);
+  --scenery-shade-blend: screen;
+  --scenery-shade-opacity: .18;
 }
 
 /* The copy spans both rows; the ticket has its own berth below the frame. */
@@ -379,4 +387,492 @@ body.home-page .journal-home .article-body p { max-width: 46em; }
   body.home-page .scene-controls__frames button { border-color: ButtonText; }
   body.home-page .scene-controls__frames button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
   body.home-page .scene-controls button:focus-visible { outline-color: Highlight; }
+}
+
+/* ------------------------------------------------------------------
+ * Daylit journal rhythm.
+ * Tighter desktop pacing keeps the same paper, forest and old-gold
+ * palette. New motion is an occasional sunbeam or leaf shadow, never
+ * a permanent loop: it plays once on hover/focus or while entering view.
+ * ------------------------------------------------------------------ */
+
+/* A short gold thread begins the rule between the scene and the lead list. */
+body.home-page .journal-content {
+  border-top: 1px solid var(--scenery-rule);
+}
+
+body.home-page .journal-content::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 56px;
+  height: 1px;
+  background: var(--scenery-gold);
+  opacity: .85;
+  pointer-events: none;
+}
+
+/* Small leaf bullet on the photo-pile link; geometry stays a full touch row. */
+body.home-page .photo-pile__tools > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+
+body.home-page .photo-pile__tools > a::before {
+  content: '';
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  border-radius: 10px 0 10px 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--scenery-gold) 82%, var(--card)), color-mix(in srgb, var(--forest) 52%, var(--scenery-gold)));
+  opacity: .78;
+  transform: rotate(-22deg);
+}
+
+/* The desk note keeps its clip outside the paper; the sheen sits under the ink. */
+body.home-page .desk-notepad {
+  isolation: isolate;
+}
+
+body.home-page .desk-notepad::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  background-image: linear-gradient(104deg, transparent 32%, var(--scenery-sun) 48%, transparent 64%);
+  background-repeat: no-repeat;
+  background-size: 62% 100%;
+  background-position: -130% 0;
+  mix-blend-mode: soft-light;
+}
+
+@media (min-width: 721px) {
+  body.home-page .voyage-hero {
+    margin-top: 6px;
+    padding: 5px 0 10px;
+    row-gap: 3px;
+  }
+
+  body.home-page .voyage-hero__copy {
+    align-self: center;
+    padding: 0;
+  }
+
+  body.home-page .voyage-hero__eyebrow { margin-bottom: 12px; }
+  body.home-page .voyage-hero h1 { margin-bottom: 12px; }
+  body.home-page .voyage-hero__actions { margin-top: 16px; }
+  body.home-page .voyage-hero__window { aspect-ratio: 16 / 8.5; }
+  body.home-page .voyage-hero__scene-caption { gap: 8px; padding: 10px 14px 6px; }
+  body.home-page .scene-annotation { gap: 2px; }
+  body.home-page .scene-annotation__text { line-height: 1.68; }
+  body.home-page .scene-controls { padding-top: 6px; }
+
+  body.home-page .voyage-hero__ticket {
+    width: 200px;
+    min-height: 48px;
+    padding: 5px 12px;
+    gap: 8px;
+  }
+
+  body.home-page .voyage-hero__ticket > span { font-size: 13px; }
+  body.home-page .voyage-hero__ticket small { margin-top: 4px; }
+  body.home-page .voyage-hero__ticket > i { font-size: 28px; }
+}
+
+@media (min-width: 901px) {
+  body.home-page .voyage-hero h1 {
+    font-size: clamp(34px, 3.4vw, 46px);
+    line-height: 1.32;
+    letter-spacing: .03em;
+  }
+
+  body.home-page .voyage-hero__description { line-height: 1.8; }
+  body.home-page .voyage-hero__actions { margin-top: 14px; }
+
+  body.home-page .desk-photos { height: 86px; margin-top: 12px; }
+  body.home-page .desk-photo { width: 122px; }
+  body.home-page .desk-photo img { height: 56px; }
+  body.home-page .desk-photo > span { padding: 3px 0 5px; }
+  body.home-page .desk-photo--front { left: 108px; }
+  body.home-page .desk-photos__pencil { left: 236px; top: 22px; height: 58px; }
+
+  body.home-page .journal-content {
+    padding: 10px 0 16px;
+    column-gap: 28px;
+    scroll-margin-top: 0;
+  }
+
+  body.home-page .journal-section-title {
+    min-height: 0;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  body.home-page .journal-section-title > div { gap: 3px; }
+
+  body.home-page .journal-section-title h2 {
+    font-size: 25px;
+    line-height: 1.35;
+    letter-spacing: .04em;
+  }
+
+  body.home-page .journal-section-note { font-size: 12px; line-height: 1.65; }
+  body.home-page .journal-section-title > a { padding-bottom: 3px; }
+
+  body.home-page .journal-toolbar-bottom {
+    min-height: 36px;
+    gap: 10px;
+    margin-top: 1px;
+    padding: 1px 0 3px;
+  }
+
+  body.home-page:not(.layout-grid) .journal-home .article-row {
+    grid-template-columns: 124px minmax(0, 1fr) auto;
+    gap: 16px;
+    min-height: 0;
+    padding: 12px 0;
+    scroll-margin-top: 16px;
+  }
+
+  body.home-page:not(.layout-grid) .journal-home .article-thumb {
+    height: 88px;
+    min-height: 88px;
+    padding: 8px;
+  }
+
+  body.home-page:not(.layout-grid) .journal-home .article-body h3 {
+    margin: 5px 0 4px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  body.home-page:not(.layout-grid) .journal-home .article-body p { line-height: 1.72; }
+  body.home-page:not(.layout-grid) .journal-home .article-meta { gap: 10px; }
+
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child {
+    grid-template-columns: minmax(164px, .74fr) minmax(0, 1.26fr) auto;
+    gap: clamp(16px, 1.7vw, 24px);
+    min-height: 0;
+    margin: 6px 0 6px;
+    padding: 10px;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-thumb {
+    height: 184px;
+    min-height: 184px;
+  }
+
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-body h3 {
+    margin-block: 8px;
+    font-size: clamp(20px, 1.7vw, 24px);
+    line-height: 1.5;
+  }
+
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-body p {
+    line-height: 1.8;
+  }
+
+  /* A thin sunbeam crosses the lead paper card once, beneath the ink. */
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    background-image: linear-gradient(104deg, transparent 32%, var(--scenery-sun) 48%, transparent 64%);
+    background-repeat: no-repeat;
+    background-size: 62% 100%;
+    background-position: -130% 0;
+    mix-blend-mode: soft-light;
+  }
+
+  body.home-page .journal-sidebar { gap: 12px; padding-top: 0; }
+  body.home-page .journal-sidebar .profile-card { padding: 14px 20px 0; }
+
+  body.home-page .journal-sidebar .profile-avatar {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 9px;
+  }
+
+  body.home-page .journal-sidebar .profile-identity h2 {
+    margin: 6px 0 7px;
+    font-size: 20px;
+    line-height: 1.35;
+  }
+
+  body.home-page .journal-sidebar .profile-identity > span { margin-bottom: 9px; }
+  body.home-page .journal-sidebar .profile-identity > p:not(.mini-heading) { line-height: 1.75; }
+
+  body.home-page .journal-sidebar .profile-more {
+    min-height: 30px;
+    margin: 4px 0 8px;
+    padding-bottom: 0;
+  }
+
+  body.home-page .journal-sidebar .site-stats {
+    margin: 0 -20px;
+    padding: 10px 15px;
+  }
+
+  body.home-page .journal-sidebar .site-stats > div { gap: 2px; }
+
+  body.home-page .journal-sidebar .site-stats strong {
+    font-size: 19px;
+    line-height: 1.15;
+  }
+
+  body.home-page .photo-pile { padding-top: 0; }
+  body.home-page .photo-pile__stack { height: 162px; }
+  body.home-page .photo-pile__print { height: 150px; padding: 6px 6px 0; }
+  body.home-page .photo-pile__print img { height: 114px; }
+  body.home-page .photo-pile__print > span { padding: 6px 5px 5px; }
+  body.home-page .photo-pile__tools { margin-top: 2px; }
+
+  body.home-page .desk-shelf {
+    gap: clamp(20px, 2.6vw, 34px);
+    padding: 16px 4px 20px;
+  }
+
+  body.home-page .desk-notepad { padding: 13px 22px 15px 27px; }
+  body.home-page .desk-notepad__header { margin-bottom: 7px; }
+
+  body.home-page .desk-notepad__page h3 {
+    margin-bottom: 5px;
+    font-size: clamp(17px, 1.45vw, 19px);
+    line-height: 1.5;
+  }
+
+  body.home-page .desk-notepad__page > a { min-height: 30px; margin-top: 5px; }
+  body.home-page .desk-books__row { min-height: 140px; padding-bottom: 2px; }
+
+  body.home-page .desk-book {
+    height: 133px;
+    padding: 10px 6px 8px;
+  }
+
+  body.home-page .desk-book--blue { height: 122px; }
+  body.home-page .desk-book--ochre { height: 137px; }
+
+  body.home-page .desk-book strong {
+    margin: 7px 0 auto;
+    font-size: 14px;
+  }
+
+  body.home-page .desk-books__cat {
+    top: -31px;
+    width: 72px;
+    height: 42px;
+  }
+
+  body.home-page .desk-books > p { margin-top: 8px; }
+
+  body.home-page .desk-letter {
+    min-height: 188px;
+    padding: 14px 19px 12px;
+  }
+
+  body.home-page .desk-letter__stamp {
+    top: 10px;
+    right: 13px;
+    width: 27px;
+    height: 31px;
+  }
+
+  body.home-page .desk-letter > strong {
+    margin-top: 7px;
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  body.home-page .desk-letter > p { margin-top: 6px; line-height: 1.75; }
+  body.home-page .desk-letter__open { margin-top: 8px; padding-top: 8px; }
+  body.home-page .journal-wander { margin-bottom: 16px; }
+}
+
+@media (min-width: 1051px) {
+  body.home-page .desk-notepad__pages { min-height: 124px; }
+}
+
+/* On wide screens the filmstrip shares the note's final ruled row. */
+@media (min-width: 1181px) {
+  body.home-page .voyage-hero__scene-caption {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 16px;
+    padding: 10px 14px 6px;
+  }
+
+  body.home-page .voyage-hero__scene-caption:has(.scene-controls[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.home-page .voyage-hero__scene-caption .scene-controls {
+    align-self: center;
+    padding: 0;
+    border-top: 0;
+  }
+}
+
+/* Keep the notebook and photo prints beside the reading list on desktop. */
+@media (min-width: 1025px) and (min-height: 640px) {
+  body.home-page .journal-sidebar {
+    position: sticky;
+    top: calc(var(--site-header-height, 78px) + 14px);
+    align-self: start;
+  }
+}
+
+@media (max-width: 720px) {
+  body.home-page .journal-sidebar .profile-more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-bottom: 0;
+  }
+
+  body.home-page .photo-pile__tools > a,
+  body.home-page .photo-pile__tools > button { min-height: 44px; }
+
+  /* Mobile rhythm: trim gaps and padding only; copy, captions and 44px controls stay intact. */
+  body.home-page .voyage-hero {
+    margin-top: 10px;
+    padding-bottom: 16px;
+    gap: 12px;
+  }
+
+  body.home-page .voyage-hero__window { aspect-ratio: 16 / 8.5; }
+
+  body.home-page .voyage-hero__scene-caption {
+    padding-top: 10px;
+    gap: 6px;
+  }
+
+  body.home-page .scene-controls { padding-top: 6px; }
+
+  body.home-page .journal-content { padding-top: 16px; }
+  body.home-page .journal-section-title { margin-bottom: 12px; }
+  body.home-page .journal-section-title > div { gap: 5px; }
+
+  body.home-page .journal-toolbar-bottom {
+    margin-top: 4px;
+    padding: 3px 0 5px;
+  }
+}
+
+@keyframes scenery-leaf-shade {
+  0% { opacity: 0; transform: translate3d(-14px, 5px, 0) rotate(-2.2deg) scale(.97); }
+  24% { opacity: var(--scenery-shade-opacity); }
+  68% { opacity: calc(var(--scenery-shade-opacity) * .8); }
+  100% { opacity: 0; transform: translate3d(12px, -4px, 0) rotate(1.8deg) scale(1.03); }
+}
+
+@keyframes scenery-paper-sun {
+  0% { opacity: 0; background-position: -130% 0; }
+  16% { opacity: 1; }
+  74% { opacity: .9; }
+  100% { opacity: 0; background-position: 230% 0; }
+}
+
+@keyframes scenery-rise {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Leaf shadows drift over the framed scene once per hover or keyboard focus. */
+body.home-page .voyage-hero__window::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: -8% -6% auto auto;
+  width: min(46%, 310px);
+  aspect-ratio: 1 / .72;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(48% 36% at 62% 30%, var(--scenery-shade) 0 58%, transparent 66%),
+    radial-gradient(28% 22% at 84% 22%, var(--scenery-shade) 0 55%, transparent 64%),
+    radial-gradient(34% 26% at 44% 52%, var(--scenery-shade) 0 52%, transparent 62%),
+    radial-gradient(22% 18% at 74% 60%, var(--scenery-shade) 0 50%, transparent 60%);
+  background-repeat: no-repeat;
+  filter: blur(1.5px);
+  mix-blend-mode: var(--scenery-shade-blend);
+  transform-origin: 78% 24%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) body.home-page.wind-on .desk-notepad:is(:hover, :focus-within)::after {
+    animation: scenery-paper-sun 920ms cubic-bezier(.25, .55, .3, 1) 1 both;
+  }
+
+  :root:not([data-motion='reduced']) body.home-page.wind-on:not(.layout-grid) #articleList > .article-row:first-child:is(:hover, :focus-within)::after {
+    animation: scenery-paper-sun 920ms cubic-bezier(.25, .55, .3, 1) 1 both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :root:not([data-motion='reduced']) body.home-page.wind-on .voyage-hero__scene:is(:hover, :focus-within) .voyage-hero__window::before {
+    animation: scenery-leaf-shade 1.5s cubic-bezier(.25, .6, .3, 1) 1 both;
+  }
+}
+
+/* Paper pieces settle upward once while entering the viewport, where supported. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduced']) body.home-page.wind-on :is(.journal-section-title, .profile-card, .photo-pile, .desk-notepad, .desk-books, .desk-letter) {
+      animation: scenery-rise linear both;
+      animation-duration: auto;
+      animation-timeline: view();
+      animation-range: entry 4% entry 46%;
+    }
+  }
+}
+
+:root[data-motion='reduced'] body.home-page .voyage-hero__window::before,
+:root[data-motion='reduced'] body.home-page .desk-notepad::after,
+:root[data-motion='reduced'] body.home-page:not(.layout-grid) #articleList > .article-row:first-child::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+:root[data-motion='reduced'] body.home-page :is(.journal-section-title, .profile-card, .photo-pile, .desk-notepad, .desk-books, .desk-letter) {
+  animation: none !important;
+  translate: none !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.home-page .voyage-hero__window::before,
+  body.home-page .desk-notepad::after,
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  body.home-page :is(.journal-section-title, .profile-card, .photo-pile, .desk-notepad, .desk-books, .desk-letter) {
+    animation: none !important;
+    translate: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  body.home-page .voyage-hero__window::before,
+  body.home-page .desk-notepad::after,
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child::after,
+  body.home-page .photo-pile__tools > a::before,
+  body.home-page .journal-content::before {
+    content: none;
+  }
 }

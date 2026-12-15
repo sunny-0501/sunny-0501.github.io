@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="<%- url_for('/css/scene-details.css') %>?v=scene-journal-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/brand-mark.css') %>?v=houseboat-journal-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/ghibli-atmosphere.css') %>?v=forest-margins-v1" />
+    <% if (is_home()) { %><link rel="stylesheet" href="<%- url_for('/css/day-night-motion.css') %>?v=window-visitors-v1" /><% } %>
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
   <body class="<%= is_home() ? 'home-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">

@@ -149,6 +149,70 @@ body :is(.article-content a, .footer-links > a):focus-visible {
   }
 }
 
+/* Only draw these cues when motion is enabled. Leave the native focus rings intact. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-motion='reduced']) body.wind-on :is(.nav-dropdown__item, .archive-pagination > a[rel]) {
+    position: relative;
+  }
+  :root:not([data-motion='reduced']) body.wind-on :is(.nav-dropdown__item, .archive-pagination > a[rel])::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease, transform 280ms var(--feedback-ease);
+  }
+
+  /* A seed rides two fine strokes in the empty end of the menu row. */
+  :root:not([data-motion='reduced']) body.wind-on .nav-dropdown__item::before {
+    inset-inline-end: 14px;
+    inset-block-start: calc(50% - 4px);
+    width: 27px;
+    height: 9px;
+    background:
+      radial-gradient(ellipse, var(--ghibli-gold) 57%, transparent 70%) right top / 7px 5px no-repeat,
+      linear-gradient(90deg, transparent, var(--ghibli-leaf)) 0 3px / 18px 1px no-repeat,
+      linear-gradient(90deg, transparent, var(--ghibli-air)) 8px 7px / 14px 1px no-repeat;
+    transform: translateX(calc(-14px * var(--journal-motion-strength, .6)));
+  }
+
+  /* Fold the outer corner toward the destination, inside the link's padding. */
+  :root:not([data-motion='reduced']) body.wind-on .archive-pagination > a[rel]::before {
+    inset-block-end: 3px;
+    inset-inline-end: 3px;
+    width: 9px;
+    height: 9px;
+    background: linear-gradient(var(--fold-angle, 135deg), var(--ghibli-air),
+      var(--ghibli-gold) 46%, var(--ghibli-leaf) 49% 54%, transparent 57%);
+    transform-origin: bottom right;
+    transform: scale(calc(1 - .85 * var(--journal-motion-strength, .6)));
+  }
+  :root:not([data-motion='reduced']) body.wind-on .archive-pagination > a[rel='prev']::before {
+    --fold-angle: 225deg;
+    inset-inline-end: auto;
+    inset-inline-start: 3px;
+    transform-origin: bottom left;
+  }
+
+  /* Only the existing outward arrow moves, never the author's label. */
+  :root:not([data-motion='reduced']) body.wind-on .profile-more > span[aria-hidden='true'] {
+    pointer-events: none;
+    transition: transform 200ms var(--feedback-ease);
+    transform: translate(var(--arrow-step, 0px), calc(-1 * var(--arrow-step, 0px)));
+  }
+  :root:not([data-motion='reduced']) body.wind-on :is(.nav-dropdown__item, .archive-pagination > a[rel]):focus-visible::before {
+    opacity: 1;
+    transform: none;
+  }
+  .profile-more:focus-visible { --arrow-step: calc(4px * var(--journal-motion-strength, .6)); }
+  @media (hover: hover) and (pointer: fine) {
+    :root:not([data-motion='reduced']) body.wind-on :is(.nav-dropdown__item, .archive-pagination > a[rel]):hover::before {
+      opacity: 1;
+      transform: none;
+    }
+    .profile-more:hover { --arrow-step: calc(4px * var(--journal-motion-strength, .6)); }
+  }
+}
+
 @media (max-width: 600px) {
   body :is(.voyage-hero__copy h1, .journal-section-title h2, .harbor-intro h1,
     .harbor-section-heading h2, .gallery-page-heading h1,
