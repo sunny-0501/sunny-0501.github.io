@@ -11,10 +11,10 @@
   const homeCategories = [...categoryOrder.filter((name) => postCategories.includes(name)), ...postCategories.filter((name) => !categoryOrder.includes(name))];
   const totalWords = allPosts.reduce((sum, post) => sum + (post.content || '').replace(/<[^>]*>/g, '').replace(/\s+/g, '').length, 0);
   const homeSummaries = Object.fromEntries((site.data.desk?.notes || []).filter((note) => note.teaser).map((note) => [note.post, note.teaser]));
-  const fallbackScene = { image: '/images/header-landscape.png', title: '晴日草坡', caption: '阳伞遮住一小片阴凉，少女对着草坡落笔。野花随风摇动，画里画外，都是晴朗的一天。', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day', work: '本站风景配图', note: '阳伞下的作画时光' };
+  const fallbackScene = { image: '/images/header-landscape.png', title: '晴日草坡', caption: '阳伞遮住一小片阴凉，少女对着草坡落笔。野花随风摇动，画里画外，都是晴朗的一天。', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day', work: '' };
   const homeScenes = site.data && site.data['home-scenes'];
   const configuredScenes = Array.isArray(homeScenes) ? homeScenes.filter((scene) => scene && typeof scene.image === 'string' && scene.image.trim()) : [];
-  const scenes = configuredScenes.length ? configuredScenes.map((scene) => ({ image: scene.image, title: scene.title || '风景', caption: scene.caption || '晴日里的片刻风景。', alt: scene.alt || scene.title || '场景配图', tone: scene.tone || 'day', work: scene.work || '场景配图', note: scene.note || scene.title || '画中片刻' })) : [fallbackScene];
+  const scenes = configuredScenes.length ? configuredScenes.map((scene) => ({ image: scene.image, title: scene.title || '风景', caption: scene.caption || '晴日里的片刻风景。', alt: scene.alt || scene.title || '场景配图', tone: scene.tone || 'day', work: typeof scene.work === 'string' ? scene.work.trim() : '' })) : [fallbackScene];
 %>
 <%- partial('_partial/document-start') %>
 <main class="journal-home" id="top" tabindex="-1">
@@ -27,7 +27,7 @@
     </div>
     <figure class="voyage-hero__scene">
       <div class="voyage-hero__window" data-scene-window data-tone="<%= scenes[0].tone %>">
-        <% scenes.forEach((scene, index) => { %><img class="voyage-hero__art<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>" data-scene-caption="<%= scene.caption %>" data-scene-work="<%= scene.work %>" data-scene-note="<%= scene.note %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>" width="1280" height="720" loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>"<%- index === 0 ? '' : ' aria-hidden="true"' %> /><% }); %>
+        <% scenes.forEach((scene, index) => { %><img class="voyage-hero__art<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>" data-scene-caption="<%= scene.caption %>" data-scene-work="<%= scene.work %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>" width="1280" height="720" loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>"<%- index === 0 ? '' : ' aria-hidden="true"' %> /><% }); %>
         <span class="scene-wipe" aria-hidden="true"></span>
         <div class="voyage-hero__wash" aria-hidden="true"></div>
         <svg class="scene-swallow" viewBox="0 0 80 40" aria-hidden="true"><path d="M40 27C30 7 7 8 1 5c13 15 23 23 39 22C50 7 73 8 79 5 66 20 56 28 40 27l-7 11 7-5 7 5-7-11Z" fill="currentColor"/></svg>
@@ -38,12 +38,12 @@
       </div>
       <figcaption class="voyage-hero__scene-caption">
         <div class="scene-annotation">
-          <div class="scene-annotation__source"><span data-scene-work><%= scenes[0].work %></span><span data-scene-note><%= scenes[0].note %></span></div>
+          <div class="scene-annotation__source"><span data-scene-work<%- scenes[0].work ? '' : ' hidden' %>><%= scenes[0].work %></span></div>
           <p class="scene-annotation__text" data-scene-caption><%= scenes[0].caption %></p>
         </div>
-        <div class="scene-controls" role="group" aria-label="换一张风景" hidden>
+        <div class="scene-controls" role="group" aria-label="场景分镜，选择画面更换风景" hidden>
           <span class="scene-controls__name" data-scene-name aria-live="polite"><%= scenes[0].title %></span>
-          <div class="scene-controls__frames"><% scenes.forEach((scene, index) => { %><button type="button" data-scene-select="<%= index %>" aria-label="看<%= scene.title %>" aria-pressed="<%= index === 0 ? 'true' : 'false' %>"><img src="<%- url_for(scene.image) %>" alt="" width="44" height="32" loading="lazy" /></button><% }); %></div>
+          <div class="scene-controls__frames"><% scenes.forEach((scene, index) => { %><button type="button" data-scene-select="<%= index %>" aria-label="选择场景：<%= scene.title %>" aria-pressed="<%= index === 0 ? 'true' : 'false' %>"><img src="<%- url_for(scene.image) %>" alt="" width="88" height="52" loading="lazy" /><span class="scene-frame-name"><%= scene.title %></span></button><% }); %></div>
           <button class="scene-controls__shuffle" type="button" data-scene-shuffle aria-label="随机换一张风景" title="随机换一张"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3M17 13l4 4-4 4M3 17h3c2 0 4-3 6-5m3-4 3-1h3m-4-4 4 4-4 4"/></svg></button>
         </div>
       </figcaption>
@@ -51,7 +51,6 @@
     <div class="gust-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <svg class="gust-plane" viewBox="0 0 80 60" aria-hidden="true"><path d="m4 27 70-23-22 50-14-21Z" fill="#fff9dd" stroke="#8f9e7a" stroke-width="1.4" stroke-linejoin="round"/><path d="M38 33 74 4 29 29m9 4-4 19 11-13" fill="none" stroke="#8f9e7a" stroke-width="1.2"/></svg>
     <span class="sr-only" data-scene-status role="status"></span>
-    <div class="voyage-hero__ticket" aria-hidden="true"><img src="<%- url_for('/images/ghibli-houseboat-logo.webp?v=houseboat-journal-v1') %>" alt="" width="44" height="44" /><span>吉卜力画舫<small>GHIBLI HOUSEBOAT</small></span><i>〰</i></div>
   </section>
 
   <%- partial('_partial/home-harbor-scene') %>

@@ -67,9 +67,8 @@
       const detail = {
         index, previousIndex: current, revision: request, decoded,
         tone: picture.dataset.sceneTone || 'day',
-        name: (choices[index]?.getAttribute('aria-label') || picture.alt).replace(/^看/, ''),
+        name: choices[index]?.querySelector('.scene-frame-name')?.textContent.trim() || (choices[index]?.getAttribute('aria-label') || picture.alt).replace(/^(?:看|选择场景：)/, ''),
         work: picture.dataset.sceneWork || '',
-        note: picture.dataset.sceneNote || '',
         caption: picture.dataset.sceneCaption || ''
       };
       pictures.forEach((item, position) => {
@@ -78,9 +77,11 @@
       });
       choices.forEach((choice, position) => choice.setAttribute('aria-pressed', String(position === index)));
       hero.querySelectorAll('[data-scene-name]').forEach((node) => { node.textContent = detail.name; });
-      ['work', 'note', 'caption'].forEach((field) => {
-        hero.querySelectorAll(`[data-scene-${field}]:not(img)`).forEach((node) => { node.textContent = detail[field]; });
+      hero.querySelectorAll('[data-scene-work]:not(img)').forEach((node) => {
+        node.textContent = detail.work;
+        node.hidden = !detail.work;
       });
+      hero.querySelectorAll('[data-scene-caption]:not(img)').forEach((node) => { node.textContent = detail.caption; });
       sceneWindow.dataset.tone = detail.tone;
       current = index;
       sceneWindow.removeAttribute('aria-busy');

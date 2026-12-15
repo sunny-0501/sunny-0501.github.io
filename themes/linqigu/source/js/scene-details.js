@@ -45,9 +45,9 @@
   };
 
   // The film and ink answer only a committed, successfully decoded picture.
+  const ink = [...(hero?.querySelectorAll('.voyage-hero__scene-caption :is([data-scene-work], [data-scene-caption]):not(img)') || [])];
   const choices = [...(hero?.querySelectorAll('[data-scene-select]') || [])];
   const exposures = choices.map((choice) => decorate(choice, 'scene-detail-exposure'));
-  const ink = [...(hero?.querySelectorAll('.voyage-hero__scene-caption :is([data-scene-work], [data-scene-note], [data-scene-caption]):not(img)') || [])];
   ink.forEach((node) => node.classList.add('scene-detail-ink'));
   const stopScene = () => { [...exposures, ...ink].forEach(stop); };
   let sceneRevision = 0;

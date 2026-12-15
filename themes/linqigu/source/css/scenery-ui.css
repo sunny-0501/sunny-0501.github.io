@@ -990,3 +990,193 @@ body.home-page .home-harbor__links {
     gap: 4px;
   }
 }
+/* Storyboard polish: work mark, story and labelled frames share one paper strip. */
+body.home-page .voyage-hero__scene-caption {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(10px, 1.5vw, 16px);
+  padding: clamp(12px, 1.7vw, 18px) clamp(12px, 1.9vw, 20px) 10px;
+  border-top: 1px solid var(--scenery-rule);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--scenery-gold) 6%, transparent), transparent 42%),
+    var(--scenery-paper);
+}
+
+body.home-page .scene-annotation {
+  display: grid;
+  gap: 5px;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--scenery-gold) 72%, var(--card));
+}
+
+body.home-page .scene-annotation__source {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+body.home-page .scene-annotation__source > [data-scene-work] {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 0 0 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--scenery-gold) 72%, var(--card));
+  color: var(--deep-forest);
+  font: 600 clamp(13px, 1.2vw, 15px)/1.55 var(--serif);
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+}
+
+body.home-page .scene-annotation__source > [data-scene-work][hidden] {
+  display: none !important;
+}
+
+body.home-page .scene-annotation__source:has(> [data-scene-work][hidden]) { display: none; }
+body.home-page .scene-annotation__text {
+  max-width: 48em;
+  margin: 0;
+  color: var(--soft-ink);
+  font-size: clamp(13px, 1.05vw, 14px);
+  line-height: 1.82;
+  letter-spacing: .018em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+body.home-page .scene-controls {
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 9px 0 0;
+  border-top: 1px dashed var(--scenery-rule);
+}
+
+body.home-page .scene-controls::before {
+  content: none;
+  flex: 0 0 auto;
+  margin-inline-end: 1px;
+  color: var(--soft-ink);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: .08em;
+}
+
+body.home-page .scene-controls__frames {
+  flex: 1 1 auto;
+  gap: 7px;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+body.home-page .scene-controls__frames::-webkit-scrollbar { display: none; }
+
+body.home-page .scene-controls__frames button {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: 38px auto;
+  align-content: center;
+  justify-items: stretch;
+  gap: 4px;
+  width: auto;
+  height: auto;
+  min-width: 56px;
+  min-height: 64px;
+  padding: 4px;
+  border: 1px solid var(--scenery-rule);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--card) 82%, var(--dashboard-bg));
+  box-shadow: none;
+  scroll-snap-align: center;
+  text-align: center;
+  transform: none;
+}
+
+body.home-page .scene-controls__frames button img {
+  display: block;
+  width: 100%;
+  height: 38px;
+  border-radius: 1px;
+  object-fit: cover;
+}
+
+body.home-page .scene-controls__frames .scene-frame-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--soft-ink);
+  font: 10px/1.35 var(--serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.home-page .scene-controls__frames button[aria-pressed='true'] {
+  border-color: var(--scenery-gold);
+  background: color-mix(in srgb, var(--scenery-gold) 12%, var(--card));
+  box-shadow: 0 0 0 1px var(--scenery-gold);
+  transform: none;
+}
+
+body.home-page .scene-controls__frames button[aria-pressed='true'] .scene-frame-name {
+  color: var(--deep-forest);
+  font-weight: 600;
+}
+
+body.home-page .scene-controls__shuffle {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  border-color: var(--scenery-rule);
+  background: transparent;
+  color: var(--forest);
+  backdrop-filter: none;
+}
+
+body.home-page .scene-controls__frames button:focus-visible,
+body.home-page .scene-controls__shuffle:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--scenery-gold));
+  outline-offset: 2px;
+}
+
+@media (max-width: 1050px) {
+  body.home-page .scene-controls { gap: 7px; }
+  body.home-page .scene-controls__frames { gap: 5px; }
+}
+
+@media (max-width: 720px) {
+  body.home-page .voyage-hero__scene-caption { gap: 10px; padding: 12px 10px 10px; }
+  body.home-page .scene-annotation { padding-inline-start: 10px; }
+  body.home-page .scene-controls { gap: 6px; flex-wrap: nowrap; }
+  body.home-page .scene-controls::before { content: none; }
+  body.home-page .scene-controls__frames { flex: 1 1 auto; max-width: calc(100% - 50px); gap: 5px; }
+  body.home-page .scene-controls__frames button { flex: 0 0 62px; width: 62px; min-height: 68px; }
+  body.home-page .scene-controls__shuffle { flex: 0 0 44px; }
+}
+
+@media (max-width: 380px) {
+  body.home-page .scene-controls { flex-wrap: nowrap; gap: 5px; margin-inline: 0; }
+  body.home-page .scene-controls__frames { flex: 1 1 auto; max-width: calc(100% - 49px); gap: 4px; }
+  body.home-page .scene-controls__frames button { flex-basis: 58px; width: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.home-page .scene-controls__frames button,
+  body.home-page .scene-controls__shuffle { transition: none !important; }
+}
+
+:root[data-motion='reduced'] body.home-page .scene-controls__frames button,
+:root[data-motion='reduced'] body.home-page .scene-controls__shuffle { transition: none !important; }
