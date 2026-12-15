@@ -11,10 +11,10 @@
   const homeCategories = [...categoryOrder.filter((name) => postCategories.includes(name)), ...postCategories.filter((name) => !categoryOrder.includes(name))];
   const totalWords = allPosts.reduce((sum, post) => sum + (post.content || '').replace(/<[^>]*>/g, '').replace(/\s+/g, '').length, 0);
   const homeSummaries = Object.fromEntries((site.data.desk?.notes || []).filter((note) => note.teaser).map((note) => [note.post, note.teaser]));
-  const fallbackScene = { image: '/images/header-landscape.png', title: '晴日草坡', caption: '阳伞遮住一小片阴凉，少女对着草坡落笔。野花随风摇动，画里画外，都是晴朗的一天。', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day', work: '', note: '阳伞下的作画时光' };
+  const fallbackScene = { image: '/images/header-landscape.png', title: '晴日草坡', caption: '阳伞遮住一小片阴凉，少女对着草坡落笔。野花随风摇动，画里画外，都是晴朗的一天。', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day', work: '' };
   const homeScenes = site.data && site.data['home-scenes'];
   const configuredScenes = Array.isArray(homeScenes) ? homeScenes.filter((scene) => scene && typeof scene.image === 'string' && scene.image.trim()) : [];
-  const scenes = configuredScenes.length ? configuredScenes.map((scene) => ({ image: scene.image, title: scene.title || '风景', caption: scene.caption || '晴日里的片刻风景。', alt: scene.alt || scene.title || '场景配图', tone: scene.tone || 'day', work: typeof scene.work === 'string' ? scene.work.trim() : '', note: typeof scene.note === 'string' ? scene.note.trim() : '' })) : [fallbackScene];
+  const scenes = configuredScenes.length ? configuredScenes.map((scene) => ({ image: scene.image, title: scene.title || '风景', caption: scene.caption || '晴日里的片刻风景。', alt: scene.alt || scene.title || '场景配图', tone: scene.tone || 'day', work: typeof scene.work === 'string' ? scene.work.trim() : '' })) : [fallbackScene];
 %>
 <%- partial('_partial/document-start') %>
 <main class="journal-home" id="top" tabindex="-1">
@@ -27,7 +27,7 @@
     </div>
     <figure class="voyage-hero__scene">
       <div class="voyage-hero__window" data-scene-window data-tone="<%= scenes[0].tone %>">
-        <% scenes.forEach((scene, index) => { %><img class="voyage-hero__art<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>" data-scene-caption="<%= scene.caption %>" data-scene-work="<%= scene.work %>" data-scene-note="<%= scene.note %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>" width="1280" height="720" loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>"<%- index === 0 ? '' : ' aria-hidden="true"' %> /><% }); %>
+        <% scenes.forEach((scene, index) => { %><img class="voyage-hero__art<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>" data-scene-caption="<%= scene.caption %>" data-scene-work="<%= scene.work %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>" width="1280" height="720" loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>"<%- index === 0 ? '' : ' aria-hidden="true"' %> /><% }); %>
         <span class="scene-wipe" aria-hidden="true"></span>
         <div class="voyage-hero__wash" aria-hidden="true"></div>
         <svg class="scene-swallow" viewBox="0 0 80 40" aria-hidden="true"><path d="M40 27C30 7 7 8 1 5c13 15 23 23 39 22C50 7 73 8 79 5 66 20 56 28 40 27l-7 11 7-5 7 5-7-11Z" fill="currentColor"/></svg>
@@ -35,7 +35,6 @@
         <div class="scene-water" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="journal-stamp" aria-hidden="true">風の便り<small>GHIBLI HOUSEBOAT</small></span>
         <span class="houseboat-breeze" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="scene-note-tag" data-scene-note<%- scenes[0].note ? '' : ' hidden' %>><%= scenes[0].note %></span>
       </div>
       <figcaption class="voyage-hero__scene-caption">
         <div class="scene-annotation">

@@ -6,7 +6,6 @@
   tone: day
   image: /images/header-landscape.png
   work: ""
-  note: 阳伞下的作画时光
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/majo001.jpg
 - title: 草地小憩
@@ -15,7 +14,6 @@
   tone: meadow
   image: /images/meadow-afternoon.jpg
   work: 《魔女宅急便》
-  note: 出发前的草地小憩
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/chihiro032.jpg（与本地图已比对）。
 - title: 海天飞行
@@ -24,7 +22,6 @@
   tone: sea
   image: /images/sea-flight.jpg
   work: 《千与千寻》
-  note: 带伤的白龙
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/chihiro042.jpg
 - title: 海上电车
@@ -33,7 +30,6 @@
   tone: train
   image: /images/sea-train.jpg
   work: 《千与千寻》
-  note: 去往沼底的旅途
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/howl001.jpg
 - title: 帽子店
@@ -42,4 +38,3 @@
   tone: shop
   image: /images/hat-shop.jpg
   work: 《哈尔的移动城堡》
-  note: 苏菲的制帽日常

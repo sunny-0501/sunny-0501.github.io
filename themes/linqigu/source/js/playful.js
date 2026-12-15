@@ -69,7 +69,6 @@
         tone: picture.dataset.sceneTone || 'day',
         name: choices[index]?.querySelector('.scene-frame-name')?.textContent.trim() || (choices[index]?.getAttribute('aria-label') || picture.alt).replace(/^(?:看|选择场景：)/, ''),
         work: picture.dataset.sceneWork || '',
-        note: picture.dataset.sceneNote || '',
         caption: picture.dataset.sceneCaption || ''
       };
       pictures.forEach((item, position) => {
@@ -78,10 +77,6 @@
       });
       choices.forEach((choice, position) => choice.setAttribute('aria-pressed', String(position === index)));
       hero.querySelectorAll('[data-scene-name]').forEach((node) => { node.textContent = detail.name; });
-      hero.querySelectorAll('[data-scene-note]:not(img)').forEach((node) => {
-        node.textContent = detail.note;
-        node.hidden = !detail.note;
-      });
       hero.querySelectorAll('[data-scene-work]:not(img)').forEach((node) => {
         node.textContent = detail.work;
         node.hidden = !detail.work;
