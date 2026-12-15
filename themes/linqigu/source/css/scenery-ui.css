@@ -948,3 +948,45 @@ body.home-page .home-harbor__links a:focus-visible {
   }
   body.home-page .home-harbor__links a { min-height: 0; }
 }
+
+/* Give the opening a single focal point; the small harbor is a quiet route row below it. */
+body.home-page .home-harbor {
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  width: min(100%, 880px);
+  margin: clamp(14px, 2vw, 24px) auto clamp(18px, 2.4vw, 32px);
+  padding: 10px clamp(12px, 1.8vw, 22px);
+  border-block: 1px solid var(--scenery-rule);
+}
+
+body.home-page .home-harbor__art {
+  max-height: 76px;
+}
+
+body.home-page .home-harbor__links {
+  justify-content: space-around;
+  gap: 8px 20px;
+  border-top: 0;
+}
+
+@media (max-width: 720px) {
+  body.home-page .home-harbor {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    width: 100%;
+    margin: 10px auto 18px;
+    padding: 9px 0;
+  }
+
+  body.home-page .home-harbor__art {
+    width: min(100%, 320px);
+    max-height: 70px;
+    margin-inline: auto;
+  }
+
+  body.home-page .home-harbor__links {
+    justify-content: space-between;
+    gap: 4px;
+  }
+}
