@@ -9,8 +9,9 @@ body.home-page {
   --harbor-brick: #b95d4e;
   --harbor-rule: color-mix(in srgb, var(--card-border) 72%, var(--selection-accent));
   --harbor-shadow: 0 22px 58px hsl(var(--theme-hue) 27% 12% / .16);
-  --harbor-scene-height: clamp(460px, 66svh, 760px);
+  --harbor-scene-height: clamp(450px, 60svh, 720px);
   overflow-x: clip;
+  background-color: var(--harbor-paper);
 }
 
 body.home-page.dark {
@@ -27,18 +28,18 @@ body.home-page.dark {
 body.home-page .voyage-hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .32fr);
+  grid-template-rows: auto auto;
   align-items: stretch;
-  gap: 0;
+  column-gap: clamp(24px, 4vw, 58px);
   margin: 0;
-  padding: 0 0 34px;
+  padding: 0 0 10px;
   isolation: isolate;
 }
 
 body.home-page .voyage-hero__scene {
-  grid-column: 1;
-  grid-row: 1;
+  grid-column: 1 / -1;
+  grid-row: 2;
   position: relative;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
@@ -66,36 +67,32 @@ body.home-page .voyage-hero__art {
 }
 
 body.home-page .voyage-hero__wash {
-  background:
-    linear-gradient(90deg, hsl(157 34% 13% / .38), transparent 56%),
-    linear-gradient(0deg, hsl(157 34% 13% / .2), transparent 38%);
+  background: linear-gradient(0deg, hsl(157 34% 13% / .12), transparent 30%);
   box-shadow: none;
 }
 
 body.home-page.dark .voyage-hero__wash {
-  background:
-    linear-gradient(90deg, hsl(157 38% 8% / .54), transparent 62%),
-    linear-gradient(0deg, hsl(157 38% 8% / .3), transparent 42%);
+  background: linear-gradient(0deg, hsl(157 38% 8% / .18), transparent 32%);
 }
 
-/* The title becomes a paper field anchored inside the lower-left of the image. */
+/* Keep the headline in its own editorial row so it never obscures the artwork. */
 body.home-page .voyage-hero__copy {
   grid-column: 1;
   grid-row: 1;
-  align-self: end;
-  justify-self: start;
+  align-self: center;
+  justify-self: stretch;
   z-index: 5;
-  width: min(530px, 44vw);
-  max-width: 530px;
-  margin: 0 0 clamp(166px, 19vh, 208px) clamp(28px, 5.3vw, 112px);
-  padding: clamp(26px, 3.3vw, 46px) clamp(26px, 3.5vw, 48px) clamp(28px, 3.5vw, 48px);
-  border: 1px solid color-mix(in srgb, var(--harbor-gold) 42%, var(--card-border));
-  border-top: 4px solid var(--harbor-gold);
-  border-radius: 2px 34px 2px 2px;
-  background: color-mix(in srgb, var(--harbor-paper) 94%, transparent);
+  width: auto;
+  max-width: 720px;
+  margin: clamp(24px, 3vw, 40px) 0 clamp(24px, 3vw, 40px) clamp(20px, 4vw, 58px);
+  padding: 0 0 0 20px;
+  border: 0;
+  border-inline-start: 2px solid var(--harbor-gold);
+  border-radius: 0;
+  background: transparent;
   color: var(--deep-forest);
-  box-shadow: var(--harbor-shadow);
-  backdrop-filter: blur(10px) saturate(.9);
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 body.home-page .voyage-hero__eyebrow {
@@ -175,36 +172,40 @@ body.home-page .journal-button {
 body.home-page .journal-button span { font-size: 18px; }
 
 /* The brand mark is a small postal ticket, not a second hero. */
+/* The postal ticket sits beside the introduction, never on top of the artwork. */
 body.home-page .voyage-hero__ticket {
-  position: absolute;
-  z-index: 6;
-  top: clamp(96px, 15vh, 168px);
-  right: clamp(26px, 6vw, 124px);
-  left: auto;
+  position: relative;
+  z-index: 2;
+  grid-column: 2;
+  grid-row: 1;
+  right: auto;
   bottom: auto;
+  left: auto;
+  align-self: center;
+  justify-self: end;
   display: flex;
   align-items: center;
-  width: 192px;
-  min-height: 54px;
-  margin: 0;
-  padding: 7px 11px;
-  gap: 9px;
-  border: 1px solid color-mix(in srgb, var(--harbor-gold) 60%, white);
-  border-radius: 2px 14px 2px 2px;
-  background: color-mix(in srgb, var(--harbor-card) 94%, transparent);
+  width: min(220px, 100%);
+  min-height: 72px;
+  margin: clamp(24px, 3vw, 40px) clamp(20px, 4vw, 58px) clamp(24px, 3vw, 40px) 0;
+  padding: 12px 14px;
+  gap: 10px;
+  border: 1px solid color-mix(in srgb, var(--harbor-gold) 56%, var(--card-border));
+  border-radius: 2px 20px 2px 2px;
+  background: var(--harbor-card);
   color: var(--harbor-pine);
-  box-shadow: 0 12px 30px hsl(157 28% 10% / .2);
-  transform: rotate(3deg);
-  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px hsl(var(--theme-hue) 22% 10% / .08);
+  transform: none;
+  backdrop-filter: none;
 }
 
-body.home-page .voyage-hero__ticket > img { width: 36px; height: 36px; }
-body.home-page .voyage-hero__ticket > span { font-family: var(--serif); font-size: 13px; }
-body.home-page .voyage-hero__ticket small { margin-top: 3px; font-family: var(--sans); font-size: 8px; letter-spacing: .04em; }
+body.home-page .voyage-hero__ticket > img { width: 40px; height: 40px; }
+body.home-page .voyage-hero__ticket > span { font-family: var(--serif); font-size: 14px; }
+body.home-page .voyage-hero__ticket small { margin-top: 4px; font-family: var(--sans); font-size: 8px; letter-spacing: .04em; }
 body.home-page .voyage-hero__ticket > i { margin-inline-start: auto; color: var(--harbor-gold); font-size: 24px; }
 body.home-page .journal-stamp { display: none; }
 
-/* The caption is a compact paper rail: one story, one filmstrip. */
+/* Scene caption and filmstrip are a separate rail, not a floating overlay. */
 body.home-page .voyage-hero__scene-caption {
   position: relative;
   z-index: 4;
@@ -213,14 +214,15 @@ body.home-page .voyage-hero__scene-caption {
   align-items: center;
   gap: 20px 32px;
   width: min(1360px, calc(100vw - 80px));
-  margin: -42px auto 0;
-  padding: 22px 28px 18px;
-  border: 1px solid var(--harbor-rule);
-  border-top: 3px solid var(--harbor-gold);
-  border-radius: 2px 28px 2px 2px;
-  background: var(--harbor-card);
+  margin: 22px auto 0;
+  padding: 18px 0 16px;
+  border: 0;
+  border-top: 1px solid var(--harbor-rule);
+  border-bottom: 1px solid var(--harbor-rule);
+  border-radius: 0;
+  background: transparent;
   color: var(--deep-forest);
-  box-shadow: 0 18px 50px hsl(var(--theme-hue) 22% 10% / .14);
+  box-shadow: none;
 }
 
 body.home-page .scene-annotation {
@@ -317,10 +319,11 @@ body.home-page .content-tabs a { min-height: 40px; }
 
 @media (min-width: 721px) and (max-width: 900px) {
   body.home-page { --harbor-scene-height: clamp(430px, 62svh, 610px); }
-  body.home-page .voyage-hero__copy { width: min(440px, 52vw); margin-inline-start: 32px; margin-block-end: 170px; padding: 26px 28px 30px; }
+  body.home-page .voyage-hero { grid-template-columns: minmax(0, 1fr) minmax(190px, .36fr); column-gap: 28px; }
+  body.home-page .voyage-hero__copy { width: auto; max-width: none; margin: 26px 0 0 24px; padding: 0 0 0 16px; }
   body.home-page .voyage-hero h1 { font-size: clamp(36px, 4.8vw, 48px); }
-  body.home-page .voyage-hero__ticket { right: 28px; width: 176px; }
-  body.home-page .voyage-hero__scene-caption { width: calc(100vw - 48px); grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 14px; padding: 18px; }
+  body.home-page .voyage-hero__ticket { width: 176px; margin: 26px 14px 0 0; }
+  body.home-page .voyage-hero__scene-caption { width: calc(100vw - 48px); grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 14px; padding: 16px 0; }
   body.home-page .scene-controls { gap: 5px; padding-inline-start: 12px; }
   body.home-page .scene-controls__frames { gap: 3px; }
   body.home-page .scene-controls__frames button { flex-basis: 58px; min-width: 52px; }
@@ -347,11 +350,13 @@ body.home-page .content-tabs a { min-height: 40px; }
     align-self: stretch;
     width: auto;
     max-width: none;
-    margin: 18px 16px 18px;
-    padding: 22px 22px 24px;
-    border-radius: 2px 24px 2px 2px;
-    background: var(--harbor-card);
-    box-shadow: 0 10px 30px hsl(var(--theme-hue) 20% 10% / .08);
+    margin: 18px 16px 20px;
+    padding: 0 0 0 16px;
+    border: 0;
+    border-inline-start: 2px solid var(--harbor-gold);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     backdrop-filter: none;
   }
 
@@ -372,10 +377,58 @@ body.home-page .content-tabs a { min-height: 40px; }
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     width: calc(100vw - 32px);
-    margin: -18px auto 0;
-    padding: 16px 14px 12px;
-    border-radius: 2px 18px 2px 2px;
+    margin: 18px auto 0;
+    padding: 14px 0;
+    border: 0;
+    border-top: 1px solid var(--harbor-rule);
+    border-bottom: 1px solid var(--harbor-rule);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
+
+  body.home-page .scene-annotation { padding-inline-start: 10px; }
+  body.home-page .scene-annotation__text { font-size: 12px; line-height: 1.72; }
+  body.home-page .scene-controls { gap: 6px; min-width: 0; padding: 8px 0 0; border-top: 1px solid var(--harbor-rule); border-inline-start: 0; }
+  body.home-page .scene-controls__frames { max-width: calc(100% - 48px); gap: 4px; }
+  body.home-page .scene-controls__frames button { flex: 0 0 62px; width: 62px; min-width: 58px; min-height: 64px; grid-template-rows: 34px auto; padding: 3px; }
+  body.home-page .scene-controls__frames button img { height: 34px; }
+  body.home-page .scene-controls__shuffle { flex: 0 0 44px; }
+
+  body.home-page .journal-content { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 38px 0 24px; }
+  body.home-page .journal-section-title { align-items: end; gap: 12px; margin-bottom: 14px; }
+  body.home-page .journal-section-title h2 { font-size: 30px; }
+  body.home-page .journal-section-note { font-size: 12px; }
+  body.home-page .journal-section-title > a { min-height: 44px; display: inline-flex; align-items: center; font-size: 11px; }
+  body.home-page .home-article-toolbar { min-height: 48px; gap: 6px; }
+  body.home-page .content-tabs a { min-height: 40px; padding-inline: 9px; }
+
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(190px, 58vw, 250px) auto;
+    gap: 0;
+    min-height: 0;
+    margin: 14px 0 18px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--harbor-rule);
+    border-top: 3px solid var(--harbor-gold);
+    border-radius: 2px 24px 2px 2px;
+    background: var(--harbor-card);
+    box-shadow: 0 10px 28px hsl(var(--theme-hue) 20% 10% / .08);
+  }
+
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-thumb { min-height: 0; height: 100%; padding: 0; border-radius: 0; }
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-body { padding: 20px 20px 48px; }
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-body h3 { margin: 10px 0 8px; font-size: clamp(21px, 5.4vw, 27px); line-height: 1.42; }
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-body p { font-size: 12px; line-height: 1.75; }
+  body.home-page:not(.layout-grid) #articleList > .article-row:first-child .row-actions { position: absolute; right: 16px; bottom: 12px; }
+  body.home-page:not(.layout-grid) #articleList > .article-row:not(:first-child) { padding-inline: 2px; }
+  body.home-page .journal-sidebar { padding-top: 0; }
+  body.home-page .journal-sidebar .profile-card { border-color: var(--harbor-rule); }
+}
 
   body.home-page .scene-annotation { padding-inline-start: 10px; }
   body.home-page .scene-annotation__text { font-size: 12px; line-height: 1.72; }
@@ -420,11 +473,12 @@ body.home-page .content-tabs a { min-height: 40px; }
 }
 
 @media (max-width: 390px) {
-  body.home-page .voyage-hero__copy { margin-inline: 12px; padding: 19px 18px 20px; }
+  body.home-page .voyage-hero__copy { margin-inline: 12px; }
   body.home-page .voyage-hero h1 { font-size: 34px; }
-  body.home-page .voyage-hero__scene-caption { width: calc(100vw - 24px); padding-inline: 11px; }
+  body.home-page .voyage-hero__scene-caption { width: calc(100vw - 24px); padding-inline: 0; }
   body.home-page .scene-controls__frames button { flex-basis: 58px; width: 58px; min-width: 56px; }
   body.home-page:not(.layout-grid) #articleList > .article-row:first-child .article-body { padding-inline: 16px; }
+}
 }
 
 @media (hover: hover) and (pointer: fine) {
