@@ -772,17 +772,6 @@ body.home-page .desk-notepad::after {
   100% { opacity: 0; background-position: 230% 0; }
 }
 
-@keyframes home-harbor-flight {
-  0% { translate: 0 9px; rotate: -7deg; }
-  18% { translate: 20px -6px; rotate: -2deg; }
-  72% { translate: 48px -8px; rotate: 3deg; }
-  100% { translate: 48px -1px; rotate: 0deg; }
-}
-
-@keyframes home-harbor-boat-bob {
-  0%, 100% { translate: 0 0; rotate: 0deg; }
-  45% { translate: 0 -4px; rotate: -1deg; }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-motion='reduced']) body.home-page.wind-on .desk-notepad:is(:hover, :focus-within)::after {
@@ -793,15 +782,6 @@ body.home-page .desk-notepad::after {
     animation: scenery-paper-sun 920ms cubic-bezier(.25, .55, .3, 1) 1 both;
   }
 
-  :root:not([data-motion='reduced']) body.home-page.wind-on .home-harbor__plane {
-    animation: home-harbor-flight 4.2s cubic-bezier(.22, .64, .26, 1) .12s 1 both;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  :root:not([data-motion='reduced']) body.home-page.wind-on .home-harbor:is(:hover, :focus-within) .home-harbor__boat {
-    animation: home-harbor-boat-bob 760ms cubic-bezier(.2, .7, .3, 1) 1 both;
-  }
 }
 
 :root[data-motion='reduced'] body.home-page .desk-notepad::after,
@@ -824,170 +804,6 @@ body.home-page .desk-notepad::after {
   body.home-page .photo-pile__tools > a::before,
   body.home-page .journal-content::before {
     content: none;
-  }
-}
-/* A hand-drawn shoreline tucks beneath the existing photo prints. */
-body.home-page {
-  --harbor-sky: color-mix(in srgb, var(--card) 80%, #d7e0c4);
-  --harbor-hill-far: color-mix(in srgb, var(--forest) 23%, var(--card));
-  --harbor-hill-near: color-mix(in srgb, var(--selection-accent) 24%, var(--card));
-  --harbor-water: color-mix(in srgb, var(--card) 68%, #829d9a);
-  --harbor-shore: color-mix(in srgb, var(--forest) 53%, var(--card));
-  --harbor-sun: color-mix(in srgb, var(--selection-accent) 74%, #e9d9a7);
-}
-
-body.home-page.dark {
-  --harbor-sky: color-mix(in srgb, var(--card) 78%, #506c5c);
-  --harbor-hill-far: color-mix(in srgb, var(--forest) 30%, var(--card));
-  --harbor-hill-near: color-mix(in srgb, var(--selection-accent) 23%, var(--card));
-  --harbor-water: color-mix(in srgb, var(--card) 64%, #3e6570);
-  --harbor-shore: color-mix(in srgb, var(--soft-ink) 60%, var(--card));
-  --harbor-sun: color-mix(in srgb, var(--selection-accent) 62%, #c8ad70);
-}
-
-body.home-page .home-harbor {
-  display: grid;
-  gap: 2px;
-  width: min(100%, 420px);
-  margin-top: 5px;
-  color: var(--forest);
-}
-
-body.home-page .home-harbor__art {
-  display: block;
-  width: 100%;
-  max-height: 116px;
-  overflow: visible;
-  color: var(--forest);
-}
-
-body.home-page .home-harbor__sky { fill: var(--harbor-sky); }
-body.home-page .home-harbor__sun { fill: var(--harbor-sun); }
-body.home-page .home-harbor__hill--far { fill: var(--harbor-hill-far); }
-body.home-page .home-harbor__hill--near { fill: var(--harbor-hill-near); }
-body.home-page .home-harbor__water { fill: var(--harbor-water); }
-body.home-page .home-harbor__shore { fill: none; stroke: var(--harbor-shore); stroke-linecap: round; stroke-width: 1.5; }
-body.home-page .home-harbor__flight-path { fill: none; stroke: color-mix(in srgb, var(--selection-accent) 72%, var(--forest)); stroke-dasharray: 2 5; stroke-linecap: round; stroke-width: 1.5; }
-body.home-page .home-harbor__plane { transform-box: fill-box; transform-origin: center; }
-body.home-page .home-harbor__plane-face { fill: var(--scenery-paper); stroke: var(--forest); stroke-linejoin: round; stroke-width: 1.5; }
-body.home-page .home-harbor__plane-fold { fill: none; stroke: var(--harbor-shore); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.2; }
-body.home-page .home-harbor__boat { transform-box: fill-box; transform-origin: center; }
-body.home-page .home-harbor__mast { fill: none; stroke: var(--forest); stroke-linecap: round; stroke-width: 1.8; }
-body.home-page .home-harbor__sail { stroke: var(--forest); stroke-linejoin: round; stroke-width: 1.3; }
-body.home-page .home-harbor__sail--light { fill: var(--scenery-paper); }
-body.home-page .home-harbor__sail--gold { fill: var(--harbor-sun); }
-body.home-page .home-harbor__hull { fill: var(--forest); stroke: var(--forest); stroke-linejoin: round; stroke-width: 1.2; }
-
-body.home-page .home-harbor__links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  border-top: 1px solid var(--scenery-rule);
-}
-
-body.home-page .home-harbor__links a {
-  display: inline-flex;
-  align-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 5px;
-  color: var(--forest);
-  font-family: var(--serif);
-  font-size: 11px;
-  line-height: 1.5;
-  text-decoration-color: color-mix(in srgb, var(--selection-accent) 65%, transparent);
-  text-underline-offset: 3px;
-}
-
-body.home-page .home-harbor__links a:focus-visible {
-  outline: 2px solid var(--scenery-gold);
-  outline-offset: -2px;
-  border-radius: 2px;
-}
-
-@media (max-width: 380px) {
-  body.home-page .home-harbor { margin-top: 2px; }
-  body.home-page .home-harbor__links { justify-content: space-between; gap: 0; }
-  body.home-page .home-harbor__links a { padding-inline: 3px; font-size: 10px; }
-}
-
-@media (forced-colors: active) {
-  body.home-page .home-harbor__sky,
-  body.home-page .home-harbor__hill,
-  body.home-page .home-harbor__water,
-  body.home-page .home-harbor__plane-face,
-  body.home-page .home-harbor__sail--light { fill: Canvas; }
-
-  body.home-page .home-harbor__sun,
-  body.home-page .home-harbor__sail--gold,
-  body.home-page .home-harbor__hull { fill: CanvasText; }
-
-  body.home-page .home-harbor__shore,
-  body.home-page .home-harbor__plane-face,
-  body.home-page .home-harbor__plane-fold,
-  body.home-page .home-harbor__flight-path,
-  body.home-page .home-harbor__mast,
-  body.home-page .home-harbor__sail,
-  body.home-page .home-harbor__hull { stroke: CanvasText; }
-
-  body.home-page .home-harbor__links a { color: LinkText; text-decoration: underline; }
-  body.home-page .home-harbor__links a:focus-visible { outline-color: Highlight; }
-}
-@media (forced-colors: active) {
-  body.home-page :is(.home-harbor__hill, .home-harbor__water) { stroke: CanvasText; stroke-width: 1; }
-  body.home-page .home-harbor__sun { stroke: CanvasText; stroke-width: 1; }
-}
-
-@media print {
-  body.home-page .home-harbor { break-inside: avoid; }
-  body.home-page :is(.home-harbor__plane, .home-harbor__boat) {
-    animation: none !important;
-    translate: none !important;
-    rotate: none !important;
-  }
-  body.home-page .home-harbor__links a { min-height: 0; }
-}
-
-/* Give the opening a single focal point; the small harbor is a quiet route row below it. */
-body.home-page .home-harbor {
-  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 44px);
-  width: min(100%, 880px);
-  margin: clamp(14px, 2vw, 24px) auto clamp(18px, 2.4vw, 32px);
-  padding: 10px clamp(12px, 1.8vw, 22px);
-  border-block: 1px solid var(--scenery-rule);
-}
-
-body.home-page .home-harbor__art {
-  max-height: 76px;
-}
-
-body.home-page .home-harbor__links {
-  justify-content: space-around;
-  gap: 8px 20px;
-  border-top: 0;
-}
-
-@media (max-width: 720px) {
-  body.home-page .home-harbor {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-    width: 100%;
-    margin: 10px auto 18px;
-    padding: 9px 0;
-  }
-
-  body.home-page .home-harbor__art {
-    width: min(100%, 320px);
-    max-height: 70px;
-    margin-inline: auto;
-  }
-
-  body.home-page .home-harbor__links {
-    justify-content: space-between;
-    gap: 4px;
   }
 }
 /* Storyboard polish: work mark, story and labelled frames share one paper strip. */
