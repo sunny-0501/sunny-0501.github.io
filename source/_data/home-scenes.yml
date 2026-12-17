@@ -1,15 +1,15 @@
-# 以下 caption 均为结合画面撰写的原创介绍，不是作品台词。
+# caption 是看图写下的手记，不是作品台词。
 # 首图没有可核验的作者或作品出处记录，作品名留空。
 - title: 晴日草坡
-  caption: 阳伞遮住一小片阴凉，少女对着草坡落笔。野花随风摇动，画里画外，都是晴朗的一天。
+  caption: 风翻了一页，草坡就画到了纸外。
   alt: 蓝天下，少女撑着阳伞在草坡上作画
   tone: day
-  image: /images/header-landscape.png
+  image: /images/hillside.webp
   work: ""
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/majo001.jpg
 - title: 草地小憩
-  caption: 琪琪躺在草地上，收音机放在身旁；离家修行之前，先在这片绿意里停留片刻。
+  caption: 听完这首歌，再躺一首歌的时间。
   alt: 琪琪躺在草地上，身旁放着收音机
   tone: meadow
   image: /images/meadow-afternoon.jpg
@@ -17,7 +17,7 @@
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/chihiro032.jpg（与本地图已比对）。
 - title: 海天飞行
-  caption: 白龙带伤掠过海面，身后追来一群白色纸鸟；远处天海相接，飞行的身影显得孤单而急迫。
+  caption: 海风把信吹散了，满天都是白纸。
   alt: 白龙带伤飞过海面，身后有白色纸鸟追逐
   tone: sea
   image: /images/sea-flight.jpg
@@ -25,7 +25,7 @@
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/chihiro042.jpg
 - title: 海上电车
-  caption: 千寻与无脸男并坐在电车里，窗外铺开平静的海面，去往沼底的路还在延伸。
+  caption: 靠窗的位置，留给想看海的人。
   alt: 千寻和无脸男并坐在海上电车里，窗外是蓝色水面
   tone: train
   image: /images/sea-train.jpg
@@ -33,7 +33,7 @@
 
 # 来源记录：docs/image-sources.md → https://www.ghibli.jp/gallery/howl001.jpg
 - title: 帽子店
-  caption: 苏菲坐在摆满帽子的小店里，手边仍是熟悉的制帽工作，遇见哈尔之前的日子安静而平常。
+  caption: 缎带还差半寸，窗边的光正好。
   alt: 苏菲坐在摆满帽子的小店里做着制帽工作
   tone: shop
   image: /images/hat-shop.jpg

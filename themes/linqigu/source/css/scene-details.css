@@ -1,29 +1,4 @@
-/* Local film, paper and bookmark details; no scene or control layout rules. */
-.voyage-hero [data-scene-select] > .scene-detail-exposure {
-  position: absolute;
-  inset: 2px;
-  border-radius: 1px;
-  background: linear-gradient(108deg, transparent 5%, var(--scene-detail-paper, #fff0c8) 48%, transparent 95%);
-  box-shadow: inset 0 -2px 0 var(--scene-detail-paper, #fff0c8);
-  opacity: 0;
-  transform: scaleX(.12);
-  transform-origin: left center;
-  pointer-events: none;
-}
-.voyage-hero .scene-detail-exposure[data-tone='meadow'] { --scene-detail-paper: #dceab8; }
-.voyage-hero .scene-detail-exposure[data-tone='sea'] { --scene-detail-paper: #ccece7; }
-.voyage-hero .scene-detail-exposure[data-tone='train'] { --scene-detail-paper: #ebe0b6; }
-.voyage-hero .scene-detail-exposure[data-tone='shop'] { --scene-detail-paper: #efd3af; }
-
-/* Keep the old annotation readable while loading; new ink starts after decode. */
-.voyage-hero .voyage-hero__scene-caption :is(.scene-annotation, [data-scene-name], .scene-detail-ink) {
-  transition: none;
-}
-.voyage-hero .voyage-hero__scene:has(.voyage-hero__window[aria-busy='true']) > figcaption :is(.scene-annotation, [data-scene-name]) {
-  opacity: 1;
-  transform: none;
-}
-
+/* Bookmark and ink feedback shared by the cover and reading shelf. */
 .desk-books .desk-book.scene-detail-book { --scene-detail-book-rest: none; }
 .desk-books .desk-book--ochre.scene-detail-book { --scene-detail-book-rest: rotate(6deg); }
 .desk-books .desk-book > .scene-detail-bookmark {
@@ -75,8 +50,8 @@
   .desk-books .desk-book--ochre.scene-detail-book { --scene-detail-book-rest: none; }
 }
 
-:root[data-motion='reduced'] :is(.scene-detail-exposure, .scene-detail-bookmark) { opacity: 0 !important; }
-:root[data-motion='reduced'] :is(.scene-detail-exposure, .scene-detail-bookmark, .scene-detail-arrow, .scene-detail-ink) {
+:root[data-motion='reduced'] .scene-detail-bookmark { opacity: 0 !important; }
+:root[data-motion='reduced'] :is(.scene-detail-bookmark, .scene-detail-arrow, .scene-detail-ink) {
   animation: none !important;
   transition: none !important;
   transform: none !important;
@@ -88,8 +63,8 @@
 }
 :root[data-motion='reduced'] .voyage-hero :is([data-scene-select], .scene-detail-open):is(:hover, :active, :focus-visible) { transform: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  :is(.scene-detail-exposure, .scene-detail-bookmark) { opacity: 0 !important; }
-  :is(.scene-detail-exposure, .scene-detail-bookmark, .scene-detail-arrow, .scene-detail-ink) {
+  .scene-detail-bookmark { opacity: 0 !important; }
+  :is(.scene-detail-bookmark, .scene-detail-arrow, .scene-detail-ink) {
     animation: none !important;
     transition: none !important;
     transform: none !important;

@@ -1,0 +1,41 @@
+<div class="cover-route" data-depth="4" role="group" aria-label="画舫航线，选择一站换风景" hidden>
+  <div class="route-stops" style="--count: <%= scenes.length %>">
+    <svg class="route-trace" viewBox="0 0 1000 46" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 20Q55 7 100 23C177 49 231 2 300 23S430 42 500 23S604 3 700 23S822 40 900 23Q950 10 1000 23" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>
+      <path d="M4 29q6-5 13-1t13-1m-14 7q6 3 11-1M209 11q6-4 12 0t14 0m-12 6 5 1 8-3M556 23q6-4 11 0t13-1m216-5q6-5 12-1t14-1m-17 7q6 3 13-2M987 32l5-1 3 2 5-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+    </svg>
+    <% scenes.forEach((scene, index) => { %>
+      <button type="button" class="route-stop" data-scene-select="<%= index %>" aria-label="选择场景：<%= scene.title %>" aria-pressed="<%= index === 0 %>">
+        <span class="route-print" aria-hidden="true"><img src="<%- url_for(scene.image) %>" alt="" width="136" height="76" loading="lazy" fetchpriority="low" /></span>
+        <svg class="route-icon" viewBox="0 0 48 36" stroke="currentColor" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <% if (scene.tone === 'day') { %>
+            <circle cx="31" cy="11" r="5" fill="#e9c873"/>
+            <path d="M5 27Q15 17 24 22t19 4M14 28q13-2 24-11M13 22l1-7m-4 1 4-11 4 11zM5 30h26m4 0h5"/>
+          <% } else if (scene.tone === 'meadow') { %>
+            <g transform="rotate(-6 24 20)"><rect x="8" y="12" width="32" height="19" rx="3" fill="#d98772" fill-opacity=".7"/>
+            <path d="m14 12 19-9m-17 9V9h8v3M26 16h10m-10 4h10m-8-4v4M12 19h9m-9 3h9m-9 3h9m-8 3h6"/>
+            <circle cx="29" cy="26" r="2" fill="var(--paper)"/><circle cx="36" cy="26" r="2" fill="var(--paper)"/></g>
+          <% } else if (scene.tone === 'sea') { %>
+            <path d="M6 16q13 1 19 6Q27 11 43 6L30 23q-1 5-8 4l-6 4 1-5-5-1 6-2Z" fill="#adcbd0" fill-opacity=".65"/>
+            <path d="M7 7q5 0 8 4 1-5 6-6M32 30q4-1 5 1 2-3 6-3"/>
+          <% } else if (scene.tone === 'train') { %>
+            <path d="M15 11q9-4 18 0v17H15Z" fill="#d9a488"/>
+            <path d="M17 15h14v7H17zm7 0v7M10 29h28M8 32h32M17 29l-2 3m15-3 2 3m-14-7h2m8 0h2M24 9l-5-3 5-3 5 3Z" fill="var(--paper)"/>
+          <% } else { %>
+            <g transform="rotate(-12 24 21)"><path d="M14 19C12 6 19 6 24 6s11 0 10 13c13 2 15 10-9 10S-1 22 14 19Z" fill="#ebcc88"/>
+            <path d="M14 16q9 4 20 0v4q-10 4-20 0Z" fill="#c87767"/><path d="M30 20q8-13 8-5t-8 5q-4-7-5-2t5 2" fill="#ca7769"/></g>
+          <% } %>
+        </svg>
+        <span class="scene-frame-name"><%= scene.title %></span>
+      </button>
+    <% }); %>
+    <span class="route-boat" aria-hidden="true"><img src="<%- url_for('/images/ghibli-houseboat-logo.webp?v=houseboat-journal-v1') %>" alt="" width="54" height="54" /></span>
+  </div>
+  <button class="route-random" type="button" data-scene-shuffle aria-label="随机换一张风景" title="随机靠岸">
+    <svg viewBox="0 0 36 36" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <circle cx="18" cy="18" r="14"/><path d="M18 2v5m0 22v5M2 18h5m22 0h5M9 9l1 1m16 16 1 1M10 26l-1 1m17-17 1-1"/>
+      <g><path d="m25 10-4 11-10 5 4-11z"/><path d="m25 10-4 11-6-6Z" fill="#d37d67"/></g>
+    </svg>
+    <span>随机靠岸</span>
+  </button>
+</div>

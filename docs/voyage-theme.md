@@ -14,8 +14,8 @@
 | 登船画面 | `themes/linqigu/layout/_partial/boarding.ejs`、`source/css/boarding.css`、`source/js/boarding.js` |
 | 场景切换、吹风与翻照片 | `themes/linqigu/layout/index.ejs`、`layout/_partial/photo-pile.ejs`、`source/css/playful.css`、`source/js/playful.js` |
 | 首页场景数据与介绍文字 | `source/_data/home-scenes.yml`、`source/_data/gallery.yml`、`themes/linqigu/layout/index.ejs` |
-| 首页窗景与说明卡布局 | `source/css/scenery-ui.css` |
-| 窗景切换与细节反馈 | `source/js/playful.js`、`source/js/scene-details.js`、`source/css/scene-details.css` |
+| 首页画卷、线稿与航线 | `layout/_partial/cover-sketch.ejs`、`layout/_partial/cover-route.ejs`、`source/css/hero-section.css` |
+| 换景、靠岸与细节反馈 | `source/js/playful.js`、`source/js/scene-details.js`、`source/css/scene-details.css`、仓库根目录 `scripts/cover-motion.js` |
 | 图集封面与照片互动 | `themes/linqigu/layout/gallery.ejs`、`gallery-album.ejs`、`source/css/gallery-play.css`、`source/js/gallery-play.js` |
 | 首页桌边便笺、话题书架与留言信封 | `source/_data/desk.yml`、`themes/linqigu/layout/_partial/desk-shelf.ejs`、`themes/linqigu/source/css/desk.css` |
 | Logo、按钮与复制反馈 | `source/images/ghibli-houseboat-logo.webp`、`ghibli-houseboat-logo.png`、`favicon.ico`、`apple-touch-icon.png`、`source/css/brand-mark.css`、`source/css/micro-interactions.css`、`source/js/site.js`、`source/js/friends.js` |
@@ -46,24 +46,27 @@
 
 点击「登上画舫」会播放 620ms 的盖章、打孔和退场动画；跳过或 Escape 立即关闭，系统或站内关闭动效时也立即关闭。退场期间关闭动效或切到其他窗口会清理定时器并结束退场。
 
-帆船、船票、落叶和首页视差遵循系统减少动态效果及站内「动效强度」设置。场景交叉显影与便笺换页响应用户操作；装饰性飞鸟、船票摇摆仅播放有限次数，风景保留低频呼吸，避免多个循环同时争夺注意力。
+首页的视差、落叶和小船动效遵循系统减少动态效果及站内「动效强度」设置。站点选定后再切换画面，页面隐藏或关掉动效时小船直接停靠。
 
-首页头图有五个手动切换的场景和随机按钮；「吹阵风」按钮播放一次落叶与纸飞机动画。关闭动效时，该按钮改为直接切换场景。侧栏照片堆可逐张翻看，点击正面照片打开新图集。图集页的「打乱顺序」移动原有图片节点，保留筛选、灯箱等监听；「重新显影」为有限动画，关闭动效时禁用。相册首页的底片可选封面，支持方向键与 Home/End。
+点击标题句号旁的野花可吹起一阵落叶和纸飞机，关闭动效时改为切换到下一站。侧栏照片堆可逐张翻看，点击正面照片打开图集。相册首页的底片可选封面，支持方向键与 Home/End。
+
+图集页的「打乱顺序」移动原有图片节点，保留筛选、灯箱等监听。「重新显影」为有限动画，关闭动效时禁用。
 
 新增四张官方剧照和压缩说明见 [image-sources.md](image-sources.md)。图集数据仍统一在 `source/_data/gallery.yml`，新增 `/gallery/scenes/` 展示这四张图片。
 
-## 首页窗景介绍与互动
+## 首页画卷和五站航线
 
-编辑 `source/_data/home-scenes.yml` 更新五个首页场景。`title` 用于分镜选择名称，`caption` 是结合画面写的原创故事介绍，不作为作品台词；只有来源核对过的图片才标出作品名，出处未确认时作品名留空。`alt` 描述图片内容。同步检查 `source/_data/gallery.yml` 中对应照片的标题、替代文字和检索词。
+在 `source/_data/home-scenes.yml` 中编辑场景。`title` 是站名，`tone` 对应配色、线稿、构图和站点图标，`caption` 是看图写的原创手记。`work` 只记录已核实的作品名，`alt` 描述画面。图库原图和检索文字仍在 `source/_data/gallery.yml` 中维护。
 
-`index.ejs` 从场景数据生成图片、五格分镜、作品名与故事说明，并保留窗景下方的画舫 Logo 小票。`playful.js` 负责图片解码后的切换、文字和主题色同步、随机选择及加载失败提示；正在加载时保留当前画面和说明，过期的图片请求不会覆盖较新的选择。浏览器不支持 `decode()` 时使用原生加载事件回退。
+`index.ejs` 渲染主图和图注，`cover-route.ejs` 渲染五站及「随机靠岸」。桌面悬停或键盘聚焦未选站点时显示预览，左右方向键、Home、End 可以切换。`playful.js` 在新图加载成功后更新图注、作品、色调和停靠位置。加载失败保留上一站，连续操作以最后一次选择为准。无脚本时首图、手记和阅读入口照常显示。
 
-`scenery-ui.css` 负责首页窗景、说明纸页和分镜底片的布局；`scene-details.css` / `scene-details.js` 负责选景后的胶片扫光与文字显现、书脊上短暂露出的书签叶片，以及主按钮箭头的折带反馈。反馈只在操作后有限播放，跟随系统减少动态效果和站内动效强度；强度归零、页面隐藏或离开时清理正在运行的动画。布局保持深浅主题配色、键盘焦点提示与至少 44px 的触控目标。
+`hero-section.css` 按屏宽使用 `wash-hillside.png` 或 `wash-shore.png` 透明蒙版，配合 `cover-sketch.ejs` 的线稿衔接画面与纸张。默认首图 `hillside.webp` 是 `header-landscape.png` 的 1920×1080 首页副本。`scripts/cover-motion.js` 在生成站点时从 npm 依赖导出本地 GSAP 脚本，仅首页加载。`scene-details.js` 沿 SVG 虚线移动船屋，动效不可用时由 CSS 直接定位。
 
 ## 首页绘本主视觉与杂志式文章层级
 
-首页的最终构图覆盖样式位于 `source/css/home-composition.css`，只在首页加载。桌面上扩大场景窗景并收敛票根与说明条的视觉权重；最新文章作为编辑式主篇，后续文章、分类与作者侧栏保持安静。配色、字体继续复用主题变量与既有字体；移动端按阅读顺序堆叠，保留场景切换、焦点指示、深色主题和减少动态效果支持。
-验证：`npm run build` 通过，生成 48 个文件；HTTP 浏览器预览覆盖 990、768、390、320px 宽度，均无横向溢出。实际切换场景、列表/网格并恢复列表均正常，浏览器控制台无错误。
+`source/css/home-composition.css` 和 `source/css/scenery-ui.css` 负责画卷下方的文章、侧栏和桌边区域，只在首页加载。最新文章作为编辑式主篇，后续文章、分类和作者侧栏沿用主题变量与既有字体。
+
+画卷版验证通过。Hexo 生成 117 个文件，检查了 48 个 HTML 页面和 27 份 CSS 中的 4,068 个本地引用及 274 个锚点。Chrome 覆盖 320–2560px 的 16 种宽度和深浅主题，验证了触屏、键盘选景、连续换站、加载失败回退、减少动效、无脚本阅读、登船和文章入口。
 
 ## 首页的桌边便笺
 

@@ -35,7 +35,38 @@
     };
     animation.onfinish = animation.oncancel = finish;
   };
-  const stopAll = () => { [...running.keys()].forEach(stop); };
+  // CSS owns the final stop. During a crossing, sample the same SVG as the
+  // dotted route and keep a fractional station for mid-journey reversals.
+  const boat = hero?.querySelector('.route-boat');
+  const trace = hero?.querySelector('.route-trace path');
+  const count = hero?.querySelectorAll('[data-scene-select]').length;
+  const ferry = { port: 0 };
+  let crossing;
+  const dock = () => {
+    crossing?.kill();
+    crossing = null;
+    boat?.style.removeProperty('transform');
+  };
+  const sail = ({ previousIndex, index }) => {
+    if (!boat || !trace || !window.gsap || !canAnimate()) return dock();
+    if (!crossing) ferry.port = previousIndex;
+    crossing?.kill();
+    const length = trace.getTotalLength();
+    const svg = trace.ownerSVGElement;
+    const height = svg.viewBox.baseVal.height;
+    const scale = svg.clientHeight / height;
+    const draw = () => {
+      const point = trace.getPointAtLength(length * (ferry.port + .5) / count);
+      const rise = (point.y - height / 2) * scale;
+      boat.style.transform = `translate(${ferry.port * 100}%, ${rise}px)`;
+    };
+    draw();
+    crossing = window.gsap.to(ferry, {
+      port: index, duration: .4 + Math.abs(index - ferry.port) * .13,
+      ease: 'power2.inOut', onUpdate: draw, onComplete: dock
+    });
+  };
+  const stopAll = () => { dock(); [...running.keys()].forEach(stop); };
   const decorate = (parent, className) => {
     const node = document.createElement('span');
     node.className = className;
@@ -44,12 +75,10 @@
     return node;
   };
 
-  // The film and ink answer only a committed, successfully decoded picture.
-  const ink = [...(hero?.querySelectorAll('.voyage-hero__scene-caption :is([data-scene-work], [data-scene-caption]):not(img)') || [])];
-  const choices = [...(hero?.querySelectorAll('[data-scene-select]') || [])];
-  const exposures = choices.map((choice) => decorate(choice, 'scene-detail-exposure'));
+  // Reveal the ink only when the next illustration is ready.
+  const ink = [...(hero?.querySelectorAll('.cover-caption :is([data-scene-work], [data-scene-caption])') || [])];
   ink.forEach((node) => node.classList.add('scene-detail-ink'));
-  const stopScene = () => { [...exposures, ...ink].forEach(stop); };
+  const stopScene = () => ink.forEach(stop);
   let sceneRevision = 0;
   document.addEventListener('houseboat:scenepending', ({ detail }) => {
     sceneRevision = Math.max(sceneRevision, detail?.revision || 0);
@@ -59,15 +88,9 @@
     if (!detail || detail.revision < sceneRevision) return;
     sceneRevision = detail.revision;
     stopScene();
-    const exposure = exposures[detail.index];
-    if (exposure) exposure.dataset.tone = detail.tone;
+    sail(detail);
     if (!detail.decoded || !canAnimate()) return;
     const strength = readStrength();
-    play(exposure, [
-      { opacity: 0, transform: 'scaleX(.12)' },
-      { opacity: .3 + strength * .4, transform: 'scaleX(.7)', offset: .35 },
-      { opacity: 0, transform: 'scaleX(1)' }
-    ], { duration: 420 + strength * 140 });
     ink.filter((node) => node.textContent.trim()).forEach((node, index) => {
       play(node, [{ opacity: .18 }, { opacity: .76, offset: .6 }, { opacity: 1 }], {
         duration: 300 + strength * 140, delay: Math.min(index, 2) * 45, fill: 'backwards'
@@ -106,7 +129,7 @@
   });
 
   // The existing arrow folds like a ribbon; the anchor keeps its native action.
-  const open = hero?.querySelector('.voyage-hero__actions a.journal-button[href="#articles"]');
+  const open = hero?.querySelector('.cover-actions a.journal-button[href="#articles"]');
   const arrow = open?.querySelector('span[aria-hidden="true"]');
   if (arrow) {
     open.classList.add('scene-detail-open');
@@ -122,7 +145,7 @@
     bindDetail(open, arrow, reveal, true);
   }
 
-  // No timers or RAF: finished feedback releases its own Animation immediately.
+  // Respect motion changes during a crossing as well as between selections.
   const preferenceObserver = new MutationObserver(() => syncMotion());
   const syncMotion = () => {
     stopAll();

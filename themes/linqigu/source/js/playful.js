@@ -83,6 +83,8 @@
       });
       hero.querySelectorAll('[data-scene-caption]:not(img)').forEach((node) => { node.textContent = detail.caption; });
       sceneWindow.dataset.tone = detail.tone;
+      hero.dataset.tone = detail.tone;
+      hero.style.setProperty('--port', index);
       current = index;
       sceneWindow.removeAttribute('aria-busy');
       if (sceneStatus) sceneStatus.textContent = '';
@@ -95,10 +97,25 @@
     }
   };
   if (sceneWindow && pictures.length && choices.length) {
-    const controls = hero.querySelector('.scene-controls');
-    if (controls) controls.hidden = false;
+    const controls = hero.querySelector('.cover-route');
+    if (controls && choices.length > 1) controls.hidden = false;
     sceneWindow.dataset.tone = pictures[0].dataset.sceneTone;
-    choices.forEach((choice, index) => choice.addEventListener('click', () => chooseScene(index)));
+    choices.forEach((choice, index) => {
+      choice.addEventListener('click', () => chooseScene(index));
+      choice.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.altKey || event.ctrlKey) return;
+        const target = {
+          ArrowLeft: (index + choices.length - 1) % choices.length,
+          ArrowRight: (index + 1) % choices.length,
+          Home: 0,
+          End: choices.length - 1
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        choices[target].focus({ preventScroll: true });
+        chooseScene(target);
+      });
+    });
     hero.querySelector('[data-scene-shuffle]')?.addEventListener('click', () => {
       const candidates = pictures.map((_, index) => index).filter((index) => index !== current);
       chooseScene(candidates[Math.floor(Math.random() * candidates.length)]);
