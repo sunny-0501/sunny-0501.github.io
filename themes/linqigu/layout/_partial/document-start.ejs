@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="<%- url_for('/css/boarding.css') %>?v=playful-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/playful.css') %>?v=rss-greeting-v1" />
     <% if (is_home()) { %><link rel="stylesheet" href="<%- url_for('/css/desk.css') %>?v=desk-v4" /><% } %>
-    <link rel="stylesheet" href="<%- url_for('/css/gallery-play.css') %>?v=playful-v1" />
+    <link rel="stylesheet" href="<%- url_for('/css/gallery-play.css') %>?v=paper-journey-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/navigation.css') %>?v=castle-room-v2" />
     <link rel="stylesheet" href="<%- url_for('/css/voyage-motion.css') %>?v=sea-journey-v1" />
     <link rel="stylesheet" href="<%- url_for('/css/page-transitions.css') %>?v=quiet-v2" />
@@ -39,6 +39,9 @@
       <link rel="stylesheet" href="<%- url_for('/css/home-composition.css') %>?v=watercolor-v1" />
       <link rel="stylesheet" href="<%- url_for('/css/hero-section.css') %>?v=watercolor-v1" />
     <% } %>
+    <link rel="stylesheet" href="<%- url_for('/css/journal-motion.css') %>?v=paper-journey-v1" />
+    <% if (is_post()) { %><link rel="stylesheet" href="<%- url_for('/css/reading-voyage.css') %>?v=paper-journey-v1" /><% } %>
+    <link rel="stylesheet" href="<%- url_for('/css/lightbox.css') %>?v=paper-journey-v1" />
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
   <body class="<%= is_home() ? 'home-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">
@@ -60,6 +63,10 @@
         <label class="search-command">
           <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
           <input id="siteSearchInput" type="search" aria-label="搜索文章" aria-describedby="siteSearchStatus" placeholder="按标题或正文关键词搜索…" autocomplete="off" spellcheck="false" />
+          <svg class="search-sprout" viewBox="0 0 30 34" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.5">
+            <path d="M4 31q10-3 22 0"/><g class="sprout-stem"><path d="M14 29q-2-8 3-18"/><path d="M14 24Q3 24 3 15q10 0 11 9Zm1-4q8-8 13-5-1 8-13 5" fill="#97b483"/>
+            <g class="sprout-flower"><path d="M16 4q4-6 6 1 7 0 3 5 1 7-5 4-5 5-7-1-7-2-2-6-1-5 5-3Z" fill="#f2a58c"/><circle cx="18" cy="9" r="2.6" fill="#fee48f"/></g></g>
+          </svg>
           <kbd>ESC</kbd>
         </label>
         <div class="search-feedback"><p class="search-dialog__status" id="siteSearchStatus" role="status" aria-live="polite">输入关键词，可按标题或正文搜索全部文章。</p><button class="search-retry" id="searchRetry" type="button" hidden>重新加载</button></div>
@@ -69,9 +76,16 @@
     </dialog>
     <dialog class="lightbox" id="lightboxDialog" aria-label="图片预览">
       <button class="lightbox__close" type="button" data-lightbox-close aria-label="关闭图片">×</button>
-      <figure><img id="lightboxImage" alt="" /><figcaption id="lightboxCaption"></figcaption></figure>
+      <figure><img id="lightboxImage" alt="" draggable="false" /><figcaption id="lightboxCaption" aria-live="polite"></figcaption></figure>
+      <div class="lightbox-reel" role="group" aria-label="切换照片" hidden>
+        <button type="button" data-photo-step="-1" aria-label="上一张">‹</button>
+        <div class="lightbox-frames"></div>
+        <button type="button" data-photo-step="1" aria-label="下一张">›</button>
+      </div>
+      <div class="lightbox-message" role="status"></div>
     </dialog>
     <div class="site-header-bar">
+      <div class="twilight" aria-hidden="true"></div>
       <div class="site-shell"><%- partial('_partial/header') %></div>
     </div>
     <div class="site-shell">

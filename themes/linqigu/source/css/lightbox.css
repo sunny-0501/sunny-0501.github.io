@@ -1,0 +1,40 @@
+/* Full photographs, a quiet caption, and a contact strip in the current order. */
+#lightboxDialog {
+  --print: #fff9e9; --night: #172924;
+  width: min(1200px, 94vw); max-height: 98dvh; overflow: visible;
+  border-radius: 0; color: var(--print); padding: 0;
+}
+#lightboxDialog[open] { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; animation: none; }
+#lightboxDialog::backdrop { background: rgb(11 23 22 / .91); }
+#lightboxDialog figure { width: fit-content; min-width: 0; max-width: 100%; }
+#lightboxImage {
+  width: auto; height: auto; max-height: calc(100dvh - 194px); max-width: min(1200px, 92vw);
+  border: clamp(4px, .55vw, 8px) solid var(--print); border-radius: 2px;
+  margin-inline: auto; touch-action: pan-y pinch-zoom; user-select: none;
+}
+#lightboxCaption { font-size: 14px; line-height: 1.55; padding: 13px 0; max-height: 68px; overflow-y: auto; }
+#lightboxDialog button { color: inherit; min-width: 44px; min-height: 44px; }
+#lightboxDialog button:focus-visible { outline: 2px solid #ffdb7c; outline-offset: -3px; }
+#lightboxDialog .lightbox__close { position: fixed; right: max(10px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); color: var(--print); }
+.lightbox-reel { display: flex; align-items: center; width: fit-content; max-width: min(670px, 94vw); gap: 6px; }
+.lightbox-reel > button { padding: 0; border: 0; background: transparent; font: 300 33px/1 Georgia, serif; }
+.lightbox-frames {
+  position: relative; min-width: 0; display: flex; gap: 5px; padding: 8px 5px;
+  overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #e6debb99 0 5px, transparent 5px 13px) 4px 2px / 100% 3px no-repeat,
+              repeating-linear-gradient(90deg, #e6debb99 0 5px, transparent 5px 13px) 4px calc(100% - 2px) / 100% 3px no-repeat, #0d1916;
+}
+.lightbox-frames button { padding: 0; background: var(--night); border: 2px solid transparent; flex: 0 0 clamp(54px, 8vw, 76px); opacity: .65; }
+.lightbox-frames button[aria-pressed='true'] { border-color: #f5ce79; opacity: 1; }
+.lightbox-frames button:is(:hover,:focus-visible) { opacity: 1; }
+.lightbox-frames img { width: 100%; height: 40px; object-fit: cover; border-radius: 0; box-shadow: none; }
+.lightbox-message { position: absolute; bottom: 100%; color: var(--print); font-size: 13px; }
+#lightboxDialog[aria-busy='true'] .lightbox-message::before { content: '正在打开照片…'; }
+.wind-on #lightboxDialog:is([open])::backdrop { animation: shade-in .24s ease-out; }
+.wind-on .lightbox-reel, .wind-on #lightboxCaption { transition: opacity .16s; }
+#lightboxDialog.is-closing :is(.lightbox-reel, figcaption) { opacity: 0; }
+@keyframes shade-in { from { opacity: 0; } }
+@media (max-height: 470px) {
+  #lightboxImage { max-height: calc(100dvh - 109px); max-width: 80vw; }
+  #lightboxCaption { padding: 5px 0; font-size: 12px; max-height: 30px; }
+}

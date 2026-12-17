@@ -28,13 +28,38 @@
     const status = proof.querySelector('[data-gallery-proof-status]');
     if (!album || !image || !choices.length) return;
     proof.hidden = false;
-    const select = (choice) => {
+    let revision = 0;
+    const select = async (choice) => {
+      const request = ++revision;
+      if (choice.getAttribute('aria-pressed') === 'true') return;
+      const next = new Image();
+      next.src = choice.dataset.galleryCoverSrc;
+      try {
+        if (typeof next.decode === 'function') await next.decode();
+        else if (!next.complete) await new Promise((resolve, reject) => { next.addEventListener('load', resolve, { once: true }); next.addEventListener('error', reject, { once: true }); });
+        if (!next.naturalWidth) throw new Error('Cover unavailable');
+      } catch {
+        if (request === revision && status) status.textContent = '图片暂时无法显示，保留原封面。';
+        return;
+      }
+      if (request !== revision) return;
+      const previous = image.cloneNode();
+      previous.className = 'cover-outgoing';
+      previous.alt = '';
+      previous.setAttribute('aria-hidden', 'true');
       image.src = choice.dataset.galleryCoverSrc;
       image.alt = choice.dataset.galleryCoverAlt || '';
       choices.forEach((item) => item.setAttribute('aria-pressed', String(item === choice)));
       if (status) status.textContent = `已更换${choice.getAttribute('aria-label') || '封面'}`;
-      if (image.complete) develop(album);
-      else image.addEventListener('load', () => develop(album), { once: true });
+      const outgoing = image.parentElement.querySelector('.cover-outgoing');
+      if (outgoing) { window.journalMotion.stop(outgoing); outgoing.remove(); }
+      if (!motionAllowed() || document.hidden) return;
+      image.after(previous);
+      const slide = window.journalMotion.play(previous, [
+        { transform: 'none' }, { transform: 'translate(-105%, -6%) rotate(-5deg)' }
+      ], { duration: 420 });
+      if (slide) slide.finished.then(() => previous.remove(), () => previous.remove());
+      else previous.remove();
     };
     choices.forEach((choice) => choice.addEventListener('click', () => select(choice)));
     proof.querySelector('.gallery-proof__frames')?.addEventListener('keydown', (event) => {
@@ -88,8 +113,10 @@
       }
       if (shuffled.every((photo, index) => photo === visible[index])) shuffled.push(shuffled.shift());
       // Move the existing figures so filtering, grid/list and lightbox handlers survive.
-      shuffled.forEach((photo) => grid.appendChild(photo));
-      shuffled.forEach((photo, index) => develop(photo, Math.min(index * 45, 270)));
+      visible.forEach(stopDeveloping);
+      window.journalMotion.rearrange(grid, '[data-gallery-photo]:not([hidden])', () => {
+        shuffled.forEach((photo) => grid.appendChild(photo));
+      });
       if (status) status.textContent = `已打乱 ${visible.length} 张照片的顺序。`;
     });
     document.querySelector('#gallerySearch')?.addEventListener('input', updateTools);

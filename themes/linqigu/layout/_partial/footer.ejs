@@ -1,4 +1,14 @@
 <footer class="site-footer">
   <span>© <%= date(new Date(), 'YYYY') %> 吉卜力画舫</span>
+  <svg class="footer-train" viewBox="0 0 126 36" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 30q11-3 23 0t24 0 24 0 24 0 24 0M14 34h16m43 0h19" stroke="currentColor" opacity=".55"/>
+    <g class="footer-car" stroke="#38594e" stroke-width="1.6">
+      <path d="M57 7 50 4l8-3 8 3-7 3M35 7h56"/>
+      <path d="M29 23V13q0-5 6-5h55q6 0 6 6v9q0 3-5 3H33q-4 0-4-3Z" fill="#e9ce8d"/>
+      <path d="M30 21h65v3H30Z" fill="#638475" stroke="none"/>
+      <g class="footer-windows" fill="#b0d3d3"><rect x="34" y="11" width="14" height="8" rx="2"/><rect x="55" y="11" width="14" height="8" rx="2"/><rect x="76" y="11" width="14" height="8" rx="2"/></g>
+      <path d="M51 9v16m21-16v16" stroke-width="1"/><circle cx="41" cy="27" r="2" fill="#38594e"/><circle cx="82" cy="27" r="2" fill="#38594e"/>
+    </g>
+  </svg>
   <span class="footer-links"><button type="button" data-boarding-open hidden>登船画面</button><a href="<%- url_for('/links/#guestbook') %>">留言</a><a href="<%- url_for('/atom.xml') %>">RSS ↗</a><a href="#top">回到顶部 ↑</a></span>
 </footer>

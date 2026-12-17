@@ -3,77 +3,107 @@
   const voyage = document.querySelector('[data-reading-voyage]');
   const progressBar = document.querySelector('#readingProgressBar');
   if (!voyage || !progressBar) return;
+  const motion = window.journalMotion;
   const train = voyage.querySelector('[data-voyage-train]');
   const track = voyage.querySelector('.reading-voyage__track');
-  if (!train || !track) return;
   const output = voyage.querySelector('[data-voyage-progress]');
   const chapter = voyage.querySelector('[data-voyage-chapter]');
   const stations = voyage.querySelector('[data-voyage-stations]');
   const headings = [...document.querySelectorAll('.article-content h2')];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 941px)');
-  let frame = 0;
-  let lastTime = 0;
+  const header = document.querySelector('.site-header-bar');
+  let visible = !('IntersectionObserver' in window);
   let position = 0;
   let target = 0;
   let travel = 0;
-  let visible = false;
-  let currentChapter = null;
+  let frame = 0;
+  let lastTime = 0;
+  let active = -1;
+  let preview = '';
   voyage.hidden = false;
-  const markers = headings.slice(0, 8).map(heading => {
-    const dot = document.createElement('i');
-    dot.title = heading.textContent;
-    stations.append(dot);
-    return { heading, dot };
+
+  const label = () => {
+    const text = preview || (target >= .999 ? '到站啦，下一篇见。' : headings[active]?.textContent || '从这一页出发');
+    if (chapter.textContent !== text) chapter.textContent = text;
+    chapter.title = text;
+  };
+  const markers = headings.map((heading, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = heading.textContent;
+    button.setAttribute('aria-label', `第 ${index + 1} 站，${heading.textContent}`);
+    const show = () => { preview = button.title; label(); };
+    const hide = () => { preview = ''; label(); };
+    button.addEventListener('pointerenter', show);
+    button.addEventListener('pointerleave', hide);
+    button.addEventListener('focus', show);
+    button.addEventListener('blur', hide);
+    button.addEventListener('click', () => {
+      hide();
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start', behavior: motion.allowed() ? 'smooth' : 'instant' });
+    });
+    stations.append(button);
+    return button;
   });
-  const motionAllowed = () => !document.hidden && desktop.matches && visible && !reduced.matches && document.documentElement.dataset.motion !== 'reduced';
   const draw = () => { train.style.transform = `translateX(${(position * travel).toFixed(2)}px)`; };
-  const stop = () => { cancelAnimationFrame(frame); frame = 0; lastTime = 0; voyage.classList.remove('is-arriving'); };
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    frame = lastTime = 0;
+    voyage.classList.remove('is-arriving');
+  };
+  const animate = () => visible && desktop.matches && motion.allowed();
   const tick = time => {
     frame = 0;
-    if (!motionAllowed()) { lastTime = 0; return; }
-    const elapsed = lastTime ? Math.min((time - lastTime) / 1000, .05) : 1 / 60;
+    if (!animate()) return;
+    const elapsed = lastTime ? Math.min(time - lastTime, 64) : 16;
     lastTime = time;
-    const delta = target - position;
-    // A full crossing takes at least eight visible seconds, even after a fast scroll.
-    const step = Math.min(Math.abs(delta), elapsed / 8);
-    position += Math.sign(delta) * step;
+    // Follow both directions with the same time constant, even after a jump.
+    position += (target - position) * (1 - Math.exp(-elapsed / 165));
+    if (Math.abs(target - position) * travel > .3) frame = requestAnimationFrame(tick);
+    else { position = target; lastTime = 0; }
     draw();
-    if (Math.abs(target - position) > .0001) frame = requestAnimationFrame(tick);
-    else { position = target; lastTime = 0; draw(); }
   };
-  const start = () => { if (!frame && motionAllowed() && Math.abs(target - position) > .0001) frame = requestAnimationFrame(tick); };
   const update = () => {
-    const value = Number(progressBar.style.getPropertyValue('--reading-progress-value'));
-    target = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
-    output.value = `${Math.round(target * 100)}%`;
-    const headerHeight = document.querySelector('.site-header-bar')?.getBoundingClientRect().height || 78;
-    const cutoff = headerHeight + innerHeight * .35;
-    let active = null;
-    headings.forEach(heading => { if (heading.getBoundingClientRect().top <= cutoff) active = heading; });
-    markers.forEach(({ heading, dot }) => dot.classList.toggle('is-reached', heading.getBoundingClientRect().top <= cutoff));
-    if (active !== currentChapter) {
-      currentChapter = active;
-      chapter.textContent = active?.textContent || '从这一页出发';
-      if (motionAllowed()) { voyage.classList.remove('is-arriving'); void train.getBoundingClientRect(); voyage.classList.add('is-arriving'); }
+    if (!desktop.matches) return;
+    target = Math.min(1, Math.max(0, Number(progressBar.style.getPropertyValue('--reading-progress-value')) || 0));
+    const cutoff = (header?.offsetHeight || 0) + innerHeight * .35;
+    const next = headings.reduce((index, heading, i) => heading.getBoundingClientRect().top <= cutoff ? i : index, -1);
+    const pct = `${Math.round(target * 100)}%`;
+    if (output.value !== pct) output.value = pct;
+    voyage.style.setProperty('--route-progress', target);
+    const hour = target >= .999 ? 'station' : target >= .7 ? 'sunset' : target >= .45 ? 'afternoon' : target >= .2 ? 'day' : 'dawn';
+    if (voyage.dataset.hour !== hour) voyage.dataset.hour = hour;
+    if (next !== active) {
+      active = next;
+      markers.forEach((dot, i) => {
+        dot.classList.toggle('is-reached', i <= active);
+        if (i === active) dot.setAttribute('aria-current', 'location');
+        else dot.removeAttribute('aria-current');
+      });
+      if (animate()) voyage.classList.add('is-arriving');
     }
-    if (reduced.matches || document.documentElement.dataset.motion === 'reduced') { stop(); position = target; draw(); }
-    else start();
+    label();
+    if (!animate()) { stop(); position = target; draw(); }
+    else if (!frame && target !== position) frame = requestAnimationFrame(tick);
   };
-  const resize = () => { travel = Math.max(0, track.clientWidth - train.clientWidth); draw(); update(); };
-  const sync = () => { if (!motionAllowed()) stop(); update(); };
+  const sync = () => {
+    voyage.toggleAttribute('data-in-view', visible && desktop.matches && !document.hidden);
+    if (!animate()) stop();
+    travel = Math.max(0, track.clientWidth - train.clientWidth);
+    draw();
+    update();
+  };
   new MutationObserver(update).observe(progressBar, { attributes: true, attributeFilter: ['style'] });
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
   if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(voyage);
-  else visible = true;
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(track);
-  else window.addEventListener('resize', resize, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(sync).observe(track);
+  window.addEventListener('resize', sync, { passive: true });
   voyage.addEventListener('animationend', () => voyage.classList.remove('is-arriving'));
-  reduced.addEventListener('change', sync);
-  desktop.addEventListener('change', resize);
+  desktop.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pagehide', stop);
   window.addEventListener('pageshow', sync);
-  window.dispatchEvent(new Event('resize'));
-  resize();
+  sync();
 })();

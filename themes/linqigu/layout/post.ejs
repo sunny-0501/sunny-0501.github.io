@@ -15,6 +15,7 @@
   <div class="article-detail-layout">
       <section class="article-cover" style="--article-cover: url('<%- url_for(page.cover || '/images/header-landscape.png') %>')" aria-label="文章封面">
         <div class="article-cover__copy"><div class="article-detail-meta"><a class="tag" href="<%- url_for('/categories/' + category + '/') %>"><%= category %></a><time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY.MM.DD') %></time><span><%= readingMinutes %> MIN READ</span></div><h1><%= page.title %></h1><% if (page.description) { %><p><%= page.description %></p><% } %></div>
+        <button type="button" class="resume-bookmark" data-resume-bookmark hidden>接着读</button>
       </section>
     <% if (tocHtml && tocHtml.trim()) { %>
       <details class="article-mobile-toc">
@@ -36,17 +37,7 @@
         <p class="mini-heading">阅读时间</p>
         <div class="reading-stat"><strong><%= readingMinutes %></strong><span>分钟阅读</span></div>
       </div>
-      <section class="article-rail-card reading-voyage" data-reading-voyage aria-label="阅读旅程" hidden>
-        <div class="reading-voyage__heading"><span>海上列车</span><output data-voyage-progress aria-label="页面阅读进度" aria-live="off">0%</output></div>
-        <div class="reading-voyage__sea" aria-hidden="true">
-          <svg class="reading-voyage__horizon" viewBox="0 0 240 90" preserveAspectRatio="none" focusable="false"><circle cx="185" cy="19" r="10" fill="var(--selection-accent)" opacity=".25"/><path d="m0 51 16-13 9 6 14-11 16 18h185v39H0Z" fill="currentColor" opacity=".12"/><path d="M0 68q24-5 48 0t48 0 48 0 48 0 48 0M0 80q24-5 48 0t48 0 48 0 48 0 48 0" fill="none" stroke="currentColor" opacity=".22"/></svg>
-          <div class="reading-voyage__track">
-            <div class="reading-voyage__stations" data-voyage-stations></div>
-            <svg class="reading-voyage__car" data-voyage-train viewBox="0 0 56 28" focusable="false"><path d="M3 21h50" stroke="var(--deep-forest)" stroke-width="2"/><rect x="5" y="5" width="43" height="16" rx="5" fill="var(--forest)"/><path d="M9 4h33" stroke="var(--deep-forest)" stroke-width="2" stroke-linecap="round"/><path d="M10 9h7v6h-7zm11 0h7v6h-7zm11 0h7v6h-7z" fill="var(--card)"/><circle class="reading-voyage__lamp" cx="45" cy="14" r="2" fill="var(--selection-accent)"/><circle cx="13" cy="23" r="2.5" fill="var(--deep-forest)"/><circle cx="40" cy="23" r="2.5" fill="var(--deep-forest)"/></svg>
-          </div>
-        </div>
-        <p class="reading-voyage__chapter" data-voyage-chapter>从这一页出发</p>
-      </section>
+      <%- partial('_partial/reading-voyage') %>
       <% if (tocHtml && tocHtml.trim()) { %>
         <nav class="article-rail-card article-toc" aria-label="文章目录">
           <p class="mini-heading">文章目录</p>

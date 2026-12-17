@@ -14,7 +14,9 @@
   const windIntensityValue = document.querySelector('#windIntensityValue');
   const windLayer = document.querySelector('#windLayer');
   const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let finishArchiveTypewriter = () => {};
+  const motion = window.journalMotion || {
+    allowed: () => false, play: () => {}, rearrange: (_container, _selector, change) => change()
+  };
   const storage = {
     getItem(key) { try { return window.localStorage.getItem(key); } catch { return null; } },
     setItem(key, value) { try { window.localStorage.setItem(key, value); } catch {} },
@@ -31,8 +33,8 @@
   const reducedMotion = { get matches() { return motionMedia.matches || Number(windIntensity?.value ?? 60) === 0; } };
   const createWind = (intensity) => {
     if (!windLayer) return;
-    const maxStreaks = window.innerWidth < 720 ? 6 : 11;
-    const streakCount = intensity === 0 ? 0 : Math.max(1, Math.round(maxStreaks * intensity / 100));
+    const maxStreaks = document.body.classList.contains('home-page') ? (innerWidth < 720 ? 3 : 7) : (innerWidth < 960 ? 0 : 3);
+    const streakCount = !maxStreaks || !intensity || motionMedia.matches ? 0 : Math.max(1, Math.round(maxStreaks * intensity / 100));
     if (windLayer.childElementCount === streakCount) return;
     windLayer.replaceChildren();
     for (let index = 0; index < streakCount; index += 1) {
@@ -79,7 +81,6 @@
     const wasReduced = document.documentElement.dataset.motion === 'reduced';
     const isReduced = reducedMotion.matches;
     document.documentElement.dataset.motion = isReduced ? 'reduced' : 'full';
-    if (isReduced) finishArchiveTypewriter();
     if (windIntensity) windIntensity.disabled = motionMedia.matches;
     applyWind(windIntensity?.value ?? 60);
     if (isReduced && !wasReduced) {
@@ -89,67 +90,16 @@
     }
   };
   const startArchiveTypewriter = () => {
-    let skipTypewriter = false;
+    const note = document.querySelector('.archive-hero p[data-typewriter]');
+    if (!note || reducedMotion.matches || !note.animate) return;
     try {
-      skipTypewriter = window.sessionStorage.getItem('archive-typewriter-seen') === 'true';
-      if (skipTypewriter) window.sessionStorage.removeItem('archive-typewriter-seen');
-    } catch {}
-    const targets = [...document.querySelectorAll('.archive-hero [data-typewriter]')];
-    if (!targets.length || reducedMotion.matches || skipTypewriter) return;
-
-    const queue = [];
-    targets.forEach((target) => {
-      const visual = document.createElement('span');
-      visual.setAttribute('aria-hidden', 'true');
-      visual.append(...[...target.childNodes].map((node) => node.cloneNode(true)));
-      const accessibleText = document.createElement('span');
-      accessibleText.className = 'sr-only';
-      accessibleText.textContent = [...target.childNodes].map((node) => node.nodeName === 'BR' ? ' ' : node.textContent).join('');
-      const walker = document.createTreeWalker(visual, NodeFilter.SHOW_TEXT);
-      const textNodes = [];
-      while (walker.nextNode()) textNodes.push(walker.currentNode);
-      textNodes.forEach((node) => {
-        const fragment = document.createDocumentFragment();
-        const characters = typeof Intl.Segmenter === 'function'
-          ? [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(node.textContent)].map((part) => part.segment)
-          : Array.from(node.textContent);
-        characters.forEach((character) => {
-          const span = document.createElement('span');
-          span.dataset.typewriterChar = '';
-          span.textContent = character;
-          queue.push({ span, delay: /[，。！？、]/u.test(character) ? 160 : target.tagName === 'H1' ? 85 : 42 });
-          fragment.append(span);
-        });
-        node.replaceWith(fragment);
-      });
-      target.replaceChildren(accessibleText, visual);
-      target.classList.add('typewriter-running');
-      queue.push({ delay: 320 });
+      if (sessionStorage.getItem('archive-typewriter-seen')) return;
+      sessionStorage.setItem('archive-typewriter-seen', 'true');
+    } catch { return; }
+    const steps = Math.max(1, [...note.textContent.trim()].length);
+    motion.play(note, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], {
+      duration: 480, easing: `steps(${steps}, end)`
     });
-
-    let finished = false;
-    let timer;
-    let current;
-    finishArchiveTypewriter = () => {
-      if (finished) return;
-      finished = true;
-      window.clearTimeout(timer);
-      current?.classList.remove('typewriter-cursor');
-      targets.forEach((target) => target.classList.remove('typewriter-running'));
-    };
-    let index = 0;
-    const typeNext = () => {
-      if (finished) return;
-      const item = queue[index++];
-      if (!item) { finishArchiveTypewriter(); return; }
-      if (item.span) {
-        current?.classList.remove('typewriter-cursor');
-        current = item.span;
-        current.classList.add('is-typed', 'typewriter-cursor');
-      }
-      timer = window.setTimeout(typeNext, item.delay);
-    };
-    timer = window.setTimeout(typeNext, 200);
   };
   motionMedia.addEventListener('change', applyMotionPreference);
   windIntensity?.addEventListener('input', () => {
@@ -174,6 +124,11 @@
   const themeModeNames = { light: '亮色', dark: '暗色', system: '跟随系统' };
   const applyTheme = (mode) => {
     const dark = mode === 'system' ? themeMedia.matches : mode === 'dark';
+    if (document.body.classList.contains('dark') !== dark) {
+      motion.play(document.querySelector('.twilight'), [
+        { opacity: 0 }, { opacity: .65, offset: .4 }, { opacity: 0 }
+      ], { duration: 680, easing: 'ease-in-out' });
+    }
     document.body.classList.toggle('dark', dark);
     toggle?.setAttribute('aria-label', `颜色主题：${themeModeNames[mode]}（当前${dark ? '暗色' : '亮色'}）`);
     toggle?.setAttribute('title', `颜色主题：${themeModeNames[mode]}`);
@@ -211,43 +166,23 @@
     storage.setItem('blog-accent-hue', accentHue.value);
   });
 
-  let layoutSwitchTimer = null;
-  let layoutSwitchRevision = 0;
+  // Keep the same links and focus throughout the layout change.
   const applyLayout = (mode, animate = false) => {
     if (!document.body.classList.contains('home-page')) {
       document.body.classList.remove('layout-grid');
       return;
     }
-    const revision = ++layoutSwitchRevision;
     const grid = mode === 'grid';
     const articleList = document.querySelector('.home-page .article-list');
     const isGrid = document.body.classList.contains('layout-grid');
-    if (layoutSwitchTimer !== null) {
-      window.clearTimeout(layoutSwitchTimer);
-      layoutSwitchTimer = null;
-    }
     const setLayout = () => {
       document.body.classList.toggle('layout-grid', grid);
       layoutOptions.forEach((option) => option.setAttribute('aria-pressed', String(option.dataset.layoutMode === mode)));
       storage.setItem('blog-layout', grid ? 'grid' : 'list');
     };
 
-    if (!animate || !articleList || isGrid === grid || reducedMotion.matches) {
-      articleList?.classList.remove('is-switching');
-      setLayout();
-      return;
-    }
-
-    articleList.classList.add('is-switching');
-    layoutSwitchTimer = window.setTimeout(() => {
-      if (revision !== layoutSwitchRevision) return;
-      layoutSwitchTimer = null;
-      setLayout();
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (revision !== layoutSwitchRevision) return;
-        articleList.classList.remove('is-switching');
-      }));
-    }, 200);
+    if (animate && grid !== isGrid) motion.rearrange(articleList, '.article-row', setLayout);
+    else setLayout();
   };
 
   applyLayout(storage.getItem('blog-layout') || 'list');
@@ -414,6 +349,7 @@
     searchResults.replaceChildren();
 
     if (!query) {
+      searchDialog.dataset.sprout = 'idle';
       searchStatus.textContent = entries.length ? '输入关键词，可按标题或正文搜索全部文章。' : '暂无可搜索的文章，稍后再来看看。';
       return;
     }
@@ -430,6 +366,7 @@
       .sort((first, second) => second.score - first.score)
       .slice(0, 8);
 
+    searchDialog.dataset.sprout = matches.length ? 'bloom' : 'rest';
     searchStatus.textContent = matches.length
       ? `找到 ${matches.length} 篇相关文章`
       : `没有找到与“${rawQuery.trim()}”相关的文章，试试其他关键词。`;
@@ -462,6 +399,7 @@
     searchResults?.setAttribute('aria-busy', 'true');
     if (searchRetry) searchRetry.hidden = true;
     if (!searchIndexLoaded) {
+      searchDialog.dataset.sprout = query.trim() ? 'growing' : 'idle';
       searchResults?.replaceChildren();
       if (searchStatus) searchStatus.textContent = '正在加载文章索引…';
     }
@@ -471,6 +409,7 @@
       })
       .catch(() => {
         if (revision !== searchRevision || !searchDialog.open) return;
+        searchDialog.dataset.sprout = 'idle';
         searchResults?.replaceChildren();
         if (searchStatus) searchStatus.textContent = '搜索暂时不可用，请检查网络后重试。';
         if (searchRetry) searchRetry.hidden = false;
@@ -567,48 +506,11 @@
   applyGalleryView(storage.getItem('blog-gallery-view'));
   galleryViewOptions.forEach((option) => option.addEventListener('click', () => {
     const view = option.dataset.galleryView === 'list' ? 'list' : 'grid';
-    applyGalleryView(view);
+    motion.rearrange(galleryGrid, '[data-gallery-photo]:not([hidden])', () => applyGalleryView(view));
     storage.setItem('blog-gallery-view', view);
   }));
 
-  const lightboxDialog = document.querySelector('#lightboxDialog');
-  const lightboxImage = document.querySelector('#lightboxImage');
-  const lightboxCaption = document.querySelector('#lightboxCaption');
-  const closeLightbox = () => {
-    if (lightboxDialog?.open) lightboxDialog.close();
-    document.body.classList.remove('lightbox-open');
-  };
-  const openLightbox = (source, caption, alt) => {
-    if (!lightboxDialog || !lightboxImage) return;
-    lightboxImage.src = source;
-    lightboxImage.alt = alt || caption || '';
-    if (lightboxCaption) lightboxCaption.textContent = caption || alt || '';
-    lightboxDialog.showModal();
-    document.body.classList.add('lightbox-open');
-  };
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const galleryItem = target.closest('.gallery-item');
-    if (galleryItem) {
-      openLightbox(
-        galleryItem.dataset.lightboxSrc,
-        galleryItem.dataset.lightboxCaption,
-        galleryItem.querySelector('img')?.alt,
-      );
-      return;
-    }
-    const articleImage = target.closest('.article-content img');
-    if (articleImage) {
-      event.preventDefault();
-      openLightbox(articleImage.src, articleImage.alt);
-    }
-  });
-  document.querySelector('[data-lightbox-close]')?.addEventListener('click', closeLightbox);
-  lightboxDialog?.addEventListener('close', () => document.body.classList.remove('lightbox-open'));
-  lightboxDialog?.addEventListener('click', (event) => {
-    if (event.target === lightboxDialog) closeLightbox();
-  });
+  // Image preview and gestures are handled by lightbox.js.
 
   const guestbookForm = document.querySelector('#guestbookForm');
   guestbookForm?.addEventListener('submit', (event) => {
@@ -788,6 +690,18 @@
   const writeReadingArray = (key, entries) => storage.setItem(key, JSON.stringify(entries));
   const readingHistoryFor = (url) => readingHistory.find((item) => item.url === url);
   let currentReadingProgress = currentReading ? (readingHistoryFor(currentReading.url)?.progress || 0) : 0;
+  const bookmark = document.querySelector('[data-resume-bookmark]');
+  const syncResume = () => {
+    const progress = currentReadingProgress;
+    if (bookmark) {
+      bookmark.hidden = progress < .05 || progress >= .96 || Boolean(location.hash) || scrollY > 1;
+      if (!bookmark.hidden) bookmark.textContent = `接着读 · ${Math.round(progress * 100)}%`;
+    }
+    if (readingResume) {
+      readingResume.hidden = progress < .05 || progress >= .96;
+      if (!readingResume.hidden) readingResume.textContent = `继续上次阅读 · ${Math.round(progress * 100)}%`;
+    }
+  };
   const updateReadingTools = () => {
     if (!currentReading || !readingSave) return;
     const saved = readingList.some((item) => item.url === currentReading.url);
@@ -796,15 +710,40 @@
     if (readingSaveLabel) readingSaveLabel.textContent = saved ? '移出阅读清单' : '加入阅读清单';
     if (readingSaveMark) readingSaveMark.textContent = saved ? '✦' : '＋';
     if (readingStatus) readingStatus.textContent = saved ? '已放进阅读清单，可以去“我的”里继续阅读。' : '读到喜欢的文章，可以先放进清单。';
-    if (readingResume) {
-      const canResume = currentReadingProgress >= .05 && currentReadingProgress < .96;
-      readingResume.hidden = !canResume;
-      if (canResume) readingResume.textContent = `继续上次阅读 · ${Math.round(currentReadingProgress * 100)}%`;
-    }
+    syncResume();
   };
+  const undo = readingShelf?.querySelector('.shelf-undo');
+  const undoButton = undo?.querySelector('button');
+  let removed;
+  let undoTimer;
+  const clearUndo = () => {
+    clearTimeout(undoTimer);
+    removed = null;
+    if (undo) undo.hidden = true;
+  };
+  const expireUndo = () => {
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { if (!undo?.matches(':focus-within, :hover')) clearUndo(); }, 8000);
+  };
+  undo?.addEventListener('focusout', expireUndo);
+  undo?.addEventListener('pointerleave', expireUndo);
+  undoButton?.addEventListener('click', () => {
+    if (!removed) return;
+    const { item, index } = removed;
+    readingList.splice(index, 0, item);
+    writeReadingArray(readingListKey, readingList);
+    clearUndo();
+    renderReadingShelf();
+    const restored = readingShelf.querySelector('[data-reading-list]').children[index];
+    restored.querySelector('a').focus();
+    motion.play(restored, [{ opacity: .45, transform: 'translateX(-14px)' }, { opacity: 1, transform: 'none' }]);
+  });
+  window.addEventListener('pagehide', clearUndo);
   const makeReadingCard = (item, removable) => {
     const card = document.createElement('article');
     card.className = 'reading-card';
+    const progressValue = readingHistoryFor(item.url)?.progress ?? item.progress;
+    if (progressValue >= .96) card.classList.add('is-read');
     const link = document.createElement('a');
     link.className = 'reading-card__link';
     link.href = item.url;
@@ -815,12 +754,12 @@
     title.textContent = item.title;
     link.append(meta, title);
     card.append(link);
-    if (item.progress > 0) {
+    if (progressValue > 0) {
       const progress = document.createElement('div');
       progress.className = 'reading-card__progress';
-      progress.setAttribute('aria-label', `已读 ${Math.round(item.progress * 100)}%`);
+      progress.setAttribute('aria-label', `已读 ${Math.round(progressValue * 100)}%`);
       const bar = document.createElement('span');
-      bar.style.width = `${Math.round(item.progress * 100)}%`;
+      bar.style.width = `${Math.round(progressValue * 100)}%`;
       progress.append(bar);
       card.append(progress);
     }
@@ -831,21 +770,44 @@
       remove.textContent = '移除';
       remove.setAttribute('aria-label', `从阅读清单移除：${item.title}`);
       remove.addEventListener('click', () => {
-        readingList = readingList.filter((entry) => entry.url !== item.url);
+        const index = readingList.findIndex(entry => entry.url === item.url);
+        if (index < 0) return;
+        removed = { index, item };
+        readingList.splice(index, 1);
         writeReadingArray(readingListKey, readingList);
-        updateReadingTools();
-        renderReadingShelf();
+        const parent = card.parentElement;
+        const box = card.getBoundingClientRect();
+        motion.rearrange(parent, '.reading-card', () => card.remove());
+        if (!readingList.length) renderReadingShelf();
+        else updateShelfCount();
+        undo.hidden = false;
+        undo.querySelector('span').textContent = `已移除《${item.title}》`;
+        expireUndo();
+        const adjacent = parent.children[Math.min(index, readingList.length - 1)];
+        (adjacent?.querySelector('button') || undoButton).focus({ preventScroll: true });
+        if (!motion.allowed()) return;
+        // Use the detached card for a short exit. The real list is already interactive.
+        card.inert = true;
+        card.classList.add('shelf-exit');
+        Object.assign(card.style, { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px` });
+        document.body.append(card);
+        const exit = motion.play(card, [{ opacity: 1 }, { opacity: 0, transform: 'translateX(30px) rotate(2deg)' }], { duration: 180 });
+        if (exit) exit.finished.then(() => card.remove(), () => card.remove());
+        else card.remove();
       });
       card.append(remove);
     }
     return card;
   };
+  function updateShelfCount() {
+    const summary = readingShelf.querySelector('[data-reading-shelf-summary]');
+    if (summary) summary.textContent = readingList.length ? `已收藏 ${readingList.length} 篇，记录只保存在当前浏览器。` : '把想读的文章留在这里。';
+  }
   function renderReadingShelf() {
     if (!readingShelf) return;
     const list = readingShelf.querySelector('[data-reading-list]');
     const history = readingShelf.querySelector('[data-reading-history]');
-    const summary = readingShelf.querySelector('[data-reading-shelf-summary]');
-    if (summary) summary.textContent = readingList.length ? `已收藏 ${readingList.length} 篇，记录只保存在当前浏览器。` : '把想读的文章留在这里。';
+    updateShelfCount();
     if (list) {
       list.replaceChildren();
       if (!readingList.length) {
@@ -881,11 +843,20 @@
       readingSaveFeedbackTimer = window.setTimeout(stopReadingSaveFeedback, 760);
     }
   });
-  readingResume?.addEventListener('click', () => {
-    if (!currentReading || !currentReadingProgress) return;
-    const target = Math.max(0, articleStart + currentReadingProgress * articleDistance - window.innerHeight * .35);
-    window.scrollTo({ top: target, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-  });
+  const resumeReading = () => {
+    const progress = currentReadingProgress;
+    if (!articleContent || !progress) return;
+    refreshArticleMetrics();
+    const line = articleStart + progress * articleDistance;
+    const target = [...articleContent.children].find(node => node.getBoundingClientRect().bottom + scrollY >= line);
+    window.scrollTo({ top: Math.max(0, line - innerHeight * .35), behavior: motion.allowed() ? 'smooth' : 'instant' });
+    if (!target) return;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    motion.play(target, [{ backgroundColor: 'transparent' }, { backgroundColor: '#eec55c50', offset: .36 }, { backgroundColor: 'transparent' }], { duration: 1400 });
+  };
+  readingResume?.addEventListener('click', resumeReading);
+  bookmark?.addEventListener('click', resumeReading);
   renderReadingShelf();
   updateReadingTools();
   if (currentReading && !readingHistoryFor(currentReading.url)) {
@@ -965,7 +936,6 @@
     new ResizeObserver(() => { refreshArticleMetrics(); requestScrollUpdate(); }).observe(articleContent);
   }
   refreshArticleMetrics();
-  window.addEventListener('scroll', requestScrollUpdate, { passive: true });
   window.addEventListener('scroll', () => { hasReadScroll = true; requestScrollUpdate(); }, { passive: true });
   window.addEventListener('resize', () => {
     syncHeaderHeight();
@@ -973,9 +943,7 @@
     requestScrollUpdate();
   });
   updateScrollInterface();
-  backToTop?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-  });
+  // The return control and its flight share a single scroll handler in margins.js.
 
   const tocLinks = [...document.querySelectorAll('.article-toc a, .article-mobile-toc a')];
   const headingForLink = (link) => {
@@ -997,7 +965,7 @@
   }
 
   // Reveal navigational cards once; article text always stays visible.
-  const revealSelector = '.taxonomy-card, .explore-card, .link-card, .gallery-card, .post-nav-card';
+  const revealSelector = '.explore-card, .link-card, .post-nav-card';
   if (!reducedMotion.matches && 'IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {

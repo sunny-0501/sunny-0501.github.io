@@ -28,6 +28,11 @@
       if (!expanded && letterBody.contains(document.activeElement)) summary.focus({ preventScroll: true });
       letterBody.inert = !expanded;
     };
+    let revealForm = false;
+    const cancelReveal = () => { revealForm = false; };
+    window.addEventListener('wheel', cancelReveal, { passive: true });
+    window.addEventListener('touchmove', cancelReveal, { passive: true });
+    window.addEventListener('pagehide', cancelReveal);
     const finish = () => {
       stop();
       progress = expanded ? 1 : 0;
@@ -36,6 +41,13 @@
       syncAccess();
       mailbox.style.removeProperty('height');
       delete mailbox.dataset.letterAnimating;
+      if (revealForm && expanded && !document.hidden) {
+        const form = mailbox.querySelector('form');
+        if (form && form.getBoundingClientRect().bottom > innerHeight - 16) {
+          form.scrollIntoView({ block: 'nearest', behavior: letterMotionAllowed() ? 'smooth' : 'instant' });
+        }
+      }
+      revealForm = false;
     };
     const targetHeight = () => {
       const style = getComputedStyle(mailbox);
@@ -73,6 +85,7 @@
     finish();
     summary.addEventListener('click', (event) => {
       event.preventDefault();
+      revealForm = !expanded;
       setMailboxOpen(!expanded);
     });
     if ('ResizeObserver' in window) new ResizeObserver(() => {
@@ -101,7 +114,12 @@
   });
   const message = document.querySelector('#guestbookMessage');
   const count = document.querySelector('#guestbookCount');
-  message?.addEventListener('input', () => { if (count) count.textContent = `${message.value.length} / 1200`; });
+  message?.addEventListener('input', () => {
+    if (count) count.textContent = `${message.value.length} / 1200`;
+    window.journalMotion.play(document.querySelector('.letter-pen'), [
+      { transform: 'translate(-2px, 1px) rotate(-12deg)' }, { transform: 'translate(2px, -2px)' }, { transform: 'none' }
+    ], { duration: 220 });
+  });
   const siteInfo = document.querySelector('#friendSiteInfo');
   const copyButton = document.querySelector('[data-copy-site]');
   const copyStatus = document.querySelector('#siteCopyStatus');

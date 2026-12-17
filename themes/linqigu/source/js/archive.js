@@ -62,14 +62,15 @@
     animations.clear();
   };
   const motionAllowed = () => !document.hidden && !motionMedia.matches && document.documentElement.dataset.motion !== 'reduced';
-  const playEntrance = (pane) => {
+  const playEntrance = (pane, direction) => {
     stopEntrance();
     if (!pane || !motionAllowed() || !Element.prototype.animate) return;
     // A short, bounded cue; never hide content while waiting for JavaScript or scrolling.
     [...pane.querySelectorAll('.taxonomy-card, .tag-cloud__item, [data-archive-post]')]
       .filter((element) => !element.classList.contains('reveal-pending')).slice(0, 6).forEach((element, index) => {
-        const animation = element.animate([{ opacity: .82, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
-          duration: 200, delay: Math.min(index, 4) * 25, easing: 'ease-out',
+        const offset = direction ? `translateX(${direction * 16}px)` : 'translateY(4px)';
+        const animation = element.animate([{ opacity: .76, transform: offset }, { opacity: 1, transform: 'none' }], {
+          duration: 220, delay: Math.min(index, 4) * 18, easing: 'ease-out', fill: 'backwards',
         });
         animations.add(animation);
         const forget = () => animations.delete(animation);
@@ -120,6 +121,7 @@
   // Keep the hero, sidebars and taxonomy nodes alive; replace only the current static post page.
   const showRoute = (route, snapshot, focusHeading = false, renderPosts = true) => {
     const changed = !sameFilter(currentRoute, route) || currentRoute?.page !== route.page;
+    const direction = sameFilter(currentRoute, route) ? Math.sign(route.page - currentRoute.page) : 0;
     const pane = isTaxonomy(route) ? route.kind : 'posts';
     panes.forEach((element) => { element.hidden = element.dataset.archivePane !== pane; });
     if (!isTaxonomy(route) && snapshot) {
@@ -156,8 +158,15 @@
     shell.dataset.archiveCurrentPage = String(route.page);
     shell.dataset.archiveCurrentPath = route.path;
     currentRoute = route;
-    if (focusHeading) heading.focus({ preventScroll: true });
-    if (changed) playEntrance(panes.find((element) => element.dataset.archivePane === pane));
+    if (focusHeading) {
+      heading.focus({ preventScroll: true });
+      const rect = heading.getBoundingClientRect();
+      const header = document.querySelector('.site-header-bar')?.getBoundingClientRect().bottom || 0;
+      if (direction || rect.top < header || rect.bottom > innerHeight) {
+        heading.scrollIntoView({ block: 'start', behavior: motionAllowed() ? 'smooth' : 'instant' });
+      }
+    }
+    if (changed) playEntrance(panes.find((element) => element.dataset.archivePane === pane), direction);
     document.dispatchEvent(new CustomEvent('archive:navigate', { detail: { kind: route.kind, name: route.name, page: route.page, path: route.path } }));
   };
 
