@@ -49,6 +49,7 @@
         <link rel="stylesheet" href="<%- url_for('/css/gallery.css') %>?v=portfolios-v2" />
       <% } %>
     <% } %>
+    <link rel="stylesheet" href="<%- url_for('/css/night-voyage.css') %>?v=moonlit-hillside-v1" />
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
   <body class="<%= is_home() ? 'home-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">

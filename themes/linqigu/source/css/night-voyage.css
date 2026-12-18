@@ -1,0 +1,94 @@
+/* 月下画舫 · blue paper, pale ink and the warm windows of the boat. */
+body.dark {
+  color-scheme: dark;
+  --dashboard-bg: color-mix(in srgb, #14243b 85%, hsl(var(--theme-hue) 36% 17%));
+  --card: color-mix(in srgb, #21344b 82%, hsl(var(--theme-hue) 30% 24%));
+  --card-border: color-mix(in srgb, var(--card) 71%, #9ebaca);
+  --soft-ink: #afc1cc;
+  --forest: color-mix(in srgb, #afced1 72%, hsl(var(--theme-hue) 42% 77%));
+  --deep-forest: #ece9dc;
+  --selection-accent: hsl(var(--accent-hue) 75% 74%);
+  --selection-surface: color-mix(in srgb, #344d66 65%, hsl(var(--theme-hue) 32% 32%));
+  --paper-deep: var(--card);
+  --line: var(--card-border);
+  --lantern: color-mix(in srgb, #ffdfa1 72%, var(--selection-accent));
+}
+body.dark .site-header-bar { border-color: color-mix(in srgb, var(--card-border) 60%, transparent); }
+body.dark :is(.main-nav .active, #themeToggle) { color: var(--lantern); }
+body.dark .brand-logo { filter: drop-shadow(0 0 6px #ffe29d35); }
+
+/* On the cover, let the illustration bleed into the writing paper. */
+.cover-byline .byline-moon, .dark .cover-byline .byline-sun { display: none; }
+.dark .cover-byline .byline-moon { display: block; color: var(--lantern); }
+body.home-page.dark .voyage-hero {
+  --cover-ink: #f6ecd2;
+  --cover-muted: #c3d3da;
+}
+.dark .cover-paper {
+  opacity: 1;
+  background: radial-gradient(ellipse 52% 70% at 56% 28%, #375b81a8, transparent),
+              radial-gradient(ellipse 65% 16% at 60% 88%, #33767e30, transparent);
+}
+.dark .cover-pigment { filter: none; }
+.dark .cover-picture[data-night-src] { filter: brightness(.54) saturate(.7); }
+.dark .cover-picture.has-moonlight { opacity: 0; }
+.dark .cover-picture.is-current + .moonlit-paint { opacity: 1; }
+.dark .cover-picture[data-scene-tone='meadow'] { filter: brightness(.7) saturate(.78); }
+.dark .cover-picture[data-scene-tone='sea'] { filter: hue-rotate(14deg) brightness(.65) saturate(.8); }
+.dark .cover-picture[data-scene-tone='train'] { filter: brightness(.72) saturate(.79); }
+.dark .cover-picture[data-scene-tone='shop'] { filter: brightness(.78) saturate(.87); }
+.dark .cover-sketch { color: #a4d2ca; }
+.dark .cover-bloom { --petal: var(--lantern); color: var(--forest); }
+body.home-page.dark .cover-actions .journal-button {
+  background: var(--lantern);
+  color: var(--paper);
+  box-shadow: 0 3px 22px #ffdd9c13;
+}
+.dark .cover-board { color: var(--forest); }
+.dark .route-trace { color: var(--forest); }
+.dark .route-stop[aria-pressed='true'] { color: var(--lantern); }
+.dark .route-boat img { filter: brightness(1.18) drop-shadow(0 0 5px #ffe3a15c); }
+.dark .route-boat::after {
+  content: '';
+  position: absolute;
+  bottom: 41%;
+  width: 5px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff4bc;
+  box-shadow: 0 0 6px 2px #ffcd71, 0 0 18px 7px #ffd47e66;
+}
+
+/* The boarding dialog opens before the first page of the journal. */
+.dark .boarding, .dark .boarding::backdrop { background: var(--paper); }
+.dark .boarding__ticket {
+  color: var(--deep-forest);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-border), 0 16px 48px #08152766;
+}
+.dark .boarding__ticket-main::before, .dark .boarding__ticket-main::after { background: var(--paper); }
+.dark .boarding__ticket-top { border-color: var(--card-border); color: var(--lantern); }
+.dark .boarding__ticket small { color: var(--soft-ink); }
+.dark .boarding__route > svg { color: var(--forest); }
+.dark .boarding__ticket-stub { border-color: var(--forest); }
+.dark .boarding__enter { background: var(--lantern); border-color: transparent; color: var(--paper); }
+.dark .boarding__validation { color: #ff947a; }
+.dark .boarding__landscape { filter: saturate(.75) brightness(.74); }
+.dark .boarding__veil {
+  background: linear-gradient(90deg, #0c2136e8, #11294d55 72%),
+              linear-gradient(0deg, #0c2136d9, transparent 48%, #0e23499c);
+}
+
+/* Tone down the prints. Leave the actual photos in the lightbox untouched. */
+.dark .leaf-landscape > img { filter: brightness(.63) saturate(.77) hue-rotate(12deg); }
+.dark :is(.article-thumb, .chapter-print, .gallery-album-cover, .photo-pile__stack) img {
+  filter: brightness(.8) saturate(.86);
+}
+body.dark .desk-shelf { --desk-paper: var(--card); --desk-rule: #9ec6d230; }
+body.dark .desk-notepad { border-color: var(--card-border); box-shadow: 3px 4px var(--paper), 4px 5px var(--card-border); }
+body.dark .article-detail-page .article-content { color: #d2dbdc; }
+.dark .article-detail-page .reading-voyage {
+  --sky: #142a50; --haze: #7d9fbb; --bay: #28546a; --glass: #ffe69f;
+}
+.dark .reading-voyage__horizon { filter: none; }
+.dark .rail-clouds { opacity: .23; }

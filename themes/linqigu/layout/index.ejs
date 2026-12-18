@@ -21,7 +21,15 @@
   <section class="scene voyage-hero" aria-labelledby="homeTitle" data-tone="<%= scenes[0].tone %>">
     <div class="cover-paper" data-depth="0" aria-hidden="true"></div>
     <div class="cover-copy" data-depth="4">
-      <p class="cover-byline"><svg viewBox="0 0 36 35" aria-hidden="true"><path d="M27 18c.5 12-20 11-18-1C10 7 25 6 27 18" fill="currentColor" opacity=".74"/><path d="M17 2l.6 4m8 .9 2.7-3.4M30 13l4-1m-4 8 3 1m-7 6 2 3M18 29l-.2 4m-8-6-2.3 3m-2-9L2 22m4-9-4-1m8-5-2-3" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round"/></svg><span>sunny 的个人手记</span></p>
+      <p class="cover-byline">
+        <svg class="byline-sun" viewBox="0 0 36 35" aria-hidden="true"><path d="M27 18c.5 12-20 11-18-1C10 7 25 6 27 18" fill="currentColor" opacity=".74"/><path d="M17 2l.6 4m8 .9 2.7-3.4M30 13l4-1m-4 8 3 1m-7 6 2 3M18 29l-.2 4m-8-6-2.3 3m-2-9L2 22m4-9-4-1m8-5-2-3" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round"/></svg>
+        <svg class="byline-moon" viewBox="0 0 36 35" aria-hidden="true">
+          <path d="M23 30C10 34 0 19 8 9q3-4 8-5c-7 11 3 23 15 18q-2 6-8 8Z" fill="currentColor"/>
+          <path d="m25 3 1.3 4.8L31 9l-4.7 1.4L25 15l-1.4-4.6L19 9l4.6-1.2z" fill="currentColor"/>
+          <circle cx="32" cy="16" r="1.3" fill="currentColor"/>
+        </svg>
+        <span>sunny 的个人手记</span>
+      </p>
       <div class="cover-title">
         <h1 id="homeTitle">写点东西，<span>趁还没忘。</span></h1>
         <button class="cover-bloom" type="button" data-gust hidden aria-label="吹阵风" title="吹阵风">
@@ -49,6 +57,10 @@
         <% scenes.forEach((scene, index) => { %>
           <img class="cover-picture<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>"
             data-scene-caption="<%= scene.caption %>" data-scene-work="<%= scene.work %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>"
+            <% if (scene.image === '/images/hillside.webp') { %>
+              data-night-src="<%- url_for('/images/hillside-night.webp') %>" data-night-name="月下草坡"
+              data-night-alt="月亮升到画架上方，少女在流萤点点的草坡上作画" data-night-caption="画到月亮升起，草丛里也亮起了灯。"
+            <% } %>
             loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>" aria-hidden="<%= index !== 0 %>" />
         <% }); %>
         <span class="scene-wipe" aria-hidden="true" data-depth="1"></span>

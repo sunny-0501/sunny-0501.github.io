@@ -122,6 +122,48 @@
     ? savedThemeMode
     : ['light', 'dark'].includes(legacyThemeMode) ? legacyThemeMode : 'system';
   const themeModeNames = { light: '亮色', dark: '暗色', system: '跟随系统' };
+  // Share the selected stop with the scene switcher, including its live caption.
+  const hillside = document.querySelector('[data-scene-image][data-night-src]');
+  const hillsideStop = hillside && document.querySelector(`[data-scene-select="${hillside.dataset.sceneImage}"]`);
+  const stopName = hillsideStop?.querySelector('.scene-frame-name');
+  const daylight = hillside && stopName && {
+    src: hillside.getAttribute('src'), alt: hillside.alt, name: stopName.textContent, caption: hillside.dataset.sceneCaption
+  };
+  const setHillsideLight = (dark) => {
+    if (!daylight) return;
+    const { nightSrc, nightAlt, nightName, nightCaption } = hillside.dataset;
+    if (dark && !moonlight.isConnected) {
+      if (!moonlight.src) moonlight.src = nightSrc;
+      return;
+    }
+    const scene = dark ? { src: nightSrc, alt: nightAlt, name: nightName, caption: nightCaption } : daylight;
+    if (stopName.textContent === scene.name) return;
+    hillside.alt = scene.alt;
+    hillside.dataset.sceneCaption = scene.caption;
+    stopName.textContent = scene.name;
+    hillsideStop.setAttribute('aria-label', `选择场景：${scene.name}`);
+    hillsideStop.querySelector('.route-print img').src = scene.src;
+    if (hillside.classList.contains('is-current')) {
+      const caption = document.querySelector('.cover-caption');
+      caption.querySelector('[data-scene-name]').textContent = scene.name;
+      caption.querySelector('[data-scene-caption]').textContent = scene.caption;
+    }
+  };
+  // Leave the original on the page so returning to daylight never needs a decode.
+  const moonlight = daylight && new Image();
+  if (moonlight) {
+    moonlight.className = 'cover-picture moonlit-paint';
+    moonlight.dataset.sceneTone = hillside.dataset.sceneTone;
+    moonlight.alt = '';
+    moonlight.setAttribute('aria-hidden', 'true');
+    moonlight.addEventListener('load', () => {
+      hillside.after(moonlight);
+      hillside.classList.add('has-moonlight');
+      setHillsideLight(document.body.classList.contains('dark'));
+    }, { once: true });
+    moonlight.addEventListener('error', () => moonlight.removeAttribute('src'));
+  }
+
   const applyTheme = (mode) => {
     const dark = mode === 'system' ? themeMedia.matches : mode === 'dark';
     if (document.body.classList.contains('dark') !== dark) {
@@ -130,6 +172,7 @@
       ], { duration: 680, easing: 'ease-in-out' });
     }
     document.body.classList.toggle('dark', dark);
+    setHillsideLight(dark);
     toggle?.setAttribute('aria-label', `颜色主题：${themeModeNames[mode]}（当前${dark ? '暗色' : '亮色'}）`);
     toggle?.setAttribute('title', `颜色主题：${themeModeNames[mode]}`);
     themeOptions.forEach((option) => option.setAttribute('aria-pressed', String(option.dataset.themeMode === mode)));
