@@ -1,19 +1,28 @@
-/* 月下画舫 · blue paper, pale ink and the warm windows of the boat. */
+/* 灯火初上 · dusk over the lake, warm paper inside the cabin. */
 body.dark {
   color-scheme: dark;
-  --dashboard-bg: color-mix(in srgb, #14243b 85%, hsl(var(--theme-hue) 36% 17%));
-  --card: color-mix(in srgb, #21344b 82%, hsl(var(--theme-hue) 30% 24%));
-  --card-border: color-mix(in srgb, var(--card) 71%, #9ebaca);
-  --soft-ink: #afc1cc;
-  --forest: color-mix(in srgb, #afced1 72%, hsl(var(--theme-hue) 42% 77%));
-  --deep-forest: #ece9dc;
-  --selection-accent: hsl(var(--accent-hue) 75% 74%);
-  --selection-surface: color-mix(in srgb, #344d66 65%, hsl(var(--theme-hue) 32% 32%));
+  --dashboard-bg: color-mix(in srgb, #433e4b 90%, hsl(var(--theme-hue) 28% 25%));
+  --card: color-mix(in srgb, #5a4c50 87%, hsl(var(--theme-hue) 22% 32%));
+  --card-border: color-mix(in srgb, var(--card) 72%, #e8cba8);
+  --soft-ink: #ded1c4;
+  --forest: color-mix(in srgb, #ffe1bd 75%, hsl(var(--theme-hue) 48% 78%));
+  --deep-forest: #f7ecd7;
+  --selection-accent: hsl(var(--accent-hue) 70% 75%);
+  --selection-surface: color-mix(in srgb, #78514b 74%, hsl(var(--theme-hue) 32% 32%));
   --paper-deep: var(--card);
   --line: var(--card-border);
-  --lantern: color-mix(in srgb, #ffdfa1 72%, var(--selection-accent));
+  --lantern: color-mix(in srgb, #ffd195 80%, var(--selection-accent));
+  --ticket: #e6b683;
+  --ticket-ink: #402e34;
+  background-image: radial-gradient(ellipse at 16% 0, #ce80552b, transparent 66%),
+                    radial-gradient(ellipse at 90% 45%, #907aaa24, transparent 60%);
+  background-size: 100% 56rem, 100% 82rem;
+  background-repeat: no-repeat;
 }
-body.dark .site-header-bar { border-color: color-mix(in srgb, var(--card-border) 60%, transparent); }
+body.dark .site-header-bar {
+  background: linear-gradient(105deg, #51404b, #3c3b53 62%, #373955);
+  border-color: #eccb9b3b;
+}
 body.dark :is(.main-nav .active, #themeToggle) { color: var(--lantern); }
 body.dark .brand-logo { filter: drop-shadow(0 0 6px #ffe29d35); }
 
@@ -21,15 +30,27 @@ body.dark .brand-logo { filter: drop-shadow(0 0 6px #ffe29d35); }
 .cover-byline .byline-moon, .dark .cover-byline .byline-sun { display: none; }
 .dark .cover-byline .byline-moon { display: block; color: var(--lantern); }
 body.home-page.dark .voyage-hero {
-  --cover-ink: #f6ecd2;
-  --cover-muted: #c3d3da;
+  --cover-ink: #fff0cf;
+  --cover-muted: #f6e7d9;
 }
 .dark .cover-paper {
   opacity: 1;
-  background: radial-gradient(ellipse 52% 70% at 56% 28%, #375b81a8, transparent),
-              radial-gradient(ellipse 65% 16% at 60% 88%, #33767e30, transparent);
+  background: linear-gradient(transparent 78%, var(--paper)),
+              radial-gradient(ellipse 50% 15% at 88% 80%, #3f3548ef 12%, #423747bc 48%, transparent),
+              radial-gradient(ellipse 42% 42% at 21% 50%, #332f48a3, transparent),
+              url('../images/harbor-dusk.webp') center / 100% 100% no-repeat;
+}
+/* Keep the waterline just above the stops when the copy stacks under the hill. */
+@media (max-width: 720px) {
+  .dark .cover-route { margin-top: 36px; }
+  .dark .cover-paper {
+    background: linear-gradient(to top, var(--paper), transparent 84px),
+                linear-gradient(to top, transparent 95px, #39334db8 155px, #433d5988 320px, transparent 420px),
+                url('../images/harbor-dusk.webp') 20% 100% / auto 430px no-repeat #4a4462;
+  }
 }
 .dark .cover-pigment { filter: none; }
+.dark .moonlit-paint { filter: sepia(.26) brightness(.94) saturate(.96); }
 .dark .cover-picture[data-night-src] { filter: brightness(.54) saturate(.7); }
 .dark .cover-picture.has-moonlight { opacity: 0; }
 .dark .cover-picture.is-current + .moonlit-paint { opacity: 1; }
@@ -40,11 +61,11 @@ body.home-page.dark .voyage-hero {
 .dark .cover-sketch { color: #a4d2ca; }
 .dark .cover-bloom { --petal: var(--lantern); color: var(--forest); }
 body.home-page.dark .cover-actions .journal-button {
-  background: var(--lantern);
-  color: var(--paper);
+  background: var(--ticket);
+  color: var(--ticket-ink);
   box-shadow: 0 3px 22px #ffdd9c13;
 }
-.dark .cover-board { color: var(--forest); }
+.dark .cover-board { color: var(--cover-ink); }
 .dark .route-trace { color: var(--forest); }
 .dark .route-stop[aria-pressed='true'] { color: var(--lantern); }
 .dark .route-boat img { filter: brightness(1.18) drop-shadow(0 0 5px #ffe3a15c); }
@@ -71,24 +92,27 @@ body.home-page.dark .cover-actions .journal-button {
 .dark .boarding__ticket small { color: var(--soft-ink); }
 .dark .boarding__route > svg { color: var(--forest); }
 .dark .boarding__ticket-stub { border-color: var(--forest); }
-.dark .boarding__enter { background: var(--lantern); border-color: transparent; color: var(--paper); }
+.dark .boarding__enter { background: var(--ticket); border-color: transparent; color: var(--ticket-ink); }
 .dark .boarding__validation { color: #ff947a; }
 .dark .boarding__landscape { filter: saturate(.75) brightness(.74); }
 .dark .boarding__veil {
-  background: linear-gradient(90deg, #0c2136e8, #11294d55 72%),
-              linear-gradient(0deg, #0c2136d9, transparent 48%, #0e23499c);
+  background: linear-gradient(90deg, #402f46ec, #58405245 72%),
+              linear-gradient(0deg, #402f46c9, transparent 48%, #493e6496);
 }
 
 /* Tone down the prints. Leave the actual photos in the lightbox untouched. */
-.dark .leaf-landscape > img { filter: brightness(.63) saturate(.77) hue-rotate(12deg); }
+.dark .leaf-landscape > img { filter: sepia(.22) brightness(.85) saturate(.9); }
 .dark :is(.article-thumb, .chapter-print, .gallery-album-cover, .photo-pile__stack) img {
-  filter: brightness(.8) saturate(.86);
+  filter: brightness(.9) saturate(.93);
 }
-body.dark .desk-shelf { --desk-paper: var(--card); --desk-rule: #9ec6d230; }
+body.dark .desk-shelf { --desk-paper: var(--card); --desk-rule: #e9c79f38; }
 body.dark .desk-notepad { border-color: var(--card-border); box-shadow: 3px 4px var(--paper), 4px 5px var(--card-border); }
-body.dark .article-detail-page .article-content { color: #d2dbdc; }
+body.dark .article-detail-page .article-content { --deep-forest: #f3e5d3; }
+body.dark .article-detail-page .article-detail {
+  background: radial-gradient(ellipse at 43% 44%, #f5b87215, transparent 71%);
+}
 .dark .article-detail-page .reading-voyage {
-  --sky: #142a50; --haze: #7d9fbb; --bay: #28546a; --glass: #ffe69f;
+  --sky: #504865; --haze: #e39573; --bay: #625472; --glass: #ffe69f;
 }
 .dark .reading-voyage__horizon { filter: none; }
 .dark .rail-clouds { opacity: .23; }
