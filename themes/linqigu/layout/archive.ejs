@@ -3,10 +3,10 @@
   const currentCategory = typeof page.category === 'string' ? page.category : '';
   const currentTag = typeof page.tag === 'string' ? page.tag : '';
   const preferredCategories = ['项目', '随笔', '阅读'];
-  const categories = site.categories.toArray().map((category) => ({
-    name: category.name, path: category.path,
-    count: allPosts.filter((post) => post.categories.toArray().some((item) => item.name === category.name)).length
-  })).filter((category) => category.count > 0).sort((first, second) => {
+  const categories = site.categories.toArray().map((category) => {
+    const posts = allPosts.filter((post) => post.categories.toArray().some((item) => item.name === category.name));
+    return { name: category.name, path: category.path, count: posts.length, cover: posts[0]?.cover };
+  }).filter((category) => category.count > 0).sort((first, second) => {
     const firstOrder = preferredCategories.indexOf(first.name);
     const secondOrder = preferredCategories.indexOf(second.name);
     return (firstOrder < 0 ? 99 : firstOrder) - (secondOrder < 0 ? 99 : secondOrder) || first.name.localeCompare(second.name, 'zh-CN');
@@ -42,50 +42,62 @@
   ];
   if (page.year) archiveRoutes.push({ kind: 'period', name: initialName, title: initialName + ' 的文章', path: url_for(page.base || '/archives/') });
   const totalWords = allPosts.reduce((sum, post) => sum + (post.content || '').replace(/<[^>]*>/g, ' ').replace(/&[^;]+;/g, ' ').replace(/\s+/g, '').length, 0);
-  const oldestYear = allPosts.length ? new Date(allPosts[allPosts.length - 1].date).getFullYear() : new Date().getFullYear();
-  const yearsWriting = Math.max(1, new Date().getFullYear() - oldestYear + 1);
-  const tagCount = new Set(allPosts.flatMap((post) => post.tags.toArray().map((tag) => tag.name))).size;
-  const categoryCount = new Set(allPosts.flatMap((post) => post.categories.toArray().map((category) => category.name))).size;
+  const categoryArt = { '项目': 'explore-moving-castle.jpg', '随笔': 'meadow-afternoon.jpg', '阅读': 'hat-shop.jpg' };
+  const views = [
+    { kind: 'posts', label: '全部文章', path: '/archives/', count: allPosts.length },
+    { kind: 'categories', label: '分类', path: '/categories/', count: categories.length },
+    { kind: 'tags', label: '标签', path: '/tags/', count: tags.length }
+  ];
 %>
 <%- partial('_partial/document-start', { archiveView: true }) %>
-<main class="inner-page archive-page" id="top" data-archive-shell data-archive-site-title="<%= config.title %>" data-archive-pagination-dir="<%= config.pagination_dir || 'page' %>" data-archive-current-view="<%= initialKind %>" data-archive-current-page="<%= currentPage %>" data-archive-current-path="<%- url_for(page.current_url || page.path || '/archives/') %>">
+<main class="inner-page logbook" id="top" data-archive-shell data-archive-site-title="<%= config.title %>" data-archive-pagination-dir="<%= config.pagination_dir || 'page' %>" data-archive-current-view="<%= initialKind %>" data-archive-current-page="<%= currentPage %>" data-archive-current-path="<%- url_for(page.current_url || page.path || '/archives/') %>">
   <script type="application/json" id="archiveRoutes"><%- JSON.stringify(archiveRoutes).replace(/</g, '\\u003c') %></script>
-  <section class="page-hero archive-hero" aria-labelledby="archiveTitle">
-    <div class="archive-hero__content">
-      <h1 id="archiveTitle" data-typewriter>文章</h1>
-      <p data-typewriter>项目、阅读，还有一些日常。</p>
-      <a class="archive-hero__link" href="#articles">查看文章 <span aria-hidden="true">↓</span></a>
-    </div>
-  </section>
-  <section class="page-content article-page-grid archive-content" id="articles">
-    <aside class="sidebar archive-author" aria-label="关于作者">
-      <section class="sidebar-card profile-card archive-profile-card">
-        <div class="profile-avatar"><img src="<%- url_for('/images/avatar.png') %>" alt="sunny 的头像" loading="lazy" /></div>
-        <div class="profile-identity"><h2>sunny</h2><i></i><span>INFJ · 吉卜力画舫</span><p>在互联网行业工作，下班后写一点东西。</p></div>
-        <div class="profile-socials"><a href="https://github.com/sunny-0501" target="_blank" rel="noopener noreferrer" aria-label="sunny 的 GitHub"><span aria-hidden="true">&lt;/&gt;</span></a></div>
-        <a class="profile-more" href="<%- url_for('/explore/') %>">关于我 <span aria-hidden="true">↗</span></a>
-      </section>
-    </aside>
-    <div class="articles-column archive-main">
+  <script type="application/json" id="archiveRandomPosts"><%- JSON.stringify(allPosts.map((post) => url_for(post.path))).replace(/</g, '\\u003c') %></script>
+  <header class="archive-hero leaf-cover" aria-labelledby="archiveTitle">
+    <div class="leaf-copy">
+      <div class="page-inscription"><%- partial('_partial/ink', { motif: 'pen' }) %> sunny 的手记本</div>
+      <h1 id="archiveTitle">手记归档</h1>
+      <p data-typewriter>做过的项目、读过的书，还有路上的见闻。</p>
       <nav class="archive-view-tabs" aria-label="文章浏览方式">
-        <% [{ kind: 'posts', label: '全部文章', path: '/archives/', count: allPosts.length }, { kind: 'categories', label: '分类', path: '/categories/', count: categories.length }, { kind: 'tags', label: '标签', path: '/tags/', count: tags.length }].forEach(function (view) { %>
+        <% views.forEach(function (view) { %>
           <a class="archive-view-link<%= initialGroup === view.kind ? ' selected' : '' %>" data-archive-view-link="<%= view.kind %>" href="<%- url_for(view.path) %>"<%- initialGroup === view.kind ? ' aria-current="page"' : '' %>><span><%= view.label %></span><b><%= view.count %></b></a>
         <% }); %>
       </nav>
-      <div class="section-heading archive-section-heading" id="archiveViewHeading" tabindex="-1">
-        <h2 class="section-label"><span>JOURNAL</span><span id="archiveViewTitle"><%= initialLabel %></span></h2>
-        <p class="filter-hint" id="filterHint" role="status" aria-live="polite"><%= initialHint %></p>
+    </div>
+    <div class="leaf-landscape" aria-hidden="true">
+      <% const landscapes = { posts: 'archive-valley.webp', categories: 'hat-shop.jpg', tags: 'meadow-afternoon.jpg' }; %>
+      <picture data-scene="<%= initialGroup %>"><img src="<%- url_for('/images/' + landscapes[initialGroup]) %>" alt="" fetchpriority="high" data-archive-landscapes="<%= JSON.stringify(Object.fromEntries(Object.entries(landscapes).map(([key, name]) => [key, url_for('/images/' + name)]))) %>" /></picture>
+      <%- partial('_partial/cover-sketch') %>
+    </div>
+  </header>
+  <div class="logbook-pages" id="articles">
+    <div class="logbook-heading" id="archiveViewHeading" tabindex="-1">
+      <div>
+        <h2 id="archiveViewTitle"><%= initialLabel %></h2>
+        <p id="filterHint" role="status" aria-live="polite"><%= initialHint %></p>
       </div>
-      <section data-archive-pane="posts" aria-label="文章列表"<%- postsPaneVisible ? '' : ' hidden' %>>
-        <nav class="content-tabs archive-tabs" aria-label="按分类筛选文章">
-          <a class="<%= initialKind === 'posts' ? 'selected' : '' %>" data-archive-category-link="" href="<%- url_for('/archives/') %>"<%- initialKind === 'posts' ? ' aria-current="page"' : '' %>><span>全部</span><b><%= allPosts.length %></b></a>
-          <% categories.forEach(function (category) { %>
-            <a class="<%= currentCategory === category.name ? 'selected' : '' %>" data-archive-category-link="<%= category.name %>" href="<%- url_for(category.path) %>"<%- currentCategory === category.name ? ' aria-current="page"' : '' %>><span><%= category.name %></span><b><%= category.count %></b></a>
-          <% }); %>
-        </nav>
+      <% if (allPosts.length) { %><a class="logbook-read-a-page" href="<%- url_for(allPosts[0].path) %>" data-archive-surprise aria-label="从全部文章中随机翻开一篇">
+        <%- partial('_partial/ink', { motif: 'book' }) %>
+        <span>随手翻一页</span><span class="logbook-read-a-page__arrow" aria-hidden="true">↗</span>
+      </a><% } %>
+    </div>
+    <details class="logbook-index" open>
+      <summary>分类索引<span aria-hidden="true">＋</span></summary>
+      <nav aria-label="按分类筛选文章">
+      <h2>分类索引</h2>
+      <a data-archive-category-link="" href="<%- url_for('/archives/') %>"<%- initialKind === 'posts' ? ' aria-current="page"' : '' %>>全部 <b><%= allPosts.length %></b></a>
+      <% categories.forEach(function (category) { %>
+        <a data-archive-category-link="<%= category.name %>" href="<%- url_for(category.path) %>"<%- currentCategory === category.name ? ' aria-current="page"' : '' %>><%= category.name %> <b><%= category.count %></b></a>
+      <% }); %>
+      </nav>
+    </details>
+    <section data-archive-pane="posts" aria-label="文章列表"<%- postsPaneVisible ? '' : ' hidden' %>>
         <div class="article-list archive-article-list" id="articleList">
           <% visiblePosts.forEach(function (post) { %>
-            <div class="archive-post" data-archive-post><%- partial('_partial/article-row', { posts: [post] }) %></div>
+            <div class="archive-post" data-archive-post>
+              <time class="entry-date" datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><span><%= date(post.date, 'DD') %></span><%= date(post.date, 'YYYY.MM') %></time>
+              <%- partial('_partial/article-row', { posts: [post], inArchive: true }) %>
+            </div>
           <% }); %>
         </div>
         <p class="empty-state" id="emptyState"<%- visiblePosts.length ? ' hidden' : '' %>>没有找到匹配的文章。</p>
@@ -94,43 +106,26 @@
           <span class="archive-pagination__status">第 <%= currentPage %> / <%= totalPages %> 页</span>
           <% if (page.next && page.next_link) { %><a href="<%- url_for(page.next_link) %>" rel="next">下一页 →</a><% } else { %><span class="archive-pagination__disabled" aria-disabled="true">下一页 →</span><% } %>
         </nav>
-      </section>
-      <section class="archive-taxonomy-panel" data-archive-pane="categories" aria-label="文章分类"<%- taxonomy === 'categories' ? '' : ' hidden' %>>
-        <div class="taxonomy-grid archive-taxonomy-grid">
-          <% categories.forEach(function (category) { %><a class="taxonomy-card" href="<%- url_for(category.path) %>"><span>CATEGORY</span><strong><%= category.name %></strong><p><%= category.count %> 篇文章</p><i aria-hidden="true">↗</i></a><% }); %>
-        </div>
+    </section>
+    <section class="topic-books" data-archive-pane="categories" aria-label="文章分类"<%- taxonomy === 'categories' ? '' : ' hidden' %>>
+      <% categories.forEach(function (category, index) { %>
+        <a class="taxonomy-card" href="<%- url_for(category.path) %>">
+          <img src="<%- url_for(category.cover || '/images/' + (categoryArt[category.name] || 'hillside.webp')) %>" alt="" loading="lazy" />
+          <strong><i aria-hidden="true"><%= String(index + 1).padStart(2, '0') %></i><%= category.name %></strong><small><%= category.count %> 篇</small>
+        </a>
+      <% }); %>
         <% if (!categories.length) { %><p class="empty-state">还没有公开文章分类。</p><% } %>
-      </section>
-      <section class="archive-taxonomy-panel" data-archive-pane="tags" aria-label="文章标签"<%- taxonomy === 'tags' ? '' : ' hidden' %>>
-        <div class="tag-cloud archive-tag-cloud">
+    </section>
+    <section class="topic-tags" data-archive-pane="tags" aria-label="文章标签"<%- taxonomy === 'tags' ? '' : ' hidden' %>>
           <% tags.forEach(function (tag) { %><a class="tag-cloud__item" href="<%- url_for(tag.path) %>"><span># <%= tag.name %></span><b><%= tag.count %></b></a><% }); %>
-        </div>
         <% if (!tags.length) { %><p class="empty-state">还没有公开文章标签。</p><% } %>
-      </section>
-    </div>
-    <aside class="sidebar archive-sidebar" aria-label="站点信息与分类">
-      <section class="sidebar-card archive-stat-card" aria-labelledby="archiveStatsTitle">
-        <h2 class="archive-card-title" id="archiveStatsTitle">站点统计</h2>
-        <dl class="archive-stat-list">
-          <div><dt><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>文章</dt><dd><%= allPosts.length %></dd></div>
-          <div><dt><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3Z"/></svg>分类</dt><dd><%= categoryCount %></dd></div>
-          <div><dt><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h9l9 9-8 8-10-10Z"/><circle cx="7.5" cy="8.5" r="1"/></svg>标签</dt><dd><%= tagCount %></dd></div>
-          <div><dt><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>总字数</dt><dd><%= totalWords.toLocaleString('zh-CN') %></dd></div>
-          <div><dt><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3"/></svg>记录年数</dt><dd><%= yearsWriting %><small> 年</small></dd></div>
-        </dl>
-      </section>
-      <nav class="sidebar-card archive-topic-card" aria-label="按分类浏览">
-        <p class="mini-heading">BROWSE BY TOPIC</p>
-        <div class="archive-topic-links">
-          <a href="<%- url_for('/archives/') %>"><span>全部文章</span><b><%= allPosts.length %></b></a>
-          <% categories.forEach(function (category) { %>
-            <a href="<%- url_for(category.path) %>" data-archive-topic="<%= category.name %>"<%- currentCategory === category.name ? ' aria-current="page"' : '' %>><span><%= category.name %></span><b><%= category.count %></b></a>
-          <% }); %>
-        </div>
-        <div class="archive-index-links"><a href="<%- url_for('/categories/') %>">浏览所有分类 <span aria-hidden="true">↗</span></a><a href="<%- url_for('/tags/') %>">浏览所有标签 <span aria-hidden="true">↗</span></a></div>
-      </nav>
-      <div class="sidebar-card archive-aside-note"><p>用 RSS 阅读器订阅新文章。</p><a class="side-link" href="<%- url_for('/rss/') %>">订阅更新 ↗</a></div>
-    </aside>
-  </section>
+    </section>
+  </div>
+  <footer class="logbook-colophon">
+    <a href="<%- url_for('/explore/') %>"><img src="<%- url_for('/images/avatar.png') %>" alt="" loading="lazy" width="36" height="36" />关于 sunny</a>
+    <a href="https://github.com/sunny-0501" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    <span><% if (allPosts.length) { %>自 <%= date(allPosts[allPosts.length - 1].date, 'YYYY 年 M 月') %>起，<% } %>共写下 <%= totalWords.toLocaleString('zh-CN') %> 字</span>
+    <a href="<%- url_for('/rss/') %>">订阅更新</a>
+  </footer>
 </main>
 <%- partial('_partial/document-end') %>

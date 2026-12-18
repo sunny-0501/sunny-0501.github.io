@@ -7,11 +7,6 @@
 <%- partial('_partial/document-start', { galleryView: true, isAlbum: true }) %>
 <%- partial('_partial/gallery-shell-start', { title: album.title, description: album.description, isAlbum: true, album: album }) %>
   <section class="gallery-library gallery-album-library" aria-labelledby="galleryTitle">
-    <a class="gallery-back-link" href="<%- url_for('/gallery/') %>"><span aria-hidden="true">←</span> 返回相册</a>
-    <header class="gallery-page-heading">
-      <span class="gallery-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="17" height="16" rx="2"/><path d="M7 15l3-4 2.2 2.6L15 10l3 5H7Z"/><path d="M7 2h14a2 2 0 0 1 2 2v12"/></svg></span>
-      <div><h2 id="galleryTitle"><%= album.title %></h2><p><%= album.description %></p></div>
-    </header>
     <label class="gallery-search">
       <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
       <input id="gallerySearch" type="search" aria-label="搜索合集中的图片" placeholder="搜索图片..." autocomplete="off" />

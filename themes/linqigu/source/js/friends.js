@@ -6,6 +6,30 @@
     if (destination.origin === window.location.origin) window.location.replace(destination.href);
     return;
   }
+  const chooser = document.querySelector('.postcard-chooser');
+  if (chooser) {
+    const photo = chooser.parentElement.querySelector('img');
+    const caption = chooser.querySelector('span');
+    const views = [...chooser.querySelectorAll('button')];
+    let request = 0;
+    chooser.hidden = false;
+    views.forEach(button => button.addEventListener('click', async () => {
+      const id = ++request;
+      const next = new Image();
+      next.src = button.dataset.postcardSrc;
+      try { await next.decode(); } catch {
+        if (id === request) caption.textContent = '图片加载失败，请重试';
+        return;
+      }
+      if (id !== request) return;
+      views.forEach(view => view.setAttribute('aria-pressed', String(view === button)));
+      caption.textContent = button.getAttribute('aria-label');
+      if (photo.src === next.src) return;
+      photo.src = next.src;
+      photo.alt = button.dataset.alt;
+      window.journalMotion?.play(photo, [{ opacity: .4 }, { opacity: 1 }], { duration: 320 });
+    }));
+  }
   const mailbox = document.querySelector('details#guestbook');
   const letterMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const letterMotionAllowed = () => !document.hidden && !letterMotion.matches && document.documentElement.dataset.motion !== 'reduced';
@@ -120,10 +144,12 @@
       { transform: 'translate(-2px, 1px) rotate(-12deg)' }, { transform: 'translate(2px, -2px)' }, { transform: 'none' }
     ], { duration: 220 });
   });
-  const siteInfo = document.querySelector('#friendSiteInfo');
-  const copyButton = document.querySelector('[data-copy-site]');
-  const copyStatus = document.querySelector('#siteCopyStatus');
-  const copyLabel = copyButton?.querySelector('[data-copy-label]');
+  const feed = document.querySelector('#feedAddress');
+  const siteInfo = feed || document.querySelector('#friendSiteInfo');
+  const copyButton = document.querySelector('[data-copy-site], [data-copy-feed]');
+  const copyStatus = document.querySelector('#siteCopyStatus, #feedCopyStatus');
+  const copyLabel = feed ? copyButton : copyButton?.querySelector('[data-copy-label]');
+  if (copyButton) copyButton.hidden = false;
   let copyPending = false;
   let copyTimer = 0;
   let copyRequest = 0;
@@ -132,7 +158,7 @@
     copyButton.dataset.copyState = state;
     copyButton.setAttribute('aria-busy', String(state === 'copying'));
     copyButton.setAttribute('aria-disabled', String(state === 'copying'));
-    if (copyLabel) copyLabel.textContent = { idle: '复制本站信息', copying: '正在复制…', copied: '已复制', failed: '重试复制' }[state];
+    if (copyLabel) copyLabel.textContent = { idle: feed ? '复制地址' : '复制本站信息', copying: '正在复制…', copied: '已复制', failed: '重试复制' }[state];
   };
   copyButton?.addEventListener('click', async () => {
     if (!siteInfo || copyPending) return;
@@ -144,7 +170,7 @@
       await navigator.clipboard.writeText(siteInfo.textContent);
       if (request !== copyRequest) return;
       setCopyState('copied');
-      if (copyStatus) copyStatus.textContent = '本站信息已复制，可以粘贴到你的友链页。';
+      if (copyStatus) copyStatus.textContent = feed ? '已复制订阅地址，粘贴到阅读器即可。' : '本站信息已复制，可以粘贴到你的友链页。';
       copyTimer = setTimeout(() => setCopyState('idle'), 2600);
     } catch {
       if (request !== copyRequest) return;
@@ -154,7 +180,7 @@
       selection?.removeAllRanges();
       selection?.addRange(range);
       setCopyState('failed');
-      if (copyStatus) copyStatus.textContent = '请按 Ctrl / ⌘ + C 复制已选中的站点信息。';
+      if (copyStatus) copyStatus.textContent = feed ? '已选中地址，长按或按 Ctrl / ⌘ + C 复制。' : '请按 Ctrl / ⌘ + C 复制已选中的站点信息。';
     } finally {
       if (request === copyRequest) copyPending = false;
     }

@@ -1,31 +1,20 @@
 <%
-  const galleryShellTitle = typeof title === 'string' ? title : '相册';
-  const galleryShellDescription = typeof description === 'string' ? description : '插画、壁纸和博客素材。';
-  const albumView = typeof isAlbum !== 'undefined' && isAlbum;
-  const galleryAlbums = (site.data.gallery && site.data.gallery.albums) || [];
-  const publicPostCount = site.posts.toArray().filter((post) => post.archived !== true).length;
+  const albums = (site.data.gallery && site.data.gallery.albums) || [];
+  const photos = albums.reduce((count, item) => count + (item.photos || []).length, 0);
 %>
-<main class="inner-page gallery-page" id="top">
-  <section class="gallery-hero" aria-labelledby="galleryHeroTitle">
-    <div class="gallery-hero__content">
-      <h1 id="galleryHeroTitle"><%= galleryShellTitle %></h1>
-      <p><%= galleryShellDescription %></p>
+<main class="inner-page darkroom<%= isAlbum ? ' darkroom-album' : '' %>" id="top">
+  <header class="darkroom-title">
+    <div>
+      <% if (isAlbum) { %><a class="gallery-back-link" href="<%- url_for('/gallery/') %>">← 返回相册</a><% } %>
+      <div class="page-inscription film-stripe" aria-hidden="true"><span></span> SUNNY’S PHOTO ALBUM</div>
+      <h1 id="galleryTitle"><%= title %> <%- partial('_partial/ink', { motif: 'camera' }) %></h1>
+      <p><%= isAlbum ? description : albums.length + ' 本相册，' + photos + ' 张照片。' + description %></p>
     </div>
-  </section>
-  <div class="gallery-dashboard">
-    <aside class="gallery-author" aria-label="关于作者">
-      <section class="gallery-side-card profile-card gallery-profile-card">
-        <div class="profile-avatar"><img src="<%- url_for('/images/avatar.png') %>" alt="sunny 的头像" loading="lazy" /></div>
-        <div class="profile-identity"><h2>sunny</h2><i></i><span>INFJ · 吉卜力画舫</span><p>在互联网行业工作，下班后写一点东西。</p></div>
-        <a class="gallery-profile-link" href="<%- url_for('/explore/') %>">关于我 <span aria-hidden="true">↗</span></a>
-      </section>
-      <section class="gallery-side-card gallery-side-note"><p><%= albumView ? '点击图片查看大图。' : '选择相册查看图片。' %></p></section>
-    </aside>
-    <div class="gallery-main">
-      <nav class="gallery-breadcrumb" aria-label="相册导航">
-        <a class="gallery-home-link" href="<%- url_for('/') %>" aria-label="首页"><svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 9 8h-2v10h-5v-7h-4v7H5V11H3Z"/></svg></a>
-        <% if (!albumView) { %><a href="<%- url_for('/archives/') %>">文章 <b><%= publicPostCount %></b></a><% } %>
-        <a href="<%- url_for('/gallery/') %>"<%- albumView ? '' : ' aria-current="page"' %>>相册 <b><%= galleryAlbums.length %></b></a>
-        <% if (albumView) { %><span class="gallery-breadcrumb-current" aria-current="page"><%= galleryShellTitle %></span><% } %>
-        <a class="gallery-more-link" href="<%- url_for('/explore/') %>">更多 <span aria-hidden="true">›</span></a>
-      </nav>
+    <div class="print-line" role="group" aria-label="晾晒中的照片，点击放大">
+      <svg aria-hidden="true" viewBox="0 0 640 100" preserveAspectRatio="none" fill="none"><path d="M-10 2Q314 139 650 5" stroke="currentColor" stroke-width="1.5"/></svg>
+      <% const prints = isAlbum ? album.photos.slice(0, 3) : [{src:'/images/gallery-poppy-hill.jpg', title:'虞美人盛开的山坡'}, {src:'/images/meadow-afternoon.jpg', title:'草地小憩'}, {src:'/images/hat-shop.jpg', title:'帽子店'}]; %>
+      <% prints.forEach(function (photo) { %>
+        <a class="contact-print" href="<%- url_for(photo.src) %>" data-lightbox-src="<%- url_for(photo.src) %>" data-lightbox-caption="<%= photo.title %>" aria-label="放大照片：<%= photo.title %>"><img src="<%- url_for(photo.src) %>" alt="" width="144" height="93" /></a>
+      <% }); %>
+    </div>
+  </header>

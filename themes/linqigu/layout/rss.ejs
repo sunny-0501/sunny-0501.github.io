@@ -2,12 +2,28 @@
   const posts = site.posts.sort('date', -1).toArray().filter((post) => post.archived !== true);
 %>
 <%- partial('_partial/document-start') %>
-<main class="inner-page" id="top">
-  <div class="status-bar"><span>订阅</span><strong>RSS / Atom</strong><a href="<%- url_for('/explore/') %>" aria-label="返回我的页面">↗</a></div>
-  <section class="page-hero archive-hero"><div><h1>订阅博客</h1><p>把下面的地址添加到 RSS 阅读器，就能收到新文章。</p></div><div class="page-hero-symbol" aria-hidden="true">RSS</div></section>
-  <section class="page-content rss-layout">
-    <div class="rss-feed-card"><p class="mini-heading">订阅地址</p><code>https://sunny-0501.github.io/atom.xml</code><a class="publish-button" href="<%- url_for('/atom.xml') %>">打开订阅源 ↗</a></div>
-    <div class="rss-recent"><p class="mini-heading">最近更新</p><% posts.slice(0, 6).forEach(function (post) { %><a href="<%- url_for(post.path) %>"><time><%= date(post.date, 'YYYY.MM.DD') %></time><strong><%= post.title %></strong><span>↗</span></a><% }); %></div>
+<main class="inner-page post-office" id="top">
+  <section class="feed-letter" aria-labelledby="feedTitle">
+    <img class="feed-landscape" src="<%- url_for('/images/guestbook-country-house.jpg') %>" alt="" />
+    <div class="feed-message">
+      <%- partial('_partial/postmark') %>
+      <h1 class="letter-title" id="feedTitle">订阅手记</h1>
+      <p>把这个地址添加到 RSS 阅读器，新文章就会送到你的书架上。</p>
+      <div class="feed-address"><code id="feedAddress"><%= full_url_for('/atom.xml') %></code><button class="feed-copy" type="button" data-copy-feed hidden aria-describedby="feedCopyStatus">复制地址</button></div>
+      <p class="feed-copy-status" id="feedCopyStatus" role="status" aria-live="polite">长按或选中地址即可复制。</p>
+      <a class="feed-open" href="<%- url_for('/atom.xml') %>"><%- partial('_partial/ink', { motif: 'mail' }) %> 打开订阅源</a>
+      <a class="feed-return" href="<%- url_for('/explore/') %>">返回「我的」</a>
+    </div>
+  </section>
+  <section class="mail-log" aria-labelledby="recentTitle">
+    <h2 id="recentTitle"><%- partial('_partial/ink', { motif: 'mail' }) %> 最近更新</h2>
+    <% posts.slice(0, 6).forEach(function (post) { %>
+      <a href="<%- url_for(post.path) %>">
+        <time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time>
+        <div><small><%= post.categories.length ? post.categories.first().name : '随笔' %></small><strong><%= post.title %></strong></div>
+        <span aria-hidden="true">↗</span>
+      </a>
+    <% }); %>
   </section>
 </main>
 <%- partial('_partial/document-end') %>

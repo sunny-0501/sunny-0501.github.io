@@ -4,27 +4,47 @@
   const plainText = page.content.replace(/<[^>]*>/g, ' ').replace(/&[^;]+;/g, ' ').replace(/\s+/g, ' ').trim();
   const readingMinutes = Math.max(1, Math.ceil(plainText.length / 400));
   const tocHtml = toc(page.content, { list_number: false, min_depth: 2, max_depth: 3 });
-  const posts = site.posts.sort('date', -1).toArray();
+  const posts = site.posts.sort('date', -1).toArray().filter(post => post.archived !== true);
   const currentIndex = posts.findIndex(function (post) { return post.path === page.path; });
   const newerPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
   const olderPost = currentIndex >= 0 && currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
+  const illustrations = { '项目': 'explore-moving-castle.jpg', '随笔': 'hillside.webp', '阅读': 'links-cottage.jpg' };
+  const cover = page.cover || '/images/' + (category === '随笔' && page.title.includes('城市') ? 'hat-shop.jpg' : illustrations[category] || 'hillside.webp');
+  const captions = {
+    'aviation-runway.jpg': '跑道尽头', 'aviation-cloud-window.svg': '靠窗的位置',
+    'aviation-wing-clouds.jpg': '云层之上', 'aviation-wingtip-sunset.jpg': '日落时分',
+    'explore-moving-castle.jpg': '晴空下的城堡', 'hillside.webp': '草坡上的午后',
+    'links-cottage.jpg': '林间小屋', 'hat-shop.jpg': '街角的帽子店'
+  };
+  const caption = page.cover_caption || captions[cover.split('/').pop()] || category;
 %>
 <%- partial('_partial/document-start') %>
 <main class="inner-page article-detail-page" id="top" data-reading-entry data-reading-url="<%- url_for(page.path) %>" data-reading-title="<%= page.title %>" data-reading-category="<%= category %>" data-reading-date="<%= date(page.date, 'YYYY.MM.DD') %>" data-reading-minutes="<%= readingMinutes %>">
-  <div class="status-bar"><span>文章详情</span><strong><%= category %></strong><a class="status-bar__back" href="<%- url_for('/archives/') %>">← 返回文章列表</a></div>
   <div class="article-detail-layout">
-      <section class="article-cover" style="--article-cover: url('<%- url_for(page.cover || '/images/header-landscape.png') %>')" aria-label="文章封面">
-        <div class="article-cover__copy"><div class="article-detail-meta"><a class="tag" href="<%- url_for('/categories/' + category + '/') %>"><%= category %></a><time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY.MM.DD') %></time><span><%= readingMinutes %> MIN READ</span></div><h1><%= page.title %></h1><% if (page.description) { %><p><%= page.description %></p><% } %></div>
+      <header class="article-cover">
+        <div class="article-cover__copy">
+          <div class="article-detail-meta">
+            <a href="<%- url_for('/archives/') %>">← 全部文章</a>
+            <a class="tag" href="<%- url_for('/categories/' + category + '/') %>"><%= category %></a>
+            <time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY.MM.DD') %></time>
+            <span><%= readingMinutes %> 分钟阅读</span>
+          </div>
+          <h1 id="postTitle"><% page.title.split(/(?<=，)/).forEach(function (phrase) { %><span><%= phrase %></span><% }); %></h1>
+          <% if (page.description) { %><p><%= page.description %></p><% } %>
+        </div>
+        <a class="chapter-print" data-lightbox-src="<%- url_for(cover) %>" data-lightbox-caption="<%= page.title %>" href="<%- url_for(cover) %>" aria-label="放大文章封面">
+          <img src="<%- url_for(cover) %>" alt="" fetchpriority="high" />
+          <span aria-hidden="true"><%= caption %> <small>— sunny</small></span>
+        </a>
         <button type="button" class="resume-bookmark" data-resume-bookmark hidden>接着读</button>
-      </section>
+      </header>
     <% if (tocHtml && tocHtml.trim()) { %>
       <details class="article-mobile-toc">
         <summary><span>文章目录</span><span aria-hidden="true">＋</span></summary>
         <div><%- tocHtml %></div>
       </details>
     <% } %>
-      <article class="article-detail">
-        <div class="sr-only"><h1><%= page.title %></h1></div>
+    <article class="article-detail" aria-labelledby="postTitle">
       <div class="article-content"><%- page.content %></div>
       <% if (tags.length) { %>
         <div class="article-tags" aria-label="文章标签">
@@ -33,10 +53,6 @@
       <% } %>
     </article>
     <aside class="article-rail" aria-label="文章辅助信息">
-      <div class="article-rail-card">
-        <p class="mini-heading">阅读时间</p>
-        <div class="reading-stat"><strong><%= readingMinutes %></strong><span>分钟阅读</span></div>
-      </div>
       <%- partial('_partial/reading-voyage') %>
       <% if (tocHtml && tocHtml.trim()) { %>
         <nav class="article-rail-card article-toc" aria-label="文章目录">
@@ -50,7 +66,7 @@
         <button class="reading-resume" type="button" data-reading-resume hidden>继续上次阅读</button>
         <p class="reading-tool-status" data-reading-status role="status" aria-live="polite">读到喜欢的文章，可以先放进清单。</p>
       </div>
-      <a class="article-rail-card article-rss" href="<%- url_for('/atom.xml') %>">
+      <a class="article-rail-card article-rss" href="<%- url_for('/rss/') %>">
         <span>订阅更新</span><strong>RSS ↗</strong>
       </a>
     </aside>

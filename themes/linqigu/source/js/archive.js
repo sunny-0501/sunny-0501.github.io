@@ -38,12 +38,29 @@
   const pagination = shell.querySelector('#archivePagination');
   const viewLinks = [...shell.querySelectorAll('[data-archive-view-link]')];
   const categoryLinks = [...shell.querySelectorAll('[data-archive-category-link]')];
-  const topicLinks = [...shell.querySelectorAll('.archive-topic-links a')];
   const heading = shell.querySelector('#archiveViewHeading');
   const title = shell.querySelector('#archiveViewTitle');
   const hint = shell.querySelector('#filterHint');
   const empty = shell.querySelector('#emptyState');
   if (!list || !pagination || !heading || !title || !hint || !empty) return;
+  const landscape = shell.querySelector('[data-archive-landscapes]');
+  const scenes = JSON.parse(landscape?.dataset.archiveLandscapes || '{}');
+  const index = shell.querySelector('.logbook-index');
+  const compact = matchMedia('(max-width: 960px)');
+  const sizeIndex = () => { if (index) index.open = !compact.matches; };
+  compact.addEventListener('change', sizeIndex);
+  sizeIndex();
+
+  const surprise = shell.querySelector('[data-archive-surprise]');
+  if (surprise) {
+    const posts = JSON.parse(shell.querySelector('#archiveRandomPosts').textContent);
+    const pick = () => {
+      const candidates = posts.filter(path => path !== surprise.getAttribute('href'));
+      if (candidates.length) surprise.href = candidates[Math.floor(Math.random() * candidates.length)];
+    };
+    surprise.href = posts[Math.floor(Math.random() * posts.length)];
+    window.addEventListener('pageshow', event => { if (event.persisted) pick(); });
+  }
   const siteTitle = shell.dataset.archiveSiteTitle || '';
   const localAuthorPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
   const countKind = (kind) => routes.filter((route) => route.kind === kind).length;
@@ -140,7 +157,6 @@
     categoryLinks.forEach((link) => setSelected(link, route.kind === 'category'
       ? link.dataset.archiveCategoryLink === route.name
       : route.kind === 'posts' && link.dataset.archiveCategoryLink === ''));
-    topicLinks.forEach((link) => setSelected(link, sameFilter(getRoute(new URL(link.href).pathname), route)));
 
     document.querySelectorAll('[data-archive-link]').forEach((link) => {
       const linkedRoute = getRoute(new URL(link.href).pathname);
@@ -154,6 +170,12 @@
       link.closest('.nav-dropdown')?.classList.add('is-active');
     });
     document.title = route.title + (route.page > 1 ? ' · 第 ' + route.page + ' 页' : '') + (siteTitle ? ' · ' + siteTitle : '');
+    const scene = groupFor(route.kind);
+    if (landscape && scenes[scene] && landscape.parentElement.dataset.scene !== scene) {
+      landscape.parentElement.dataset.scene = scene;
+      landscape.src = scenes[scene];
+    }
+    if (compact.matches && index) index.open = false;
     shell.dataset.archiveCurrentView = route.kind;
     shell.dataset.archiveCurrentPage = String(route.page);
     shell.dataset.archiveCurrentPath = route.path;

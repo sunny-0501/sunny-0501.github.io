@@ -130,6 +130,13 @@
     opener?.focus({ preventScroll: true });
   });
   document.addEventListener('click', event => {
+    const print = event.target.closest('.contact-print, .chapter-print[data-lightbox-src]');
+    if (print && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      const group = print.closest('.print-line');
+      open(group ? [...group.querySelectorAll('.contact-print')] : [print], print);
+      return;
+    }
     const item = event.target.closest('.gallery-item[data-lightbox-src]');
     if (item) {
       const items = [...document.querySelectorAll('.gallery-item[data-lightbox-src]')].filter(node => !node.closest('[hidden]'));

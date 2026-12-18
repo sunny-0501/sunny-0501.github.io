@@ -2,38 +2,46 @@
   const friendSites = Array.isArray(site.data.friends) ? site.data.friends : [];
   const neighbors = friendSites.filter((friend) => friend.kind === 'blog');
   const inspirations = friendSites.filter((friend) => friend.kind !== 'blog');
+  const postcards = [
+    { image: 'links-cottage.jpg', title: '林间小屋', alt: '绿树掩映下的小屋，阳光洒在通往院子的路上' },
+    { image: 'gallery-poppy-hill.jpg', title: '山坡上的家', alt: '蓝天下，树梢掩映着山坡上的屋顶' },
+    { image: 'guestbook-country-house.jpg', title: '田野来信', alt: '草丛里的两个孩子经过红屋顶的乡间小屋' }
+  ];
   const friendIllustrations = ['gallery-poppy-hill.jpg', 'header-landscape.png', 'explore-moving-castle.jpg', 'guestbook-country-house.jpg'];
   const siteInfo = '名称：' + config.title + '\n地址：' + config.url.replace(/\/$/, '') + '/\n简介：' + config.description + '\n头像：' + config.url.replace(/\/$/, '') + url_for('/images/ghibli-houseboat-logo.png?v=houseboat-journal-v1');
 %>
 <%- partial('_partial/document-start', { friendsView: true }) %>
 <main class="inner-page friends-page harbor-page" id="top">
-  <div class="harbor-location"><a href="<%- url_for('/') %>">首页</a><span aria-hidden="true">/</span><span>友链</span></div>
-  <section class="harbor-intro" aria-labelledby="harborTitle">
-    <div class="harbor-intro__copy">
-      <h1 id="harborTitle">友链</h1>
-      <p class="harbor-intro__description">我平时会看的几个博客。也欢迎来交换链接。</p>
-      <aside class="harbor-intro__note" aria-labelledby="harborNoteTitle">
-        <h2 class="harbor-intro__note-label" id="harborNoteTitle">码头便笺 · 互访路线</h2>
-        <p>从推荐博客慢慢逛，也可以随风漫游，随机去串个门；想聊两句，就到留言信箱。</p>
-        <nav class="harbor-intro__note-links" aria-label="互访路线入口">
-          <a href="#neighbors">推荐博客 <span aria-hidden="true">↓</span></a>
-          <a href="#voyage">随风漫游 <span aria-hidden="true">↓</span></a>
-          <a href="#guestbook">留言信箱 <span aria-hidden="true">↓</span></a>
-        </nav>
-      </aside>
+  <header class="postcard" aria-labelledby="harborTitle">
+    <div class="postcard-picture">
+      <img src="<%- url_for('/images/' + postcards[0].image) %>" alt="<%= postcards[0].alt %>" fetchpriority="high" />
+      <div class="postcard-chooser" hidden>
+        <span aria-live="polite"><%= postcards[0].title %></span>
+        <div role="group" aria-label="更换明信片风景">
+          <% postcards.forEach(function(card, index) { %>
+            <button type="button" data-postcard-src="<%- url_for('/images/' + card.image) %>" data-alt="<%= card.alt %>" aria-label="<%= card.title %>" aria-pressed="<%= index === 0 %>"><%= String(index+1).padStart(2, '0') %></button>
+          <% }); %>
+        </div>
+      </div>
     </div>
-    <figure class="harbor-intro__picture">
-      <img src="<%- url_for('/images/links-cottage.jpg') %>" alt="绿树掩映下的乡间小屋，阳光洒在通往院子的路上" width="960" height="640" fetchpriority="high" />
-      <figcaption><span>GHIBLI HOUSEBOAT</span><span>友链与留言</span></figcaption>
-      <span class="harbor-postmark" aria-hidden="true"><span>風の便り</span><small>HELLO, NEIGHBOR</small></span>
-    </figure>
-  </section>
+    <div class="postcard-message">
+      <%- partial('_partial/postmark') %>
+      <div class="page-inscription">寄给来访的你</div>
+      <h1 class="letter-title" id="harborTitle">邻岸友链</h1>
+      <p>沿着小路走，就能遇见几位写博客的朋友。<br />如果你也有自己的小站，欢迎写信来。</p>
+      <nav class="leaf-actions" aria-label="互访路线入口">
+        <a href="#guestbook"><%- partial('_partial/ink', { motif: 'mail' }) %> 留言信箱</a>
+        <a href="#neighbors">推荐博客</a>
+        <a href="#voyage">随风漫游</a>
+      </nav>
+    </div>
+  </header>
   <section class="harbor-neighbors" id="neighbors" aria-labelledby="neighborsTitle">
-    <div class="harbor-section-heading"><div><h2 id="neighborsTitle">推荐博客</h2></div><p><%= neighbors.length %> 个站点 · 点击打开</p></div>
+    <div class="harbor-section-heading"><div><h2 id="neighborsTitle">推荐博客</h2></div><p><%= neighbors.length %> 个站点</p></div>
     <div class="harbor-friends">
       <% neighbors.forEach(function(friend, index) { %>
         <a class="harbor-friend" href="<%= friend.url %>" target="_blank" rel="noopener noreferrer">
-          <span class="harbor-friend__scene" aria-hidden="true"><img src="<%- url_for('/images/' + friendIllustrations[index % friendIllustrations.length]) %>" alt="" loading="lazy" width="400" height="120" /><span class="harbor-friend__number"><%= String(index + 1).padStart(2, '0') %></span><small>画舫配图</small></span>
+          <span class="harbor-friend__scene" aria-hidden="true"><img src="<%- url_for('/images/' + friendIllustrations[index % friendIllustrations.length]) %>" alt="" loading="lazy" width="400" height="180" /></span>
           <span class="harbor-friend__identity"><span class="harbor-friend__avatar"><span aria-hidden="true"><%= friend.name.slice(0, 1) %></span><% if (friend.avatar) { %><img src="<%= friend.avatar %>" alt="" loading="lazy" width="48" height="48" /><% } %></span><span><strong><%= friend.name %></strong><small><%= friend.note || '个人博客' %></small></span></span>
           <p><%= friend.description %></p>
           <span class="harbor-friend__visit">访问博客 <span aria-hidden="true">↗</span></span>

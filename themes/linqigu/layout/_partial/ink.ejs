@@ -1,0 +1,38 @@
+<svg class="ink-drawing ink-<%= motif %>" viewBox="0 0 88 72" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <% if (motif === 'pen') { %>
+    <path d="M5 62q14-12 20-4t17-1q8-6 16-1t21 0" opacity=".75"/>
+    <g transform="rotate(8 45 35)">
+      <path d="M23 43 58 6q5-4 10 1l5 5q4 5 0 10L37 55Z" fill="#83a799"/>
+      <path d="m23 43-6 18 20-6Z" fill="#f9e5ae"/>
+      <path d="m17 61 11-11m-1-11 14 12m7-35 16 15m-15-9L34 37" />
+      <circle cx="28" cy="50" r="2" fill="#805340"/>
+      <path d="m56 8 16 15-4 4-16-15Z" fill="#e9b476"/>
+    </g>
+  <% } else if (motif === 'book') { %>
+    <path d="M7 29 38 20l28 1 15 32-33 10-36-5Z" fill="#839d74"/>
+    <path d="M8 24q19-8 34 1 11-11 27-12l9 35Q60 49 48 59q-12-8-34-6Z" fill="#e4c892"/>
+    <path d="M10 19q18-5 32 6 10-12 26-16l7 34q-15 2-27 15-14-10-33-10Z" fill="#fff6d9"/>
+    <path d="m42 25 6 33m-30-31q11-1 18 4m-16 3q9 0 15 4m-14 2 8 2m22-15q6-6 13-8m-12 14q4-5 12-7m-10 12 6-4" opacity=".64"/>
+    <path d="m35 21 5 35-6-4-4 5-3-38Z" fill="#d87958"/>
+    <path d="M48 22q-4-9-2-17m1 10q-11 0-11-9 9 2 11 9Zm0-2q5-12 13-10-1 8-13 10Z" fill="#97b779"/>
+  <% } else if (motif === 'camera') { %>
+    <path d="M16 24q-16-8-11 10t10 11m55-22q16-3 13 14l-3 10"/>
+    <g transform="rotate(-8 45 37)">
+      <path d="M19 20v-6h10v6m4 1 4-10h16l5 10" fill="#e6ad6f"/>
+      <rect x="13" y="19" width="62" height="38" rx="6" fill="#ffefcc"/>
+      <path d="M13 29h62v19H13Z" fill="#83a499"/>
+      <circle cx="43" cy="39" r="16" fill="#ffe3ae"/><circle cx="43" cy="39" r="11" fill="#506d69"/><circle cx="40" cy="35" r="3.3" fill="#fffdef"/>
+      <path d="M61 23h8v4h-8zM19 24h6m39 26h4M45 31q6 3 5 9"/><circle cx="22" cy="35" r="3" fill="#d57551"/>
+    </g>
+    <path d="M66 9 70 3m2 10 8-3M27 63l-4 5"/>
+  <% } else if (motif === 'mail') { %>
+    <path d="M6 33q10 1 17-2M9 40l12-1m-5 8 6-1"/>
+    <g transform="rotate(-12 49 40)">
+      <path d="M25 28 51 8l26 20v31H25Z" fill="#e4b57a"/>
+      <path d="M31 41V19h39v22L49 52Z" fill="#fff8e5"/>
+      <path d="M39 25h13m-13 5h22m-22 5h15" opacity=".65"/>
+      <path d="m25 28 26 18 26-18v31H25Z" fill="#f5d9a2"/><path d="m26 58 20-16m30 16L56 42"/>
+      <circle cx="51" cy="45" r="6" fill="#c46950"/><path d="M49 45h4" stroke="#fff7d7"/>
+    </g>
+  <% } %>
+</svg>
