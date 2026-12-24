@@ -1,0 +1,39 @@
+backend:
+  name: turbo-github
+  branch: main
+
+locale: zh_Hans
+site_url: https://sunny-0501.github.io
+logo_url: /images/ghibli-houseboat-logo.webp
+publish_mode: editorial_workflow
+media_folder: source/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: posts
+    label: 文章
+    label_singular: 文章
+    folder: source/_posts
+    create: true
+    delete: false
+    extension: md
+    format: yaml-frontmatter
+    slug: '{{slug}}'
+    fields:
+      - { label: 标题, name: title, widget: string }
+      - label: 发布日期（北京时间）
+        name: date
+        widget: datetime
+        default: '{{now}}'
+        format: 'YYYY-MM-DD HH:mm:ss'
+        picker_utc: false
+        hint: 默认使用设备当前时间，请按北京时间填写；发布时间也用于生成文章链接。
+      - { label: 摘要, name: description, widget: text, required: false }
+      - { label: 分类, name: categories, widget: list, required: false }
+      - { label: 标签, name: tags, widget: list, required: false }
+      - { label: 封面, name: cover, widget: image, required: false, choose_url: true }
+      - { label: 封面说明, name: cover_caption, widget: string, required: false }
+      - { label: 归档, name: archived, widget: boolean, required: false }
+      - { label: 航空文章, name: aviation, widget: boolean, required: false }
+      - { label: 航空插画标识, name: art, widget: hidden, required: false }
+      - { label: 正文, name: body, widget: markdown }

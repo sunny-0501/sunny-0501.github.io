@@ -33,6 +33,19 @@ jobs:
       - name: Build site
         run: npm run build
 
+      - name: Configure writing desk sign-in
+        env:
+          CMS_TURBO_SITE_ID: ${{ vars.CMS_TURBO_SITE_ID }}
+        run: |
+          node <<'NODE'
+          const { writeFileSync } = require('node:fs');
+          const siteId = (process.env.CMS_TURBO_SITE_ID || '').trim();
+          if (siteId && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(siteId)) {
+            throw new Error('CMS_TURBO_SITE_ID must be a Decap Turbo Site ID (UUID)');
+          }
+          writeFileSync('public/admin/site.json', JSON.stringify({ siteId: siteId || null }) + '\n');
+          NODE
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
