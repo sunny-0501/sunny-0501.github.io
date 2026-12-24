@@ -55,7 +55,7 @@
   <script type="application/json" id="archiveRandomPosts"><%- JSON.stringify(allPosts.map((post) => url_for(post.path))).replace(/</g, '\\u003c') %></script>
   <header class="archive-hero leaf-cover" aria-labelledby="archiveTitle">
     <div class="leaf-copy">
-      <div class="page-inscription"><%- partial('_partial/ink', { motif: 'pen' }) %> sunny 的手记本</div>
+      <div class="page-inscription"><%- partial('_partial/ink', { motif: 'pen' }) %> sosei 的手记本</div>
       <h1 id="archiveTitle">手记归档</h1>
       <p data-typewriter>做过的项目、读过的书，还有路上的见闻。</p>
       <nav class="archive-view-tabs" aria-label="文章浏览方式">
@@ -122,7 +122,7 @@
     </section>
   </div>
   <footer class="logbook-colophon">
-    <a href="<%- url_for('/explore/') %>"><img src="<%- url_for('/images/avatar.png') %>" alt="" loading="lazy" width="36" height="36" />关于 sunny</a>
+    <a href="<%- url_for('/explore/') %>"><img src="<%- url_for('/images/avatar.png') %>" alt="" loading="lazy" width="36" height="36" />关于 sosei</a>
     <a href="https://github.com/sunny-0501" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     <span><% if (allPosts.length) { %>自 <%= date(allPosts[allPosts.length - 1].date, 'YYYY 年 M 月') %>起，<% } %>共写下 <%= totalWords.toLocaleString('zh-CN') %> 字</span>
     <a href="<%- url_for('/rss/') %>">订阅更新</a>

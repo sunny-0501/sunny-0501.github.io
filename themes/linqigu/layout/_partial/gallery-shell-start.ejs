@@ -6,7 +6,7 @@
   <header class="darkroom-title">
     <div>
       <% if (isAlbum) { %><a class="gallery-back-link" href="<%- url_for('/gallery/') %>">← 返回相册</a><% } %>
-      <div class="page-inscription film-stripe" aria-hidden="true"><span></span> SUNNY’S PHOTO ALBUM</div>
+      <div class="page-inscription film-stripe" aria-hidden="true"><span></span> SOSEI’S PHOTO ALBUM</div>
       <h1 id="galleryTitle"><%= title %> <%- partial('_partial/ink', { motif: 'camera' }) %></h1>
       <p><%= isAlbum ? description : albums.length + ' 本相册，' + photos + ' 张照片。' + description %></p>
     </div>
