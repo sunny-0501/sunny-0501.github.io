@@ -13,7 +13,6 @@ body.home-page .desk-photos { margin-top: 20px; }
 
 /* A small reading adjustment connects the scene note to the article section. */
 body.home-page .journal-section-title h2 { font-size: 26px; letter-spacing: .035em; }
-body.home-page .journal-section-note { font-size: 12px; line-height: 1.75; }
 body.home-page .journal-home .article-body { min-width: 0; }
 body.home-page .journal-home .article-body h3 { overflow-wrap: anywhere; text-wrap: pretty; }
 body.home-page .journal-home .article-body p { max-width: 46em; }
@@ -107,7 +106,6 @@ body.home-page .desk-notepad::after {
     margin-bottom: 6px;
   }
 
-  body.home-page .journal-section-title > div { gap: 3px; }
 
   body.home-page .journal-section-title h2 {
     font-size: 25px;
@@ -115,15 +113,8 @@ body.home-page .desk-notepad::after {
     letter-spacing: .04em;
   }
 
-  body.home-page .journal-section-note { font-size: 12px; line-height: 1.65; }
   body.home-page .journal-section-title > a { padding-bottom: 3px; }
 
-  body.home-page .journal-toolbar-bottom {
-    min-height: 36px;
-    gap: 10px;
-    margin-top: 1px;
-    padding: 1px 0 3px;
-  }
 
   body.home-page:not(.layout-grid) .journal-home .article-row {
     grid-template-columns: 124px minmax(0, 1fr) auto;
@@ -319,12 +310,7 @@ body.home-page .desk-notepad::after {
 
   body.home-page .journal-content { padding-top: 16px; }
   body.home-page .journal-section-title { margin-bottom: 12px; }
-  body.home-page .journal-section-title > div { gap: 5px; }
 
-  body.home-page .journal-toolbar-bottom {
-    margin-top: 4px;
-    padding: 3px 0 5px;
-  }
 }
 
 @keyframes scenery-paper-sun {

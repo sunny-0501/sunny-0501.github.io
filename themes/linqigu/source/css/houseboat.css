@@ -90,9 +90,6 @@ body.wind-on .houseboat-breeze > i:nth-child(3) { animation-duration: 17s; anima
 @media (max-width: 940px) {
   .houseboat-welcome__route { gap: 8px; font-size: 8px; }
   .houseboat-vignette { width: 155px; right: 6px; }
-  .home-page .home-article-toolbar { flex-wrap: wrap; gap: 7px; }
-  .home-page .home-article-toolbar .content-tabs { flex-basis: 100%; }
-  .home-page .article-layout-options { margin-left: auto; padding: 4px 0 0; border-left: 0; }
 }
 @media (max-width: 720px) {
   .houseboat-welcome { min-height: 60px; padding-top: 2px; }

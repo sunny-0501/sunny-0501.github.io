@@ -6,13 +6,25 @@ body.boarding-open { overflow: hidden; }
 .boarding[open] { animation: boarding-arrive .65s ease both; }
 .boarding__scene { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100%; padding: clamp(24px, 4vw, 58px) clamp(24px, 5.5vw, 84px) 26px; overflow: hidden; }
 .boarding__landscape, .boarding__veil, .boarding__grain { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.boarding__landscape { object-fit: cover; object-position: 64% center; filter: saturate(.8); animation: boarding-landscape 22s ease-in-out infinite alternate; }
-.boarding__veil { background: linear-gradient(90deg, rgba(14,52,47,.8), rgba(21,60,53,.34) 48%, rgba(18,45,38,.06) 76%), linear-gradient(0deg, rgba(13,40,32,.65), transparent 45%, rgba(21,49,43,.12)); }
+.boarding__landscape { object-fit: cover; object-position: 60% center; filter: saturate(.8); animation: boarding-landscape 22s ease-in-out infinite alternate; }
+.boarding__veil { background: linear-gradient(90deg, #0c352fcf, #0c352f66 48%, transparent 85%), linear-gradient(0deg, #06261eaa, transparent 50%, #0e2c2544); }
 .boarding__grain { z-index: 1; opacity: .15; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.45' d='M0 0h180v180H0z'/%3E%3C/svg%3E"); }
 .boarding__header { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .boarding__brand { display: inline-flex; align-items: center; gap: 13px; font-family: var(--serif); font-size: 20px; font-weight: 600; letter-spacing: .14em; }
 .boarding__brand img { flex: 0 0 44px; width: 44px; height: 44px; filter: drop-shadow(0 3px 7px #173e3930); }
-.boarding__skip { display: inline-flex; align-items: center; gap: 18px; padding: 12px 0; border: 0; border-bottom: 1px solid #fff8dc55; background: transparent; color: #fffcf0; font-size: 11px; letter-spacing: .07em; }
+.boarding__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #1d3b34cf;
+  color: #fffdf4;
+  border: 1px solid #fff8e070;
+  border-radius: 24px;
+  font: 500 14px/1.25 var(--sans);
+  white-space: nowrap;
+}
 .boarding__skip span { font-size: 18px; }
 .boarding__content { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 40px; width: 100%; max-width: 1120px; margin-inline: auto; padding: 40px 0; }
 .boarding__poem { min-width: 0; }
@@ -74,26 +86,33 @@ body.boarding-open { overflow: hidden; }
 @media (max-width: 900px) { .boarding__content { gap: 26px; } .boarding__ticket { flex-basis: 290px; margin-top: 70px; } .boarding__ticket-main { padding: 22px 21px 18px; } .boarding__ticket-stub { padding: 19px 21px; } .boarding__poem > p { font-size: 12px; } .boarding .boarding__poem h2 { font-size: clamp(36px, 5.3vw, 49px); } }
 @media (max-width: 680px) {
   .boarding__scene { padding: 24px 24px 19px; }
-  .boarding__landscape { object-position: 65% center; }
-  .boarding__veil { background: linear-gradient(90deg, rgba(18,54,45,.78), rgba(18,54,45,.3)), linear-gradient(0deg, rgba(12,41,34,.6), transparent 55%); }
-  .boarding__brand { gap: 9px; font-size: 16px; }
+  .boarding__header { gap: 6px; }
+  .boarding__brand { gap: 7px; font-size: 16px; }
   .boarding__brand img { flex-basis: 36px; width: 36px; height: 36px; }
-  .boarding__skip { gap: 7px; font-size: 9px; white-space: nowrap; }
+  .boarding__skip { font-size: 13px; }
   .boarding__skip span { font-size: 15px; }
   .boarding__content { flex-direction: column; align-items: flex-start; justify-content: center; gap: 30px; padding: 35px 0; }
   .boarding__poem { padding: 0; }
   .boarding .boarding__poem h2 { margin-bottom: 17px; font-size: clamp(37px, 9vw, 54px); line-height: 1.4; }
-  .boarding__poem > p { font-size: 12px; }
-  .boarding__ticket { flex-basis: auto; align-self: flex-end; width: min(100%, 320px); margin: 0 4px 0 0; transform: rotate(2deg); }
+  .boarding__poem > p { font-size: 14px; line-height: 1.8; }
+  .boarding__ticket { flex-basis: auto; align-self: flex-end; width: min(100%, 320px); margin: 0 4px 0 0; transform: rotate(1deg); }
   .boarding__ticket-main { padding: 18px 23px 16px; }
   .boarding__ticket-top { padding-bottom: 13px; }
   .boarding__route { padding: 17px 0; }
   .boarding__route > span { gap: 6px; }
-  .boarding__route strong { font-size: 21px; }
+  .boarding__route strong { font-size: 20px; }
   .boarding__ticket-stub { padding: 18px 23px 16px; }
   .boarding__enter { min-height: 46px; padding: 12px 16px; font-size: 14px; }
   .boarding__paper-plane { right: auto; left: 19px; bottom: 21px; width: 97px; opacity: .65; }
   .boarding__validation { right: -10px; top: -22px; width: 63px; height: 63px; }
+}
+.boarding__ticket small { font-size: 12px; color: #4c6659; }
+.boarding .boarding__enter:focus-visible { outline: 2px solid #aa6a2c; outline-offset: 4px; }
+@media (max-width: 355px) {
+  .boarding__scene { padding: 16px; }
+  .boarding__content { gap: 20px; padding: 18px 0; }
+  .boarding__brand { letter-spacing: .05em; }
+  .boarding .boarding__poem h2 { font-size: 30px; margin-bottom: 10px; }
 }
 @media (max-height: 750px) and (min-width: 681px) { .boarding__scene { padding-top: 28px; padding-bottom: 20px; } .boarding__content { padding: 25px 0; } .boarding__ticket { margin-top: 40px; } }
 :root[data-motion="reduced"] .boarding__leaves { display: none; }

@@ -5,13 +5,14 @@
   <% const sourcePath = ['source', ...String(post.source || '').replace(/^source\//, '').split('/')].map(encodeURIComponent).join('/'); %>
   <% const archive = typeof inArchive !== 'undefined' && inArchive;
      const originalSummary = (post.excerpt || post.content || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-     const summary = (archive && post.description) || (typeof summaries !== 'undefined' && summaries[String(post.source || '').split('/').pop()]) || originalSummary; %>
+     const teaser = typeof summaries !== 'undefined' && summaries[String(post.source || '').split('/').pop()];
+     const summary = teaser || post.description || originalSummary; %>
   <% const readingMinutes = Math.max(1, Math.ceil(originalSummary.length / 400)); %>
   <article class="article-row" data-category="<%= category %>" data-categories="<%= JSON.stringify(categories) %>">
     <div class="article-thumb <%= thumbMap[category] || 'thumb-tool' %>"><img src="<%- url_for(post.cover || (category === '随笔' && String(post.title).includes('城市') ? '/images/hat-shop.jpg' : coverMap[category]) || '/images/header-landscape.png') %>" alt="" loading="lazy" width="320" height="220" /></div>
     <div class="article-body">
-      <div class="article-meta"><span class="tag"><%= category %></span><% if (!archive) { %><time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time><% } %><span><%= readingMinutes %><%= archive ? ' 分钟阅读' : ' MIN' %></span></div>
-      <h3><a class="article-link" href="<%- url_for(post.path) %>"><%= post.title %></a></h3>
+      <div class="article-meta"><span class="tag"><%= category %></span><% if (!archive) { %><time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time><% } %><span><%= readingMinutes %><%= archive ? ' 分钟阅读' : ' 分钟' %></span></div>
+      <h3><a class="article-link" href="<%- url_for(post.path) %>"><% post.title.split(/(?<=，)/).forEach((phrase) => { %><span><%= phrase %></span><% }); %></a></h3>
       <p><%= summary.length > 100 ? summary.slice(0, 100) + '…' : summary %></p>
     </div>
     <span class="row-actions"><a class="archive-action" data-author-only hidden href="https://github.com/sunny-0501/sunny-0501.github.io/edit/main/<%= sourcePath %>" target="_blank" rel="noopener noreferrer" title="在 GitHub 源文件中添加 archived: true；需要仓库写入权限" aria-label="在 GitHub 编辑文章《<%= post.title %>》并归档">归档</a><span class="row-arrow" aria-hidden="true">↗</span></span>

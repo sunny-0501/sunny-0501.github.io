@@ -1,0 +1,16 @@
+<nav class="reading-bar" aria-label="阅读导航">
+  <a href="<%- url_for('/archives/') %>">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H4m7-7-7 7 7 7"/></svg>全部文章
+  </a>
+  <% if (hasToc) { %>
+    <button type="button" data-reading-toc aria-controls="articleContents">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>目录
+    </button>
+  <% } %>
+  <%- partial('_partial/reading-shortcut', { label: '收藏' }) %>
+  <button type="button" data-reading-top aria-label="回到顶部"><%- partial('_partial/paper-plane') %></button>
+</nav>
+<div class="reading-notice" data-reading-notice hidden>
+  <span data-notice-text></span>
+  <a href="<%- url_for('/explore/#bookshelf') %>" data-reading-link>查看清单 →</a>
+</div>

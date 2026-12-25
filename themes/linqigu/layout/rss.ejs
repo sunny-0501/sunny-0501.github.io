@@ -12,7 +12,7 @@
       <div class="feed-address"><code id="feedAddress"><%= full_url_for('/atom.xml') %></code><button class="feed-copy" type="button" data-copy-feed hidden aria-describedby="feedCopyStatus">复制地址</button></div>
       <p class="feed-copy-status" id="feedCopyStatus" role="status" aria-live="polite">长按或选中地址即可复制。</p>
       <a class="feed-open" href="<%- url_for('/atom.xml') %>"><%- partial('_partial/ink', { motif: 'mail' }) %> 打开订阅源</a>
-      <a class="feed-return" href="<%- url_for('/explore/') %>">返回「我的」</a>
+      <a class="feed-return" href="<%- url_for('/explore/') %>">关于 sosei</a>
     </div>
   </section>
   <section class="mail-log" aria-labelledby="recentTitle">

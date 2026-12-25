@@ -25,7 +25,34 @@ body.wind-on .site-header-bar .brand-logo { animation: none; }
 .site-header-bar .brand-caption { transition: opacity .4s ease, transform .45s var(--nav-ease); }
 .site-header-bar.is-scrolled .brand-wordmark { transform: translateX(-3px); }
 .site-header-bar.is-scrolled .brand-caption { opacity: .72; transform: translateY(-1px); }
-.site-header-bar .main-nav { position: relative; }
+.site-header-bar .main-nav { position: relative; --nav-size: 14px; }
+.site-header-bar .main-nav a,
+.site-header-bar .main-nav .nav-dropdown__link,
+.site-header-bar .main-nav .nav-dropdown__more { font-size: var(--nav-size); letter-spacing: .035em; }
+body .site-header-bar .main-nav .nav-dropdown__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 70px;
+  min-height: 44px;
+  padding: 0 6px;
+  color: var(--soft-ink);
+}
+body .site-header-bar .main-nav .nav-dropdown__more:is(.active, :hover, [aria-expanded='true']) { color: var(--deep-forest); font-weight: 700; }
+.site-header-bar .nav-dropdown__menu { min-width: 176px; padding: 6px 8px; max-height: calc(100dvh - var(--site-header-height, 100px) - 16px); overflow-y: auto; }
+.site-header-bar .main-nav .nav-dropdown__item { font: 500 14px/1.5 var(--sans); padding: 0 13px; min-height: 46px; gap: 8px; }
+.site-header-bar #myMenu > :first-child { border-bottom: 1px solid var(--card-border); border-radius: 0; font-weight: 600; color: var(--deep-forest); }
+.site-header-bar #myMenu > :first-child::before { opacity: .87; }
+.site-header-bar #myMenu > :not(:first-child)::before { content: none; }
+@media (min-width: 901px) {
+  body .site-header-bar .site-shell { max-width: 1320px; }
+  .site-header-bar .main-nav { gap: clamp(12px, 2.2vw, 30px); }
+}
+@media (max-width: 900px) { .site-header-bar .main-nav { --nav-size: 13px; gap: 7px; } }
+@media (max-width: 355px) { .site-header-bar .main-nav { --nav-size: 12px; } }
 .site-header-bar .main-nav > a,
 .site-header-bar .nav-dropdown__bar > a { transition: color .22s ease, background-color .25s ease, transform .3s var(--nav-ease); }
 .site-header-bar .main-nav[data-indicator-ready] a::after { opacity: 0; }

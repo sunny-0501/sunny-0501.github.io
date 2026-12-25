@@ -1,7 +1,5 @@
 (() => {
   const toggle = document.querySelector('#themeToggle');
-  const rows = [...document.querySelectorAll('.article-row')];
-  const emptyState = document.querySelector('#emptyState');
   const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
   const appearanceToggle = document.querySelector('#appearanceToggle');
   const appearancePanel = document.querySelector('#appearancePanel');
@@ -9,7 +7,7 @@
   const themeHueValue = document.querySelector('#themeHueValue');
   const accentHue = document.querySelector('#accentHue');
   const accentHueValue = document.querySelector('#accentHueValue');
-  const layoutOptions = [...document.querySelectorAll('[data-layout-mode]')];
+  const layoutToggle = document.querySelector('[data-layout-toggle]');
   const windIntensity = document.querySelector('#windIntensity');
   const windIntensityValue = document.querySelector('#windIntensityValue');
   const windLayer = document.querySelector('#windLayer');
@@ -19,7 +17,7 @@
   };
   const storage = {
     getItem(key) { try { return window.localStorage.getItem(key); } catch { return null; } },
-    setItem(key, value) { try { window.localStorage.setItem(key, value); } catch {} },
+    setItem(key, value) { try { window.localStorage.setItem(key, value); return true; } catch { return false; } },
   };
   const initialWindIntensity = () => {
     const stored = storage.getItem('blog-wind-intensity');
@@ -74,7 +72,6 @@
     return intensity;
   };
   window.addEventListener('resize', () => applyWind(windIntensity?.value ?? 60), { passive: true });
-  let activeCategory = 'all';
   let revealObserver;
 
   const applyMotionPreference = () => {
@@ -211,16 +208,15 @@
 
   // Keep the same links and focus throughout the layout change.
   const applyLayout = (mode, animate = false) => {
-    if (!document.body.classList.contains('home-page')) {
-      document.body.classList.remove('layout-grid');
-      return;
-    }
+    if (!layoutToggle) return;
     const grid = mode === 'grid';
     const articleList = document.querySelector('.home-page .article-list');
     const isGrid = document.body.classList.contains('layout-grid');
     const setLayout = () => {
       document.body.classList.toggle('layout-grid', grid);
-      layoutOptions.forEach((option) => option.setAttribute('aria-pressed', String(option.dataset.layoutMode === mode)));
+      layoutToggle.hidden = false;
+      layoutToggle.title = grid ? '切换为列表布局' : '切换为网格布局';
+      layoutToggle.setAttribute('aria-label', layoutToggle.title);
       storage.setItem('blog-layout', grid ? 'grid' : 'list');
     };
 
@@ -229,7 +225,9 @@
   };
 
   applyLayout(storage.getItem('blog-layout') || 'list');
-  layoutOptions.forEach((option) => option.addEventListener('click', () => applyLayout(option.dataset.layoutMode, true)));
+  layoutToggle?.addEventListener('click', () => {
+    applyLayout(document.body.classList.contains('layout-grid') ? 'list' : 'grid', true);
+  });
 
   const setAppearanceOpen = (open) => {
     if (!appearancePanel || !appearanceToggle) return;
@@ -344,6 +342,22 @@
   });
 
 
+  const menuShelf = document.querySelector('#myMenu a[href$="#bookshelf"]');
+  const menuAuthor = menuShelf?.nextElementSibling;
+  if (menuShelf && menuAuthor && document.querySelector('#bookshelf')) {
+    const syncShelfLink = () => {
+      for (const link of [menuShelf, menuAuthor]) {
+        const active = link === (location.hash === '#bookshelf' ? menuShelf : menuAuthor);
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+    menuShelf.addEventListener('click', () => closeNavDropdowns());
+    window.addEventListener('hashchange', syncShelfLink);
+    syncShelfLink();
+  }
+
   const searchTrigger = document.querySelector('#searchTrigger');
   const searchDialog = document.querySelector('#siteSearchDialog');
   const searchInput = document.querySelector('#siteSearchInput');
@@ -386,10 +400,34 @@
     return searchIndexPromise;
   };
 
+  // Keep user input literal, even when the search includes punctuation or markup.
+  const highlightMatches = (element, text, query) => {
+    const lower = text.toLowerCase();
+    let start = 0;
+    let index = lower.indexOf(query);
+    while (index >= 0) {
+      const mark = document.createElement('mark');
+      mark.textContent = text.slice(index, index + query.length);
+      element.append(text.slice(start, index), mark);
+      start = index + query.length;
+      index = lower.indexOf(query, start);
+    }
+    element.append(text.slice(start));
+  };
+
+  const searchExcerpt = (text, query) => {
+    const match = Math.max(0, text.toLowerCase().indexOf(query));
+    const before = Array.from(text.slice(Math.max(0, match - 20), match)).slice(-10).join('');
+    const length = Math.max(36 - Array.from(before).length, Array.from(query).length);
+    const after = Array.from(text.slice(match, match + length * 2)).slice(0, length).join('');
+    return (before.length < match ? '…' : '') + before + after + (match + after.length < text.length ? '…' : '');
+  };
+
   const renderSearchResults = (entries, rawQuery) => {
     if (!searchResults || !searchStatus) return;
     const query = rawQuery.trim().toLowerCase();
     searchResults.replaceChildren();
+    searchDialog.scrollTop = 0;
 
     if (!query) {
       searchDialog.dataset.sprout = 'idle';
@@ -403,7 +441,7 @@
         const content = entry.content.toLowerCase();
         const titleMatch = title.includes(query);
         const contentMatch = content.includes(query);
-        return { ...entry, titleMatch, score: titleMatch ? 2 : contentMatch ? 1 : 0 };
+        return { ...entry, score: titleMatch ? 2 : contentMatch ? 1 : 0 };
       })
       .filter((entry) => entry.score > 0)
       .sort((first, second) => second.score - first.score)
@@ -420,12 +458,9 @@
       result.href = entry.url;
 
       const title = document.createElement('strong');
-      title.textContent = entry.title;
+      highlightMatches(title, entry.title, query);
       const summary = document.createElement('span');
-      const lowerContent = entry.content.toLowerCase();
-      const matchIndex = lowerContent.indexOf(query);
-      const start = Math.max(0, matchIndex - 46);
-      summary.textContent = `${start > 0 ? '…' : ''}${entry.content.slice(start, start + 126)}${entry.content.length > start + 126 ? '…' : ''}`;
+      highlightMatches(summary, searchExcerpt(entry.content, query), query);
       const arrow = document.createElement('i');
       arrow.setAttribute('aria-hidden', 'true');
       arrow.textContent = '↗';
@@ -567,76 +602,6 @@
     window.open(issueUrl, '_blank', 'noopener,noreferrer');
   });
 
-  const filterHint = document.querySelector('#filterHint');
-  const tabFilters = [...document.querySelectorAll('.home-page .content-tabs [data-filter]')];
-  const isHomeFilter = Boolean(document.querySelector('.home-page #articleList'));
-  const filterAnimations = new Set();
-  const filterMotionAllowed = () => !document.hidden && !reducedMotion.matches && document.documentElement.dataset.motion !== 'reduced';
-  const stopFilterFeedback = () => {
-    filterAnimations.forEach((animation) => animation.cancel());
-    filterAnimations.clear();
-  };
-  const animateFilterFeedback = (element, opacity) => {
-    if (!element || !filterMotionAllowed()) return;
-    const animation = element.animate([{ opacity }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
-    filterAnimations.add(animation);
-    const forget = () => filterAnimations.delete(animation);
-    animation.finished.then(forget, forget);
-  };
-  const filterRows = (feedback) => {
-    stopFilterFeedback();
-    let visible = 0;
-    rows.forEach((row) => {
-      const categories = row.dataset.categories ? JSON.parse(row.dataset.categories) : [row.dataset.category];
-      const show = activeCategory === 'all' || categories.includes(activeCategory);
-      if (show) visible += 1;
-      const wasHidden = row.hidden;
-      row.hidden = !show;
-      if (show) {
-        revealObserver?.unobserve(row);
-        row.classList.remove('reveal-pending');
-        if (wasHidden && feedback) animateFilterFeedback(row, .88);
-      }
-    });
-    if (emptyState) emptyState.hidden = visible > 0;
-    if (filterHint) filterHint.textContent = activeCategory === 'all' ? '共 ' + visible + ' 篇文章' : activeCategory + ' · ' + visible + ' 篇文章';
-  };
-  const setActiveCategory = (category, feedback = false) => {
-    const previousCategory = activeCategory;
-    activeCategory = tabFilters.some((tab) => tab.dataset.filter === category) ? category : 'all';
-    filterRows(feedback && previousCategory !== activeCategory);
-    if (feedback && previousCategory !== activeCategory) animateFilterFeedback(filterHint, .6);
-    tabFilters.forEach((item) => {
-      const selected = item.dataset.filter === activeCategory;
-      item.classList.toggle('selected', selected);
-      if (selected) item.setAttribute('aria-current', 'true');
-      else item.removeAttribute('aria-current');
-    });
-  };
-  if (isHomeFilter) {
-    setActiveCategory(new URLSearchParams(window.location.search).get('category') || 'all');
-    const syncFilterMotion = () => { if (!filterMotionAllowed()) stopFilterFeedback(); };
-    motionMedia.addEventListener('change', syncFilterMotion);
-    new MutationObserver(syncFilterMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-    document.addEventListener('visibilitychange', syncFilterMotion);
-    window.addEventListener('pagehide', stopFilterFeedback);
-    tabFilters.forEach((tab) => tab.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      const category = tab.dataset.filter;
-      if (activeCategory === category) return;
-
-      const url = new URL(window.location.href);
-      if (category === 'all') url.searchParams.delete('category');
-      else url.searchParams.set('category', category);
-      window.history.pushState({ category }, '', url);
-      setActiveCategory(category, true);
-    }));
-    window.addEventListener('popstate', () => {
-      setActiveCategory(new URLSearchParams(window.location.search).get('category') || 'all', true);
-    });
-  }
-
   const quoteCard = document.querySelector('.quote-card');
   const quoteSlides = [...document.querySelectorAll('.quote-slide')];
   const quoteControls = [...document.querySelectorAll('.quote-control')];
@@ -678,11 +643,38 @@
   if (headerBar && 'ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(headerBar);
   const readingEntry = document.querySelector('[data-reading-entry]');
   const readingShelf = document.querySelector('[data-reading-shelf]');
-  const readingSave = document.querySelector('[data-reading-save]');
-  const readingSaveLabel = document.querySelector('[data-reading-save-label]');
+  const saveButtons = [...document.querySelectorAll('[data-reading-save]')];
+  const readingSave = document.querySelector('.reading-save');
+  const readingNotice = document.querySelector('[data-reading-notice]');
+  let noticeTimer;
+  const dismissNotice = () => {
+    if (!readingNotice || readingNotice.contains(document.activeElement)) return;
+    readingNotice.hidden = true;
+    clearTimeout(noticeTimer);
+  };
+  const showNotice = (message, showLink) => {
+    if (!readingNotice) return;
+    readingNotice.querySelector('[data-notice-text]').textContent = message;
+    readingNotice.querySelector('[data-reading-link]').hidden = !showLink;
+    readingNotice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(dismissNotice, 6000);
+  };
+  readingNotice?.addEventListener('focusout', () => requestAnimationFrame(dismissNotice));
+  document.querySelector('[data-reading-top]')?.addEventListener('click', () => {
+    readingEntry.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: motion.allowed() ? 'smooth' : 'instant' });
+  });
+  const mobileToc = document.querySelector('#articleContents');
+  document.querySelector('[data-reading-toc]')?.addEventListener('click', () => {
+    if (!mobileToc) return;
+    mobileToc.open = true;
+    mobileToc.querySelector('summary').focus({ preventScroll: true });
+    mobileToc.scrollIntoView({ block: 'start', behavior: motion.allowed() ? 'smooth' : 'instant' });
+  });
   const readingResume = document.querySelector('[data-reading-resume]');
   const readingStatus = document.querySelector('[data-reading-status]');
-  const readingSaveMark = readingSave?.querySelector('[aria-hidden="true"]');
+  const readingSaveMark = readingSave?.querySelector('[data-reading-mark]');
   let readingSaveFeedbackTimer = null;
   const stopReadingSaveFeedback = () => {
     window.clearTimeout(readingSaveFeedbackTimer);
@@ -748,11 +740,20 @@
   const updateReadingTools = () => {
     if (!currentReading || !readingSave) return;
     const saved = readingList.some((item) => item.url === currentReading.url);
-    readingSave.setAttribute('aria-pressed', String(saved));
-    readingSave.classList.toggle('is-saved', saved);
-    if (readingSaveLabel) readingSaveLabel.textContent = saved ? '移出阅读清单' : '加入阅读清单';
+    saveButtons.forEach((button) => {
+      button.hidden = false;
+      button.setAttribute('aria-pressed', String(saved));
+      button.classList.toggle('is-saved', saved);
+      const savedLabel = button === readingSave ? '移出阅读清单' : '已收藏';
+      button.querySelector('[data-reading-save-label]').textContent = saved ? savedLabel : button.dataset.label;
+      button.title = saved ? '移出阅读清单' : '加入阅读清单，仅保存在此浏览器';
+    });
     if (readingSaveMark) readingSaveMark.textContent = saved ? '✦' : '＋';
-    if (readingStatus) readingStatus.textContent = saved ? '已放进阅读清单，可以去“我的”里继续阅读。' : '读到喜欢的文章，可以先放进清单。';
+    if (readingStatus) {
+      readingStatus.querySelector('[data-reading-message]').textContent = saved
+        ? '已加入阅读清单，仅保存在此浏览器。' : '读到喜欢的文章，可以先放进清单。';
+      readingStatus.querySelector('[data-reading-link]').hidden = !saved;
+    }
     syncResume();
   };
   const undo = readingShelf?.querySelector('.shelf-undo');
@@ -871,13 +872,21 @@
       } else recent.forEach((item) => history.append(makeReadingCard(item, false)));
     }
   }
-  readingSave?.addEventListener('click', () => {
+  const toggleSaved = (event) => {
     if (!currentReading) return;
     const saved = readingList.some((item) => item.url === currentReading.url);
-    readingList = saved ? readingList.filter((item) => item.url !== currentReading.url) : [currentReading, ...readingList.filter((item) => item.url !== currentReading.url)].slice(0, 30);
-    writeReadingArray(readingListKey, readingList);
+    const nextList = saved ? readingList.filter((item) => item.url !== currentReading.url) : [currentReading, ...readingList].slice(0, 30);
+    if (!writeReadingArray(readingListKey, nextList)) {
+      const message = '浏览器无法保存清单，请检查本地存储设置。';
+      readingStatus.querySelector('[data-reading-message]').textContent = message;
+      showNotice(message, false);
+      return;
+    }
+    readingList = nextList;
     updateReadingTools();
-    renderReadingShelf();
+    if (event.currentTarget !== readingSave) {
+      showNotice(saved ? '已移出阅读清单' : '已收藏，仅保存在此浏览器', !saved);
+    } else dismissNotice();
     stopReadingSaveFeedback();
     if (readingSave && !reducedMotion.matches && !document.hidden) {
       void readingSave.offsetWidth;
@@ -885,7 +894,20 @@
       if (!saved) readingSave.classList.add('is-bookmarking');
       readingSaveFeedbackTimer = window.setTimeout(stopReadingSaveFeedback, 760);
     }
-  });
+  };
+  saveButtons.forEach((button) => button.addEventListener('click', toggleSaved));
+  // The shelf may have changed in another tab or while this page was in history.
+  if (readingEntry || readingShelf) {
+    const reloadList = () => {
+      readingList = readReadingArray(readingListKey).map(normalizeReadingItem).filter(Boolean);
+      dismissNotice();
+      clearUndo();
+      updateReadingTools();
+      renderReadingShelf();
+    };
+    window.addEventListener('pageshow', (event) => { if (event.persisted) reloadList(); });
+    window.addEventListener('storage', (event) => { if (!event.key || event.key === readingListKey) reloadList(); });
+  }
   const resumeReading = () => {
     const progress = currentReadingProgress;
     if (!articleContent || !progress) return;
@@ -901,7 +923,6 @@
   readingResume?.addEventListener('click', resumeReading);
   bookmark?.addEventListener('click', resumeReading);
   renderReadingShelf();
-  updateReadingTools();
   if (currentReading && !readingHistoryFor(currentReading.url)) {
     readingHistory = [{ ...currentReading, lastReadAt: Date.now() }, ...readingHistory].slice(0, 12);
     writeReadingArray(readingHistoryKey, readingHistory);
@@ -921,7 +942,7 @@
     readingHistory = [{ ...currentReading, progress, lastReadAt: Date.now() }, ...readingHistory.filter((item) => item.url !== currentReading.url)].slice(0, 12);
     writeReadingArray(readingHistoryKey, readingHistory);
     currentReadingProgress = progress;
-    updateReadingTools();
+    syncResume();
   };
   const scheduleReadingProgress = (progress) => {
     latestReadingProgress = progress;
@@ -960,6 +981,10 @@
     if (backToTop) backToTop.inert = scrollTop <= 520;
     setClass(siteHeader, 'navbar-sticky-shadow', scrollTop > 14);
     setClass(headerBar, 'is-scrolled', scrollTop > 14);
+    if (readingEntry) {
+      const keepNavigation = siteHeader.querySelector(':focus-visible, [aria-expanded="true"]');
+      setClass(headerBar, 'is-reading', scrollTop > 96 && !keepNavigation);
+    }
     if (readingProgress && articleContent) {
       const progress = Math.min(1, Math.max(0, (scrollTop - articleStart + window.innerHeight * .35) / articleDistance));
       const journeyProgress = Math.min(1, Math.max(0, (scrollTop - readingJourneyStart) / readingJourneyDistance));
@@ -979,6 +1004,11 @@
     new ResizeObserver(() => { refreshArticleMetrics(); requestScrollUpdate(); }).observe(articleContent);
   }
   refreshArticleMetrics();
+  if (readingEntry) {
+    siteHeader.addEventListener('focusout', requestScrollUpdate);
+    window.addEventListener('scroll', dismissNotice, { passive: true });
+    mobileToc?.addEventListener('toggle', () => { refreshArticleMetrics(); requestScrollUpdate(); });
+  }
   window.addEventListener('scroll', () => { hasReadScroll = true; requestScrollUpdate(); }, { passive: true });
   window.addEventListener('resize', () => {
     syncHeaderHeight();

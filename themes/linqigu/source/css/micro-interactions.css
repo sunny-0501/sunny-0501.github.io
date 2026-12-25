@@ -1,28 +1,15 @@
 /* Small feedback stays on the control; the document never moves with it. */
 :root { --feedback-ease: cubic-bezier(.2, .7, .3, 1); }
 
-body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-options button, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle) {
+body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-toggle, .reading-shortcut, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle) {
   transition: transform 140ms var(--feedback-ease), box-shadow 160ms ease, background-color 160ms ease, color 160ms ease;
 }
-body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-options button, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle):active:not(:disabled):not([aria-disabled='true']) {
+body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-toggle, .reading-shortcut, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle):active:not(:disabled):not([aria-disabled='true']) {
   transform: translateY(1px) scale(.98);
 }
 body.home-page .journal-button:active {
   box-shadow: 1px 2px 0 color-mix(in srgb, var(--forest) 10%, transparent);
 }
-body.home-page .content-tabs a {
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
-}
-body.home-page .content-tabs a b {
-  transition: background-color 160ms ease, color 160ms ease;
-}
-body.home-page .content-tabs a:active {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--selection-accent) 55%, transparent);
-}
-@media (hover: hover) and (pointer: fine) {
-  body.home-page .content-tabs a:hover { transform: none; }
-}
-
 .harbor-copy { min-height: 44px; gap: 12px; border-radius: 2px; }
 .harbor-copy > .harbor-copy__label { font-size: 11px; }
 .harbor-copy__icon { flex: 0 0 20px; width: 20px; height: 20px; }
@@ -35,17 +22,17 @@ body.home-page .content-tabs a:active {
 .harbor-copy[data-copy-state='copied'] + [role='status'] { color: var(--harbor-ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-options button, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle, .content-tabs a, .content-tabs a b, .harbor-copy__sheets, .harbor-copy__check) {
+  body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-toggle, .reading-shortcut, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle, .harbor-copy__sheets, .harbor-copy__check) {
     transition: none !important;
   }
-  body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-options button, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle, .content-tabs a):active {
+  body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-toggle, .reading-shortcut, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle):active {
     transform: none !important;
   }
 }
-:root[data-motion='reduced'] body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-options button, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle, .content-tabs a, .content-tabs a b, .harbor-copy__sheets, .harbor-copy__check) {
+:root[data-motion='reduced'] body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-toggle, .reading-shortcut, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle, .harbor-copy__sheets, .harbor-copy__check) {
   transition: none !important;
 }
-:root[data-motion='reduced'] body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-options button, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle, .content-tabs a):active {
+:root[data-motion='reduced'] body :is(.journal-button, .journal-text-button, .harbor-copy, .harbor-email, .harbor-send, .article-layout-toggle, .reading-shortcut, .desk-notepad__tools button, .theme-option, .search-dialog__close, .lightbox__close, .nav-dropdown__toggle):active {
   transform: none !important;
 }
 /* A small ribbon of reflected light passes over each article photograph. */

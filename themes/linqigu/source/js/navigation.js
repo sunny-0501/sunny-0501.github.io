@@ -3,7 +3,7 @@
   const nav = document.querySelector('.site-header-bar .main-nav');
   const indicator = nav?.querySelector('[data-nav-indicator]');
   if (!nav || !indicator) return;
-  const links = [...nav.querySelectorAll(':scope > a, :scope > .nav-dropdown > .nav-dropdown__bar > a')];
+  const links = [...nav.querySelectorAll(':scope > a, .nav-dropdown__link, .nav-dropdown__more')];
   if (!links.length) return;
   const active = () => links.find((link) => link.classList.contains('active')) || links[0];
   let current = active();
@@ -18,9 +18,9 @@
   };
   const labelFor = (target) => {
     if (!(target instanceof Element)) return null;
-    const link = target.closest('a');
+    const link = target.closest('a, button');
     if (links.includes(link)) return link;
-    return target.closest('.nav-dropdown')?.querySelector('.nav-dropdown__bar > a') || null;
+    return target.closest('.nav-dropdown')?.querySelector('.nav-dropdown__link, .nav-dropdown__more') || null;
   };
   const restore = () => move(labelFor(document.activeElement) || active());
   nav.addEventListener('pointerover', (event) => {

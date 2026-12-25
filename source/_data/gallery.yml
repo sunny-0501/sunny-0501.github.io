@@ -7,21 +7,25 @@ albums:
     photos:
       - src: /images/meadow-afternoon.jpg
         title: 草地小憩
+        work: 魔女宅急便
         alt: 琪琪躺在草地上，身旁放着收音机
         categories: [wallpaper, illustration]
         search: 魔女宅急便 琪琪 草地 小憩 收音机 出发前 动漫 电影
       - src: /images/sea-flight.jpg
         title: 带伤的白龙
+        work: 千与千寻
         alt: 白龙带伤飞过海面，身后有白色纸鸟追逐
         categories: [wallpaper, illustration]
         search: 千与千寻 白龙 带伤 海面 白色纸鸟 追逐 动漫
       - src: /images/sea-train.jpg
         title: 海上电车
+        work: 千与千寻
         alt: 千寻和无脸男并坐在海上电车里，窗外是蓝色水面
         categories: [wallpaper, illustration]
         search: 千与千寻 千寻 无脸男 电车 海面 沼底 旅途 动漫 电影
       - src: /images/hat-shop.jpg
         title: 帽子店
+        work: 哈尔的移动城堡
         alt: 苏菲坐在摆满帽子的小店里做着制帽工作
         categories: [wallpaper, illustration]
         search: 哈尔的移动城堡 苏菲 帽子店 制帽 日常 动漫 电影

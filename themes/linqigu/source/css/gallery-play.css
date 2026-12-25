@@ -17,7 +17,7 @@ body.gallery-view .gallery-play-tools { display: inline-flex; flex-wrap: wrap; g
 body.gallery-view .gallery-view-options { margin-left: auto; }
 body.gallery-view .gallery-view-options button { min-height: 44px; }
 .gallery-play-status { min-height: 17px; margin: 9px 0 0; color: var(--soft-ink); font-size: 10px; line-height: 1.6; }
-body.gallery-view .gallery-photo-button .gallery-photo-image { position: relative; isolation: isolate; }
+body.gallery-view .gallery-photo-button .gallery-photo-image { position: relative; inset: auto; isolation: isolate; }
 body.gallery-view .gallery-photo-image::after, body.gallery-view .gallery-album-cover::before { content: ''; position: absolute; z-index: 1; inset: 0; background: linear-gradient(112deg, transparent 30%, #ffefd291 48%, transparent 66%); transform: translateX(-150%); pointer-events: none; }
 body.gallery-view .gallery-album-cover::before { z-index: 2; }
 body.gallery-view .gallery-photo-image img, body.gallery-view .gallery-album-cover > img { backface-visibility: hidden; }

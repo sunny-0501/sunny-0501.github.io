@@ -1,3 +1,10 @@
+# 首页导语只在手记列表中显示，按文章文件名匹配。
+teasers:
+  aviation-wing-flex.md: 机翼为什么能弯？从一根梁说起，看看强度和刚度有什么不同。
+  aviation-aircraft-spotting.md: 先看轮廓，再看风挡和发动机。认飞机，也要学会留一点余地。
+  aviation-window-seat.md: 从地上的路网到云层的光影，舷窗给了我一段慢下来的时间。
+  aviation-wingtip.md: 有的向上弯，有的上下分叉。翼尖的形状，怎样影响飞行？
+
 # 首页桌边便笺。post 使用 source/_posts/ 下的文件名；移除或归档文章后，对应便笺不显示。
 notes:
   - title: 少开一个窗口，天也不会塌。

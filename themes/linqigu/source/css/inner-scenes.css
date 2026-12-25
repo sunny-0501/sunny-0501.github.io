@@ -168,6 +168,8 @@ body.explore-view .explore-page .explore-writing-copy { font-size: 15px; }
 .article-detail-page .article-detail-layout { row-gap: 32px; }
 body .article-detail-page .article-detail { background: transparent; box-shadow: none; border: 0; padding: 0 clamp(12px, 3vw, 38px); }
 .article-detail-page .article-content { max-width: 42rem; }
+/* The document already reserves space for the sticky navigation. */
+.article-detail-page .article-content :is(h2,h3) { scroll-margin-top: 8px; }
 .article-detail-page .article-content :is(p,ul,ol) { font-size: 17px; line-height: 2.05; }
 .article-detail-page .article-content p { margin-bottom: 1.25em; }
 .article-detail-page .article-content blockquote p { font: 500 18px/1.95 var(--pen); }
@@ -176,8 +178,91 @@ body .article-detail-page .article-detail { background: transparent; box-shadow:
 .article-detail-page .article-rail { top: calc(var(--site-header-height, 88px) + 16px); }
 .article-detail-page .article-rail-card .mini-heading { font-size: 12px; color: var(--pencil); }
 .article-detail-page .article-toc ol { font-size: 13px; line-height: 1.8; }
-body .article-detail-page .article-reading-tools button { font-size: 13px; min-height: 44px; }
-body .article-detail-page .reading-tool-status { font-size: 12px; }
+body .article-detail-page .article-reading-tools button { font-size: 14px; min-height: 44px; }
+body .article-detail-page .reading-tool-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; font-size: 13px; }
+.article-detail-page .article-reading-tools .mini-heading, .article-detail-page .post-nav-card > span { font-size: 13px; }
+.post-page [data-reading-link]:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; color: var(--forest); font-size: 14px; white-space: nowrap; }
+.post-page .article-reading-tools .reading-resume { color: var(--forest); }
+.post-page [data-reading-link]:hover { text-decoration: underline; text-underline-offset: 4px; }
+.reading-shortcut:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--forest);
+  font: 600 13px/1.4 var(--sans);
+  white-space: nowrap;
+}
+.reading-shortcut svg { width: 15px; height: 17px; }
+.reading-shortcut.is-saved svg { fill: var(--selection-accent); }
+.reading-bar { display: none; }
+.reading-notice:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  min-height: 44px;
+  padding: 2px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--card-border);
+  color: var(--deep-forest);
+  background: var(--card);
+  box-shadow: 0 4px 18px #23372920;
+  font: 500 13px/1.6 var(--sans);
+}
+.post-page :is(.reading-bar a, .reading-bar button, .reading-shortcut, [data-reading-link]):focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+@media (max-width: 940px) {
+  /* Preserve the masthead's space in the document as the sticky portion shrinks. */
+  .post-page #backToTop, .article-detail-page .article-detail-meta .post-archive-link { display: none; }
+  body.post-page .site-footer .footer-links { padding-right: 0; }
+  .post-page .site-header-bar.is-reading { top: calc(53px - var(--site-header-height, 97px)); }
+  .post-page .is-reading .site-header { visibility: hidden; }
+  .post-page .is-reading .reading-bar {
+    display: flex;
+    position: absolute;
+    inset: auto 16px 0;
+    height: 52px;
+    align-items: center;
+    gap: clamp(6px, 3vw, 20px);
+    color: var(--deep-forest);
+  }
+  .reading-bar :is(a,button):not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0;
+    min-height: 44px;
+    min-width: 44px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    white-space: nowrap;
+    font: 500 14px/1.4 var(--sans);
+  }
+  .reading-bar a { margin-right: auto; }
+  .reading-bar svg { width: 20px; height: 20px; }
+  .reading-bar button[data-reading-top] { padding-left: 10px; border-left: 1px solid var(--card-border); }
+  .article-cover .article-cover__copy .article-detail-meta { justify-content: flex-start; gap: 4px 10px; }
+  .article-detail-meta .reading-shortcut { margin-left: auto; }
+  html:has(.post-page .site-header-bar.is-reading) { scroll-padding-top: 65px; }
+}
+@media (max-width: 359px) {
+  .article-cover .article-cover__copy .article-detail-meta { column-gap: 6px; }
+  .article-detail-meta .reading-shortcut { padding-inline: 6px; }
+  .post-page .is-reading .reading-bar { inset-inline: 10px; gap: 6px; }
+  .reading-bar :is(a,button):not([hidden]) { font-size: 13px; gap: 4px; }
+}
 @media (min-width: 941px) {
   .article-detail-page .article-detail-layout { grid-template-columns: minmax(0, 1fr) 250px; }
 }
@@ -189,10 +274,10 @@ body .article-detail-page .reading-tool-status { font-size: 12px; }
   body.explore-view .explore-page .explore-content { gap: 24px; }
   .explore-page .leaf-copy h1 { font-size: clamp(26px,7.6vw,36px); }
   .reading-shelf::before { height: 25px; width: 20px; }
-  .article-detail-page .article-cover { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 15px; padding: 26px 0; }
-  .article-detail-page .article-cover__copy h1 { margin: 7px 0 12px; font-size: clamp(25px, 7vw, 34px); line-height: 1.5; }
-  .article-cover .article-cover__copy .article-detail-meta { gap: 0 10px; font-size: 12px; }
-  .article-detail-page .article-cover__copy > p { font-size: 15px; }
+  .article-detail-page .article-cover { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 15px; padding: 26px 0 14px; }
+  .article-detail-page .article-cover__copy h1 { margin: 12px 0; font-size: clamp(25px, 7vw, 34px); line-height: 1.5; }
+  .article-cover .article-cover__copy .article-detail-meta { font-size: 12px; }
+  .article-detail-page .article-cover__copy > p { font-size: 15px; line-height: 1.8; }
   .chapter-print { margin-inline: 3px; padding: 6px 6px 0; transform: rotate(1deg); }
   .chapter-print::before { height: 20px; top: -10px; }
   .chapter-print span { font-size: 13px; padding-block: 6px; }
@@ -200,7 +285,7 @@ body .article-detail-page .reading-tool-status { font-size: 12px; }
   .article-detail-page .article-detail-layout { row-gap: 20px; }
   body .article-detail-page .article-detail { padding: 0 2px; }
   .article-detail-page .article-content :is(p,ul,ol) { font-size: 16px; line-height: 1.95; }
-  .article-detail-page .article-mobile-toc { margin: 0; }
+  .article-detail-page .article-mobile-toc { margin: 12px 0 0; }
 }
 
 /* A postcard for visitors, and a matching airmail envelope for the feed. */

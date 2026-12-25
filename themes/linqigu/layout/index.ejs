@@ -1,16 +1,11 @@
 <%
   const allPosts = site.posts.sort('date', -1).toArray().filter((post) => post.archived !== true);
   const posts = allPosts.slice(0, 5);
-  const categoriesForPost = (post) => {
-    const categories = post.categories.toArray().map((category) => category.name);
-    return categories.length ? categories : ['随笔'];
-  };
-  const categoryCount = (name) => allPosts.filter((post) => categoriesForPost(post).includes(name)).length;
-  const categoryOrder = ['项目', '随笔', '阅读', '飞行原理', '机型观察', '云端手记'];
-  const postCategories = [...new Set(allPosts.flatMap(categoriesForPost))];
-  const homeCategories = [...categoryOrder.filter((name) => postCategories.includes(name)), ...postCategories.filter((name) => !categoryOrder.includes(name))];
   const totalWords = allPosts.reduce((sum, post) => sum + (post.content || '').replace(/<[^>]*>/g, '').replace(/\s+/g, '').length, 0);
-  const homeSummaries = Object.fromEntries((site.data.desk?.notes || []).filter((note) => note.teaser).map((note) => [note.post, note.teaser]));
+  const homeSummaries = { ...site.data.desk?.teasers };
+  for (const note of site.data.desk?.notes || []) {
+    if (note.teaser) homeSummaries[note.post] = note.teaser;
+  }
   const fallbackScene = { image: '/images/hillside.webp', title: '晴日草坡', caption: '风翻了一页，草坡就画到了纸外。', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day', work: '' };
   const homeScenes = site.data && site.data['home-scenes'];
   const configuredScenes = Array.isArray(homeScenes) ? homeScenes.filter((scene) => scene && typeof scene.image === 'string' && scene.image.trim()) : [];
@@ -48,7 +43,7 @@
           <span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v14m-5-5 5 5 5-5"/></svg></span>
         </a>
         <button type="button" class="cover-board" data-boarding-open hidden>
-          <svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 17h22l-4 5H7l-4-5Zm10-2V2L5 15Zm3-9v9h6zM1 24q3-2 6 0t7 0 7 0 6 0"/></svg>登船看看
+          <svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 17h22l-4 5H7l-4-5Zm10-2V2L5 15Zm3-9v9h6zM1 24q3-2 6 0t7 0 7 0 6 0"/></svg>查看船票
         </button>
       </div>
     </div>
@@ -79,23 +74,15 @@
     <span class="sr-only" data-scene-status role="status"></span>
   </section>
 
-  <section class="content-layout journal-content" id="articles">
+  <section class="content-layout journal-content" id="articles" aria-labelledby="recentTitle" tabindex="-1">
     <div class="articles-column">
-      <div class="journal-section-title"><div><h2>最近写下的</h2><p class="journal-section-note">有时聊工作，有时只是记一段路。</p></div><a href="<%- url_for('/archives/') %>">全部文章 <span aria-hidden="true">↗</span></a></div>
-      <div class="home-article-toolbar">
-        <nav class="content-tabs" aria-label="按分类浏览文章">
-          <a class="selected" aria-current="page" href="<%- url_for('/') %>"><span>全部</span><b><%= allPosts.length %></b></a>
-          <% homeCategories.forEach((category) => { %>
-            <a href="<%- url_for('/categories/' + category + '/') %>"><span><%= category %></span><b><%= categoryCount(category) %></b></a>
-          <% }); %>
-        </nav>
-      </div>
-      <div class="journal-toolbar-bottom">
-        <p class="journal-count filter-hint" id="homeArticleHint">共 <%= allPosts.length %> 篇文章 · 展示最新 <%= posts.length %> 篇</p>
+      <div class="journal-section-title">
+        <h2 id="recentTitle">最近写下的</h2>
         <%- partial('_partial/article-layout-options') %>
+        <a class="all-posts-link" href="<%- url_for('/archives/') %>">全部 <%= allPosts.length %> 篇 <span aria-hidden="true">→</span></a>
       </div>
       <div class="article-list" id="articleList"><%- partial('_partial/article-row', { posts: posts, summaries: homeSummaries }) %></div>
-      <p class="empty-state" id="emptyState" hidden>没有找到匹配的文章。</p>
+      <% if (!posts.length) { %><p class="empty-state">还没有发布手记。</p><% } %>
     </div>
     <aside class="sidebar journal-sidebar">
       <section class="sidebar-card profile-card">

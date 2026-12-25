@@ -18,16 +18,17 @@
   };
   const caption = page.cover_caption || captions[cover.split('/').pop()] || category;
 %>
-<%- partial('_partial/document-start') %>
-<main class="inner-page article-detail-page" id="top" data-reading-entry data-reading-url="<%- url_for(page.path) %>" data-reading-title="<%= page.title %>" data-reading-category="<%= category %>" data-reading-date="<%= date(page.date, 'YYYY.MM.DD') %>" data-reading-minutes="<%= readingMinutes %>">
+<%- partial('_partial/document-start', { hasToc: Boolean(tocHtml && tocHtml.trim()) }) %>
+<main class="inner-page article-detail-page" id="top" tabindex="-1" data-reading-entry data-reading-url="<%- url_for(page.path) %>" data-reading-title="<%= page.title %>" data-reading-category="<%= category %>" data-reading-date="<%= date(page.date, 'YYYY.MM.DD') %>" data-reading-minutes="<%= readingMinutes %>">
   <div class="article-detail-layout">
       <header class="article-cover">
         <div class="article-cover__copy">
           <div class="article-detail-meta">
-            <a href="<%- url_for('/archives/') %>">← 全部文章</a>
+            <a class="post-archive-link" href="<%- url_for('/archives/') %>">← 全部文章</a>
             <a class="tag" href="<%- url_for('/categories/' + category + '/') %>"><%= category %></a>
             <time datetime="<%= date(page.date, 'YYYY-MM-DD') %>"><%= date(page.date, 'YYYY.MM.DD') %></time>
             <span><%= readingMinutes %> 分钟阅读</span>
+            <%- partial('_partial/reading-shortcut', { label: '稍后读' }) %>
           </div>
           <h1 id="postTitle"><% page.title.split(/(?<=，)/).forEach(function (phrase) { %><span><%= phrase %></span><% }); %></h1>
           <% if (page.description) { %><p><%= page.description %></p><% } %>
@@ -39,7 +40,7 @@
         <button type="button" class="resume-bookmark" data-resume-bookmark hidden>接着读</button>
       </header>
     <% if (tocHtml && tocHtml.trim()) { %>
-      <details class="article-mobile-toc">
+      <details class="article-mobile-toc" id="articleContents">
         <summary><span>文章目录</span><span aria-hidden="true">＋</span></summary>
         <div><%- tocHtml %></div>
       </details>
@@ -62,9 +63,12 @@
       <% } %>
       <div class="article-rail-card article-reading-tools">
         <p class="mini-heading">阅读工具</p>
-        <button class="reading-save" type="button" data-reading-save aria-pressed="false"><span data-reading-save-label>加入阅读清单</span><span aria-hidden="true">＋</span></button>
+        <button class="reading-save" type="button" data-reading-save data-label="加入阅读清单" aria-pressed="false"><span data-reading-save-label>加入阅读清单</span><span data-reading-mark aria-hidden="true">＋</span></button>
         <button class="reading-resume" type="button" data-reading-resume hidden>继续上次阅读</button>
-        <p class="reading-tool-status" data-reading-status role="status" aria-live="polite">读到喜欢的文章，可以先放进清单。</p>
+        <p class="reading-tool-status" data-reading-status role="status" aria-live="polite">
+          <span data-reading-message>读到喜欢的文章，可以先放进清单。</span>
+          <a href="<%- url_for('/explore/#bookshelf') %>" data-reading-link hidden>查看清单 →</a>
+        </p>
       </div>
       <a class="article-rail-card article-rss" href="<%- url_for('/rss/') %>">
         <span>订阅更新</span><strong>RSS ↗</strong>

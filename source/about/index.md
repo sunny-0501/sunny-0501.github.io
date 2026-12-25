@@ -1,5 +1,5 @@
 ---
-title: 我的
+title: 关于 sosei
 layout: about
-description: 作者介绍已合并至“我的”页面。
+description: 关于 sosei 和这个博客。
 ---

@@ -8,6 +8,8 @@
     control.setAttribute('aria-controls', dialog.id);
   });
 
+  const enter = dialog.querySelector('[data-boarding-enter]');
+  const direct = dialog.querySelector('.boarding__skip');
   const sessionKey = 'houseboat-boarding-seen-v1';
   let returnFocus = null;
   let openedAutomatically = false;
@@ -40,6 +42,7 @@
     openedAutomatically = !trigger;
     try {
       clearDeparture();
+      dialog.returnValue = '';
       dialog.showModal();
       document.body.classList.add('boarding-open');
       rememberVisit();
@@ -49,26 +52,29 @@
     }
   };
 
-  const closeBoarding = () => {
+  const closeBoarding = (destination = '') => {
     clearDeparture();
     if (!dialog.open) return;
     rememberVisit();
-    dialog.close();
+    dialog.close(destination);
   };
 
+  const arrive = () => closeBoarding('home');
   const board = () => {
     if (!dialog.open || dialog.classList.contains('is-boarding')) return;
     if (prefersReducedMotion()) {
-      closeBoarding();
+      arrive();
       return;
     }
     dialog.classList.add('is-boarding');
     // A short paper-stamp sequence; Escape and Skip always finish immediately.
-    departureTimer = window.setTimeout(closeBoarding, 620);
+    departureTimer = window.setTimeout(arrive, 620);
   };
 
-  dialog.querySelectorAll('[data-boarding-close]').forEach((button) => {
-    button.addEventListener('click', button.classList.contains('boarding__enter') ? board : closeBoarding);
+  enter.addEventListener('click', board);
+  direct.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    closeBoarding('articles');
   });
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -77,7 +83,17 @@
   dialog.addEventListener('close', () => {
     clearDeparture();
     document.body.classList.remove('boarding-open');
-    const target = openedAutomatically ? document.querySelector('#top') : returnFocus;
+    const destination = dialog.returnValue;
+    if (destination === 'home') {
+      if (dialog.dataset.boardingHome !== 'true') {
+        location.assign(enter.dataset.boardingEnter);
+        return;
+      }
+      if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    const target = destination === 'articles' ? document.querySelector('#articles')
+      : destination === 'home' || openedAutomatically ? document.querySelector('#top') : returnFocus;
     if (target instanceof HTMLElement && target.isConnected) {
       if (!target.matches('a, button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
@@ -86,12 +102,12 @@
   });
 
   const applyMotionPreference = () => {
-    if (prefersReducedMotion() && dialog.classList.contains('is-boarding')) closeBoarding();
+    if (prefersReducedMotion() && dialog.classList.contains('is-boarding')) arrive();
   };
   motionMedia.addEventListener('change', applyMotionPreference);
   new MutationObserver(applyMotionPreference).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && dialog.classList.contains('is-boarding')) closeBoarding();
+    if (document.hidden && dialog.classList.contains('is-boarding')) arrive();
   });
 
   document.addEventListener('click', (event) => {

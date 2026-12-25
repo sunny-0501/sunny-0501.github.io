@@ -1,5 +1,5 @@
 ---
-title: 我的
+title: 关于 sosei 与阅读清单
 layout: explore
 description: 关于 sosei 和这个博客。
 ---

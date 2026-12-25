@@ -149,9 +149,12 @@ body .site-footer::before, body .site-footer::after { content: none; }
 #backToTop svg { width: 24px; height: 24px; }
 #backToTop.in-flight { visibility: hidden; transition: none; }
 .paper-flight { position: fixed; inset: 0; pointer-events: none; width: 100%; height: 100%; color: var(--forest); z-index: 93; }
+@media (min-width: 721px) and (max-width: 940px) {
+  .footer-train { position: static; transform: none; width: 80px; flex-shrink: 0; }
+}
 @media (max-width: 720px) {
   .footer-train { width: 85px; left: auto; right: 12px; top: 4px; transform: none; }
-  .site-footer .footer-links { padding-right: 45px; flex-wrap: wrap; }
+  #backToTop { display: none; }
   .shelf-undo { bottom: 76px; }
   .search-command .search-sprout { width: 20px; }
   body:not(.home-page) .wind-layer { display: none; }
@@ -180,7 +183,6 @@ body.explore-view.wind-on [data-photo-stack]:is(:hover,:focus-visible):active .p
   body.gallery-view .gallery-filter { min-height: 44px; }
   #siteSearchDialog .search-dialog__close { width: 44px; min-width: 44px; height: 44px; flex-basis: 44px; }
   body .article-detail-page :is(.reading-save, .reading-resume) { min-height: 44px; }
-  body .home-article-toolbar .article-layout-options button { min-height: 44px; }
   body .guestbook-form :is(input, textarea) { min-height: 44px; }
   .site-footer .footer-links a { display: inline-flex; min-height: 44px; align-items: center; }
 }

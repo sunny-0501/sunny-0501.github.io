@@ -41,7 +41,7 @@ body.gallery-view .darkroom .gallery-album { max-width: none; width: auto; margi
 body.gallery-view .darkroom .gallery-album-card { padding: clamp(10px,1vw,15px); box-shadow: var(--paper-shadow); border-radius: 2px; }
 body.gallery-view .darkroom .gallery-album-cover { aspect-ratio: 1.95; height: auto; }
 .darkroom .gallery-album-cover::after { display: none; }
-body.gallery-view .darkroom .gallery-album-count { top: auto; bottom: 10px; right: 10px; padding: 5px 10px; font: 400 12px/1.5 var(--sans); }
+body.gallery-view .darkroom .gallery-album-count { top: auto; bottom: 10px; right: 10px; padding: 5px 10px; font: 400 13px/1.65 var(--sans); }
 .darkroom .gallery-album-copy { position: static; margin: 19px 7px 10px; color: var(--ink); text-shadow: none; }
 body.gallery-view .darkroom .gallery-album-copy strong { font-size: clamp(21px,2vw,28px); }
 body.gallery-view .darkroom .gallery-album-copy > span { color: var(--pencil); font-size: 14px; }
@@ -57,7 +57,7 @@ body.gallery-view .darkroom .gallery-photo-grid[data-gallery-layout='grid'] { gr
 body.gallery-view .darkroom .gallery-photo-card { padding: 10px; border: 1px solid var(--rule); border-radius: 2px; box-shadow: var(--paper-shadow); }
 .darkroom [data-gallery-layout='grid'] .gallery-photo-button .gallery-photo-image { aspect-ratio: 1.86; }
 .darkroom [data-gallery-layout='grid'] .gallery-photo-button .gallery-photo-copy { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 14px 7px 5px; }
-body.gallery-view .darkroom .gallery-photo-copy strong { font: 500 19px/1.55 var(--serif); }
+body.gallery-view .darkroom .gallery-photo-copy strong { font: 600 19px/1.55 var(--serif); }
 body.gallery-view .darkroom .gallery-photo-button .gallery-photo-tags { color: var(--pencil); font: 400 12px/1.5 var(--sans); }
 .darkroom .gallery-empty { padding: 32px 0; text-align: center; color: var(--pencil); }
 .darkroom-notes { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 28px; padding-top: 14px; border-top: 1px dashed var(--card-border); }
@@ -102,4 +102,33 @@ body.gallery-view .darkroom .gallery-photo-button .gallery-photo-tags { color: v
 @media (min-width:360px) and (max-width:700px) {
   body.gallery-view .darkroom .gallery-library { grid-template-columns: minmax(0,1fr) auto; }
   body.gallery-view .darkroom .gallery-search { padding-inline: 10px; gap: 6px; }
+}
+
+/* With no distinct categories, the prints lead and the tools fold away. */
+body.gallery-view .darkroom .gallery-compact { display: block; padding-top: 0; }
+.gallery-options { margin-bottom: 7px; }
+.gallery-options summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.gallery-options summary::-webkit-details-marker { display: none; }
+.gallery-options summary:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+body.gallery-view .darkroom .gallery-options .gallery-photo-count { font-size: 14px; line-height: 1.5; }
+.gallery-options-label { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-right: 4px; color: var(--forest); font: 600 14px/1.5 var(--sans); }
+.gallery-options-label svg { width: 18px; height: 18px; }
+.gallery-options[open] .gallery-options-label, .gallery-options summary:hover .gallery-options-label { text-decoration: underline; text-underline-offset: 4px; }
+.darkroom .gallery-options .gallery-display-toolbar { border: 0; flex-direction: row; align-items: center; gap: 8px; margin: 0; }
+body.gallery-view .darkroom .gallery-options .gallery-play-tools { margin-left: 0; order: 0; }
+body.gallery-view .darkroom .gallery-compact .gallery-photo-grid { border: 0; margin-top: 0; padding-top: 0; }
+@media (max-width: 700px) {
+  body.gallery-view .darkroom .gallery-compact [data-gallery-layout='grid'] { gap: 18px; }
+  .darkroom [data-gallery-layout='grid'] .gallery-photo-button .gallery-photo-copy { padding: 10px 7px 5px; align-items: center; gap: 6px; }
+  body.gallery-view .darkroom .gallery-options .gallery-view-options { margin-left: 0; }
+  body.gallery-view .darkroom .gallery-options .gallery-play-tools { flex-basis: auto; }
+  .darkroom .gallery-options .gallery-play-tools button { padding-inline: 7px; }
 }
