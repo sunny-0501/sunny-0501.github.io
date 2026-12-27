@@ -4,6 +4,19 @@
     .map((friend) => ({ name: friend.name, url: friend.url }));
   const voyageFallback = voyageBlogs.length ? voyageBlogs[0].url : 'https://www.travellings.cn/go.html';
 %>
+<% if (typeof compact !== 'undefined' && compact) { %>
+<div class="desk-link desk-voyage" id="voyage" data-voyage data-voyage-destinations="<%= JSON.stringify(voyageBlogs) %>">
+  <%- partial('_partial/houseboat-vignette') %>
+  <div>
+    <strong>去<span>邻居家</span>串门</strong>
+    <div class="desk-link__action">
+      <a data-voyage-random href="<%- voyageFallback %>" target="_blank" rel="noopener noreferrer" aria-label="随机访问一位博主，在新标签页打开">随机访问 <span aria-hidden="true">↗</span></a>
+      <a href="https://www.travellings.cn/go.html" target="_blank" rel="noopener noreferrer external">开往 <span aria-hidden="true">↗</span></a>
+    </div>
+    <span class="sr-only" data-voyage-status role="status"></span>
+  </div>
+</div>
+<% } else { %>
 <section class="voyage-ticket" data-voyage data-voyage-destinations="<%= JSON.stringify(voyageBlogs) %>" aria-label="随风漫游，随机访问其他博客">
   <span class="voyage-ticket__fold" aria-hidden="true"></span>
   <svg class="voyage-ticket__wake" viewBox="0 0 240 36" fill="none" aria-hidden="true"><path d="M2 21c25-12 35 12 60 0s35 12 60 0 35 12 60 0 35 12 55 0" stroke="currentColor" stroke-width="1"/><path d="M37 31h55m23 0h30m20 0h26" stroke="currentColor" stroke-width=".7" stroke-linecap="round"/></svg>
@@ -30,3 +43,4 @@
     <a class="voyage-ticket__further" href="https://www.travellings.cn/go.html" target="_blank" rel="noopener noreferrer external">开往 <span aria-hidden="true">↗</span></a>
   </div>
 </section>
+<% } %>

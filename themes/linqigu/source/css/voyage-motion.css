@@ -20,29 +20,44 @@
 @media (max-width: 940px) { .article-detail-page .reading-voyage { display: none; } }
 
 /* A letter lifts its flap without changing the link's size or click behavior. */
-.desk-letter { isolation: isolate; }
-.desk-letter__flap { position: absolute; z-index: 1; inset: 0 0 auto; height: 56px; background: color-mix(in srgb, var(--selection-accent) 10%, var(--card)); clip-path: polygon(0 0, 100% 0, 50% 92%); transform-origin: 50% 0; backface-visibility: hidden; transition: transform 380ms cubic-bezier(.2,.7,.2,1); pointer-events: none; }
-.desk-letter > :is(.desk-letter__to, strong, p, .desk-letter__open) { position: relative; z-index: 2; }
-.desk-letter .desk-letter__stamp { z-index: 2; }
-.desk-letter::before { position: absolute; z-index: 0; inset: 7px 12px auto; height: 44px; border: 1px solid var(--card-border); background: var(--card); content: ''; opacity: 0; transition: transform 380ms cubic-bezier(.2,.7,.2,1), opacity .25s ease; pointer-events: none; }
+.desk-envelope {
+  position: relative;
+  width: 54px;
+  height: 36px;
+  margin: -6px 4px 0;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  background: linear-gradient(33deg, transparent 48%, #bbab86 49% 51%, transparent 52%),
+              linear-gradient(-33deg, transparent 48%, #bbab86 49% 51%, transparent 52%), #fff9e6;
+  transform: rotate(-7deg);
+}
+.desk-letter__flap {
+  position: absolute;
+  inset: 0;
+  background: #e5d8b8;
+  clip-path: polygon(0 0, 100% 0, 50% 60%);
+  transform-origin: top;
+  transition: transform 380ms cubic-bezier(.2,.7,.2,1);
+}
+.desk-envelope::before { position: absolute; inset: 2px 4px auto; height: 50%; border: 1px solid #bbab86; background: #fffdf4; content: ''; opacity: 0; transition: transform 380ms ease, opacity .25s ease; }
+.desk-envelope::after { position: absolute; top: 42%; left: 40%; width: 20%; aspect-ratio: 1; content: ''; border-radius: 50%; background: #bd6650; box-shadow: inset 1px 1px 0 #de9176; }
 @media (hover: hover) and (pointer: fine) {
   .desk-letter:hover .desk-letter__flap { transform: perspective(700px) rotateX(-150deg); }
-  .desk-letter:hover::before { opacity: 1; transform: translateY(-13px); }
+  .desk-letter:hover .desk-envelope::before { opacity: 1; transform: translateY(-13px); }
 }
 .desk-letter:is(:focus-visible, :active, .is-opening) .desk-letter__flap { transform: perspective(700px) rotateX(-150deg); }
-.desk-letter:is(:focus-visible, :active, .is-opening)::before { opacity: 1; transform: translateY(-13px); }
+.desk-letter:is(:focus-visible, :active, .is-opening) .desk-envelope::before { opacity: 1; transform: translateY(-13px); }
 @media (max-width: 720px) {
-  .desk-letter__flap { inset: 0 10px auto auto; width: 48px; height: 24px; }
-  .desk-letter::before { inset: 4px 14px auto auto; width: 40px; height: 21px; }
+  .desk-envelope { width: 40px; height: 27px; margin: 0 3px; }
 }
 
 /* Color changes resemble a room lamp settling, without flashing the page. */
 body, .site-header-bar, .voyage-hero__scene, .article-detail-page .article-detail, .article-detail-page .article-rail-card { transition: background-color .45s ease, color .35s ease, border-color .35s ease; }
 @media (prefers-reduced-motion: reduce) {
-  .reading-voyage *, .desk-letter__flap, .desk-letter::before { animation: none !important; transition: none !important; }
+  .reading-voyage *, .desk-letter__flap, .desk-envelope::before { animation: none !important; transition: none !important; }
   body, .site-header-bar, .voyage-hero__scene, .article-detail-page .article-detail, .article-detail-page .article-rail-card { transition: none !important; }
-  .desk-letter__flap, .desk-letter::before { transform: none !important; }
+  .desk-letter__flap, .desk-envelope::before { transform: none !important; }
 }
-:root[data-motion='reduced'] .reading-voyage *, :root[data-motion='reduced'] .desk-letter__flap, :root[data-motion='reduced'] .desk-letter::before { animation: none !important; transition: none !important; }
-:root[data-motion='reduced'] .desk-letter__flap, :root[data-motion='reduced'] .desk-letter::before { transform: none !important; }
+:root[data-motion='reduced'] .reading-voyage *, :root[data-motion='reduced'] .desk-letter__flap, :root[data-motion='reduced'] .desk-envelope::before { animation: none !important; transition: none !important; }
+:root[data-motion='reduced'] .desk-letter__flap, :root[data-motion='reduced'] .desk-envelope::before { transform: none !important; }
 :root[data-motion='reduced'] :is(body, .site-header-bar, .voyage-hero__scene, .article-detail-page .article-detail, .article-detail-page .article-rail-card) { transition: none !important; }

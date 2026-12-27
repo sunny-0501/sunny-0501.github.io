@@ -95,7 +95,23 @@
     </aside>
   </section>
   <%- partial('_partial/desk-shelf', { posts: allPosts }) %>
-  <section class="journal-wander" id="voyage" aria-label="随风漫游"><%- partial('_partial/voyage') %></section>
-  <section class="newsletter" id="newsletter"><div><h2>有新文章，阅读器里见。</h2><p>把 RSS 放进阅读器。这里一更新，那边就能读到。</p></div><a class="read-link newsletter-link" href="<%- url_for('/rss/') %>">订阅 RSS <span aria-hidden="true">↗</span></a><%- partial('_partial/houseboat-vignette') %></section>
+  <nav class="desk-links" aria-label="留言、串门与订阅">
+    <a class="desk-link desk-letter" href="<%- url_for('/links/#guestbook') %>">
+      <span class="desk-envelope" aria-hidden="true"><span class="desk-letter__flap"></span></span>
+      <span><strong>留句话吧</strong><span class="desk-link__action">打开留言簿 <span aria-hidden="true">→</span></span></span>
+    </a>
+    <%- partial('_partial/voyage', { compact: true }) %>
+    <a class="desk-link" id="newsletter" href="<%- url_for('/rss/') %>">
+      <svg class="desk-radio" viewBox="0 0 68 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M16 22 46 5m-32 16v-4h7v4"/><circle cx="46" cy="5" r="1.5" fill="currentColor"/>
+        <rect x="6" y="21" width="55" height="33" rx="6" fill="#daa268"/><rect x="9" y="23" width="49" height="28" rx="4" fill="#fae6bb" stroke="none"/>
+        <g stroke="#495e50"><circle cx="24" cy="37" r="11" fill="#b2c1a2"/><path d="M20 31v12m4-14v16m4-14v12" opacity=".65"/>
+        <rect x="39" y="29" width="15" height="6" rx="1" fill="#fff9df"/><path d="M49 29v6" stroke="#bb6146"/>
+        <circle cx="42" cy="43" r="3.2" fill="#c57c58"/><circle cx="52" cy="43" r="3.2" fill="#fff9df"/></g>
+        <path d="M14 55h7m24 0h7M54 15q5 0 6 5m-6-10q8 0 11 8"/>
+      </svg>
+      <span><strong>下次更新见</strong><span class="desk-link__action">订阅 RSS <span aria-hidden="true">→</span></span></span>
+    </a>
+  </nav>
 </main>
 <%- partial('_partial/document-end') %>

@@ -20,7 +20,7 @@
 | 阅读列车、章节车站与阅读恢复 | `layout/_partial/reading-voyage.ejs`、`source/css/reading-voyage.css`、`source/js/voyage-motion.js`、`source/js/site.js` |
 | 图集底片、全屏大图与触屏换页 | `layout/_partial/document-start.ejs`、`source/css/lightbox.css`、`source/js/lightbox.js` |
 | 图集封面与照片互动 | `themes/linqigu/layout/gallery.ejs`、`gallery-album.ejs`、`source/css/gallery-play.css`、`source/js/gallery-play.js` |
-| 首页桌边便笺、话题书架与留言信封 | `source/_data/desk.yml`、`themes/linqigu/layout/_partial/desk-shelf.ejs`、`themes/linqigu/source/css/desk.css` |
+| 首页桌边便笺与话题书架 | `source/_data/desk.yml`、`themes/linqigu/layout/_partial/desk-shelf.ejs`、`themes/linqigu/source/css/desk.css` |
 | Logo、按钮与复制反馈 | `source/images/ghibli-houseboat-logo.webp`、`ghibli-houseboat-logo.png`、`favicon.ico`、`apple-touch-icon.png`、`source/css/brand-mark.css`、`source/css/micro-interactions.css`、`source/js/site.js`、`source/js/friends.js` |
 
 全站动效只在用户允许时播放；列表重排移动原有 DOM 节点，图片和筛选所需的绑定保持不变。关闭动效、切换系统减少动态效果或隐藏页面时立即停在当前结果。`lightbox.js` 通过原有原图地址生成当前可见排序的底片、键盘和触屏换页；只有相册内确有下一张照片时才显示底片，图片解码失败时保留原图。`site.js` 负责本地收藏及阅读历史；自动记忆和手动续读使用同一进度，不上传数据。
@@ -74,7 +74,9 @@
 
 编辑 `source/_data/desk.yml` 中的 `notes`：`title` 是便笺标题，`text` 是短文，`post` 填 `source/_posts/` 下对应文章的文件名，`link` 是阅读入口文字，`teaser` 是首页文章列表的导语。它们是围绕文章另写的文字，不作为原文引语，也不改文章正文与阅读时长。便笺只关联未归档且仍存在的文章；无脚本时显示第一页，启用脚本后可循环换页。
 
-旁边的三本书是精选栏目快捷入口，篇数按各分类实时计算；完整分类由首页文章筛选动态列出。桌边便笺、书签和留言信位于最新文章列表之后，让首页优先呈现新文章。信封指向 `/links/#guestbook`。窗景切换时，图片上的短句同步更新；深浅主题和减少动态效果设置继续生效。
+最新文章下方保留便笺和三本栏目书。书脊只显示栏目名与实时篇数，分类名称保留在链接的无障碍说明里。「全部分类」指向 `/categories/`。
+
+`themes/linqigu/layout/index.ejs` 中的 `.desk-links` 将留言、串门和订阅排成一行，小屏幕按行排列。信封指向 `/links/#guestbook`，收音机指向 `/rss/`。串门调用 `_partial/voyage.ejs` 的 `compact` 分支，与友链页的完整船票共用随机访问数据和脚本。
 
 ## 码头信箱与旧地址
 
@@ -88,7 +90,7 @@
 
 分类与标签卡片、归档文章行加入有限的入场、悬停和键盘焦点反馈；减少动态效果、站内动效强度为 0、页面隐藏或离开时不保留运动。友链首屏增加「码头便笺 · 互访路线」，只链接已有的推荐博客、随风漫游和留言信箱区块，入口保持 44px 触控高度。
 
-首页 RSS 区域的画舫插画在鼠标悬停、键盘聚焦或触屏按压时播放一次船身、风帆、飞鸟、波纹和微光反馈；离开后可再次播放，不改变 RSS 链接。新增 `ghibli-atmosphere.css` 以原创的叶片风线、煤灰微点、纸飞机和波纹下划线点缀全站标题、章节、卡片和页脚，不新增图片、字体或脚本。
+首页串门入口的画舫插画在鼠标悬停、键盘聚焦或触屏按压时播放一次船身、风帆、飞鸟、波纹和微光反馈；离开后可再次播放。新增 `ghibli-atmosphere.css` 以原创的叶片风线、煤灰微点、纸飞机和波纹下划线点缀全站标题、章节、卡片和页脚，不新增图片、字体或脚本。
 
 ## 夜间煤球与首页空区修复
 
