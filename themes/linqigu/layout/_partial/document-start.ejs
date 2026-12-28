@@ -50,15 +50,28 @@
       <% } %>
     <% } %>
     <link rel="stylesheet" href="<%- url_for('/css/night-voyage.css') %>?v=harbor-dusk-v2" />
+    <link rel="stylesheet" href="<%- url_for('/css/seasons.css') %>" />
     <noscript><style>.nav-dropdown__toggle, .header-actions button, .article-reading-tools { display: none !important; }</style></noscript>
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
-  <body class="<%= is_home() ? 'home-page' : is_post() ? 'post-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">
+  <body data-album="<%= page.album || '' %>" data-albums="<%= (site.data.gallery?.albums || []).map(a => a.slug).join(',') %>" class="<%= is_home() ? 'home-page' : is_post() ? 'post-page' : typeof archiveView !== 'undefined' && archiveView ? 'archive-view' : typeof galleryView !== 'undefined' && galleryView ? 'gallery-view' : typeof exploreView !== 'undefined' && exploreView ? 'explore-view' : '' %>">
     <a class="skip-link" href="#top">跳到正文</a>
     <%- partial('_partial/boarding') %>
-    <script>try { const savedMode = localStorage.getItem('blog-theme-mode'); const legacyMode = localStorage.getItem('blog-theme'); const mode = ['light', 'dark', 'system'].includes(savedMode) ? savedMode : ['light', 'dark'].includes(legacyMode) ? legacyMode : 'system'; if (mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.body.classList.add('dark'); } catch {}</script>
+    <script>
+      window.houseboatLight = (mode, preview, hour = new Date().getHours()) => {
+        if (['dawn','day','sunset','night'].includes(preview)) return preview;
+        const night = hour < 5 || hour >= 19;
+        if (mode === 'dark' || (mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : mode !== 'light' && night)) return 'night';
+        return hour >= 5 && hour < 9 ? 'dawn' : hour >= 16 && hour < 19 ? 'sunset' : 'day';
+      };
+      try {
+        const light = houseboatLight(localStorage.getItem('blog-theme-mode') || localStorage.getItem('blog-theme'), localStorage.getItem('blog-light'));
+        document.body.dataset.light = light;
+        document.body.classList.toggle('dark', light === 'night');
+      } catch {}
+    </script>
     <% if (is_post()) { %>
-      <div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"></span></div>
+      <div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"><svg viewBox="0 0 32 24" width="28" height="21"><path fill="#bd603c" d="M1 16h30l-6 6H7Z"/><path fill="#ffeab3" stroke="#795637" d="M16 15V1L4 15Zm3-11v11h9Z"/></svg></span></div>
     <% } %>
     <div class="wind-layer" id="windLayer" aria-hidden="true"></div>
     <dialog class="search-dialog" id="siteSearchDialog" aria-labelledby="siteSearchTitle" data-search-url="<%- url_for('/search.xml') %>">

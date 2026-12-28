@@ -1,0 +1,111 @@
+<svg class="cabin-art" viewBox="0 0 1000 460" fill="none" stroke="#583929" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="boards"><stop stop-color="#925039"/><stop offset=".38" stop-color="#e9ae69"/><stop offset=".72" stop-color="#e2a268"/><stop offset="1" stop-color="#904933"/></linearGradient>
+    <linearGradient id="oak" x2="0" y2="1"><stop stop-color="#f0b568"/><stop offset="1" stop-color="#ad5738"/></linearGradient>
+    <radialGradient id="sunbeam"><stop stop-color="#fff3ad" stop-opacity=".72"/><stop offset="1" stop-color="#ffca76" stop-opacity="0"/></radialGradient>
+    <pattern id="planks" width="65" height="362" patternUnits="userSpaceOnUse"><path d="M1 0v362" stroke="#532c22"/><path d="M4 0v362M60 32q-9 60 0 89m-34 58q22 71 0 183M13 0q-12 144 2 191" stroke="#ffdf9e"/><path d="M25 0q-9 66 5 93t2 52m20 100q-12 64 2 140M27 111q15 40 0 18Z"/></pattern>
+    <pattern id="grill" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" stroke="none" fill="#f9c68a"/></pattern>
+    <filter id="paperNoise"><feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter>
+    <g id="sprig"><path d="M0 0q10-44-14-80"/><path d="M4-31q6-39 45-33Q39-39 4-31M1-19q-6-22-37-29 7 30 37 29M-4-53q-22-7-23-41 31 19 23 41" fill="#63905d"/><path d="m4-31 29-22M1-19l-22-16m17-18-14-29" stroke="#bac177"/></g>
+  </defs>
+  <path fill="url(#boards)" d="M0 0h1000v460H0z"/><path fill="url(#planks)" opacity=".38" d="M0 0h1000v330H0z"/>
+  <path d="M0 0h1000v75Q830 13 498 18T0 74Z" fill="#743d2c"/><path d="M0 79Q168 18 496 23T1000 79" stroke="#ffcc82" stroke-width="6"/>
+  <!-- Deep window frame and split linen curtains -->
+  <rect x="289" y="20" width="427" height="258" rx="32" fill="url(#oak)" stroke-width="5"/>
+  <rect x="307" y="36" width="390" height="230" rx="15" fill="#ffe4a8" stroke="#844029" stroke-width="8"/>
+  <image id="cabinView" href="<%- url_for('/images/hillside.webp') %>" x="314" y="43" width="377" height="218" preserveAspectRatio="xMidYMid slice"/>
+  <path d="M314 44h377v218H314zm182 0v218m12 0V44M314 131h377" stroke="#763c2a" stroke-width="6"/>
+  <path d="M502 44v218M314 135h377" stroke="#ffc379" stroke-width="6"/>
+  <path d="M325 260h336" class="snow-sill" stroke="#fffdf3" stroke-width="8"/>
+  <path d="M270 264h465l-10 23H276Z" fill="url(#oak)"/>
+  <% [false,true].forEach(mirror => { %>
+    <g transform="<%= mirror ? 'translate(1006 0) scale(-1 1)' : '' %>">
+      <g class="linen">
+        <path d="M283 17h116q-17 102-93 148 3 67 45 90-27 16-55 8l-32-1q2-57 17-99-23-85 2-146Z" fill="#fff0c5"/>
+        <path d="M370 20q-22 93-72 140m34-140q-26 87-41 135m10-130q-24 66-18 118m17 30q-4 53 24 83m-36-87-9 83" stroke="#d6a875" stroke-width="6"/>
+        <path d="M271 154l45 6-2 15-45-8Z" fill="#a35239"/><path d="m310 172 12 34" stroke-width="4"/>
+      </g>
+      <path d="M249 16h174" stroke-width="8"/><circle cx="249" cy="16" r="9" fill="#dea057"/>
+    </g>
+  <% }); %>
+  <!-- Bookcase, individually bound spines -->
+  <rect x="7" y="132" width="247" height="228" rx="4" fill="#633526" stroke-width="10"/>
+  <% const colors = ['#658983','#bf6550','#ba993e','#577063','#db8550','#557789','#e3b673']; %>
+  <% [216,307].forEach((y,row) => { %>
+    <% for (let i=0; i<12; i++) { const height = 48 + (i * 17 + row * 7) % 30; %>
+      <g transform="translate(<%= 21+i*18 %> <%= y %>) rotate(<%= i>9 ? 9 : 0 %>)">
+        <rect y="<%= -height %>" width="17" height="<%= height %>" rx="3" fill="<%= colors[(i+row*3)%7] %>"/>
+        <path d="M4-9h9m-9-4h9M5 <%= 9-height %>h7m-4 6v12" stroke="#ffe3aa" stroke-width="2"/>
+      </g>
+    <% } %>
+    <path d="M6 <%= y %>h248v12H6Z" fill="url(#oak)"/>
+  <% }); %>
+  <path d="M0 124h268v15H0Z" fill="url(#oak)"/>
+  <!-- Hanging model airplane -->
+  <path d="M106 0v80M206 0v58" stroke-width="1.4"/>
+  <g transform="rotate(-9 155 74)">
+    <path d="m132 69-30-45 30 2 48 44M77 73 63 43l18 2 25 27" fill="#bb4131"/>
+    <path d="M68 71q149-26 168-4t-117 15L68 77Z" fill="#e35232"/>
+    <path d="M169 60q6-25 38-2Z" fill="#9fc2c2"/><path d="M228 62q24 10-2 21ZM242 72l6-30q14-16 0 32l-2 24q-11 23-4-26Z" fill="#e9cc85"/>
+    <path d="m144 74-46 34 36 5 59-41Z" fill="#ed7d49"/><path d="M109 68h57m-44 28 30 6" stroke="#ffdc98" stroke-width="5"/>
+    <circle cx="200" cy="85" r="7" fill="#343e39"/>
+  </g>
+  <!-- Folded island chart and compass rose -->
+  <g transform="translate(755 53) rotate(4 97 64)">
+    <path d="M-4 4h205v132H-4Z" fill="#502f21" opacity=".5"/>
+    <path d="M0 2l60-6 68 5 68-5v129l-68 6-68-5-60 6Z" fill="#efd8a0"/>
+    <path d="M10 12h176v105H10Z" fill="#94b7ac"/>
+    <path d="M10 75q24 13 40-8t37 5l22 9-21 9 3 26H10ZM94 12q8 36 43 33l5 25 19-14 25 15V12Z" fill="#b4ad66" stroke="#77653c"/>
+    <path d="M60 0v123M128 1v126" stroke="#fff5c4" opacity=".65"/>
+    <path d="M42 90Q19 37 90 54T154 29" stroke="#a83f25" stroke-dasharray="4 6"/><circle cx="43" cy="90" r="5" fill="#b84f38"/>
+    <path d="m151 76 4 15 15 4-15 3-4 16-4-16-16-3 16-4Z" fill="#ffebbc"/>
+    <circle r="4" fill="#c54f37" cx="95" cy="4"/>
+  </g>
+  <path d="M0 307h1000v153H0Z" fill="url(#oak)"/><path d="M0 328h1000M0 376h1000M0 435h1000M91 308 0 401m723-93 111 152" stroke="#9b5531"/>
+  <path d="M316 288h355l186 172H158Z" fill="#ffe4a1" opacity=".48" stroke="none"/>
+  <ellipse cx="523" cy="252" rx="439" ry="276" fill="url(#sunbeam)" stroke="none"/>
+  <% for(let i=0;i<28;i++){ %><path d="M<%= i*137%1000 %> <%= 318+i*31%140 %>q30 3 80 0" stroke="#f9c586" opacity=".55"/><% } %>
+  <!-- Warm pools of shadow under the objects -->
+  <g stroke="none" fill="#70321e" opacity=".45">
+    <ellipse cx="137" cy="431" rx="119" ry="14"/><ellipse cx="763" cy="339" rx="92" ry="10"/>
+    <ellipse cx="937" cy="324" rx="58" ry="9"/><ellipse cx="910" cy="420" rx="76" ry="21"/>
+  </g>
+  <g transform="translate(48 324) rotate(-3 90 52)">
+    <rect width="188" height="108" rx="15" fill="#a3432b"/><rect x="6" y="4" width="178" height="94" rx="11" fill="#f0b16c"/>
+    <rect x="16" y="14" width="87" height="74" rx="8" fill="#673729"/><rect x="16" y="14" width="87" height="74" rx="8" fill="url(#grill)"/>
+    <rect x="112" y="16" width="61" height="27" rx="5" fill="#576756"/>
+    <path d="M117 30h52m-48-5v5m8-5v5m8-5v5m8-5v5m8-5v5m8-5v5" stroke="#ffe4a8" stroke-width="1.3"/><path d="M147 20v19" stroke="#ff7e49"/>
+    <circle cx="125" cy="69" r="13" fill="#fff0be"/><circle cx="159" cy="69" r="13" fill="#fff0be"/><path d="m125 69 4-9m30 9-7-6"/>
+    <circle class="radio-light" cx="142" cy="51" r="3.5" fill="#a03d2f"/>
+  </g>
+  <g transform="translate(281 337) rotate(-3 125 45)">
+    <path d="M0 7h248l14 95-135-2-142 4Z" fill="#507569"/>
+    <path d="M5 3q66-12 117 5 55-15 121-6l12 92q-81-10-129 3-59-9-134 0Z" fill="#f8daa5"/>
+    <path d="M3 0q67-12 119 7 55-18 122-10l9 89q-57-9-127 7-64-13-131-4Z" fill="#fff2cf"/>
+    <path d="m122 7 4 86-11 19" stroke="#b2372a" stroke-width="4"/>
+    <% for(let i=0;i<5;i++){ %><path transform="translate(<%= 16-i %> <%= 17+13*i %>)" d="M0 0q5-4 7 0t8 0l8-2 6 3 6-2 3 3q6-3 15 1m8 0 8-2 3 4 13-1" stroke="#a08360" stroke-width="1.6"/><% } %>
+    <path d="M141 23l74-5 5 48-75 5Z" fill="#9ebfba"/><path d="m144 56 19-21 26 18 13-10 17 12 1 11-75 5Z" fill="#8a9d61"/><circle cx="187" cy="32" r="7" fill="#ffe091" stroke="none"/>
+    <path d="m178 93 10-14 57-55 6 6-57 55Z" fill="#cc6e31"/><path d="M243 26l7 7m-66 52 3 3" stroke-width="4"/>
+  </g>
+  <g transform="translate(569 360) rotate(6 85 40)">
+    <path d="M-3 4h175v87H-3Z" fill="#a66741"/><path d="M0 0h170v85H0Z" fill="#f4d6a5"/>
+    <path d="m0 85 76-55h19l75 55M0 0l85 55 85-55Z" fill="#fff1cd"/>
+    <circle cx="85" cy="51" r="14" fill="#b84131"/><path d="M78 51q4-8 7 0 4-8 7 0l-7 7Z" fill="#ffbb76" stroke="none"/>
+  </g>
+  <g transform="translate(719 254) rotate(3 60 42)">
+    <path d="M2 15h30l9-14h41l9 14h31v69H2Z" fill="#c8c2ae"/><path d="M2 30h120v46H2Z" fill="#46433b"/>
+    <circle cx="62" cy="51" r="36" fill="#ddc894"/><circle cx="62" cy="51" r="29" fill="#263639"/><circle cx="62" cy="51" r="19" fill="#476066"/><path d="M48 47q3-8 12-9" stroke="#c4e5db" stroke-width="5"/>
+    <path d="M9 14V8h15v6M97 22h15" stroke-width="5"/>
+  </g>
+  <g transform="translate(928 270)">
+    <% [-57,-21,18,47].forEach(angle => { %><use href="#sprig" transform="rotate(<%= angle %>)"/><% }); %>
+    <path d="M-42-7h84L30 51h-60Z" fill="#bb5335"/><path d="M-48-12h96V3h-96Z" fill="#e18c4d"/><path d="M-32 16q32 10 64 0" stroke="#ffcc7a"/>
+  </g>
+  <g transform="translate(902 373)">
+    <ellipse cy="44" rx="68" ry="19" fill="#e9cda0"/><path d="M33-6Q89-18 58 23L30 34" stroke-width="10" stroke="#fce1ac"/>
+    <path d="M-44-8Q-43 52 0 50T44-8Z" fill="#fff3cb"/><ellipse cy="-8" rx="44" ry="14" fill="#dba868"/><ellipse cy="-5" rx="38" ry="10" fill="#763a24"/>
+    <path d="M-37 19q40 16 74 0" stroke="#689588" stroke-width="6"/>
+    <path class="steam" d="M-12-22q-10-14 1-25t-3-29M9-26q-8-12 0-18t0-21" stroke="#fffae3" stroke-width="5" opacity=".7"/>
+  </g>
+  <rect width="1000" height="460" filter="url(#paperNoise)" style="mix-blend-mode:soft-light" opacity=".28"/>
+</svg>

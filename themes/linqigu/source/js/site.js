@@ -115,10 +115,10 @@
   const themeOptions = [...document.querySelectorAll('[data-theme-mode]')];
   const savedThemeMode = storage.getItem('blog-theme-mode');
   const legacyThemeMode = storage.getItem('blog-theme');
-  let themeMode = ['light', 'dark', 'system'].includes(savedThemeMode)
+  let themeMode = ['light', 'dark', 'system', 'clock'].includes(savedThemeMode)
     ? savedThemeMode
-    : ['light', 'dark'].includes(legacyThemeMode) ? legacyThemeMode : 'system';
-  const themeModeNames = { light: '亮色', dark: '暗色', system: '跟随系统' };
+    : ['light', 'dark'].includes(legacyThemeMode) ? legacyThemeMode : 'clock';
+  const themeModeNames = { clock: '随当地时间', light: '亮色', dark: '暗色', system: '跟随系统' };
   // Share the selected stop with the scene switcher, including its live caption.
   const hillside = document.querySelector('[data-scene-image][data-night-src]');
   const hillsideStop = hillside && document.querySelector(`[data-scene-select="${hillside.dataset.sceneImage}"]`);
@@ -161,8 +161,23 @@
     moonlight.addEventListener('error', () => moonlight.removeAttribute('src'));
   }
 
+  const season = document.querySelector('#voyageSeason');
+  const light = document.querySelector('#voyageLight');
+  for (const [input, key] of [[season, 'blog-season'], [light, 'blog-light']]) {
+    input.value = storage.getItem(key) || 'auto';
+    if (!input.value) input.value = 'auto';
+    input.addEventListener('change', () => {
+      storage.setItem(key, input.value);
+      applyTheme(themeMode);
+    });
+  }
   const applyTheme = (mode) => {
-    const dark = mode === 'system' ? themeMedia.matches : mode === 'dark';
+    const sky = window.houseboatLight(mode, light.value);
+    const quarter = Math.floor(((new Date().getMonth() + 1) % 12) / 3);
+    document.body.dataset.season = season.value === 'auto' ? ['winter', 'spring', 'summer', 'autumn'][quarter] : season.value;
+    const changedLight = document.body.dataset.light !== sky;
+    document.body.dataset.light = sky;
+    const dark = sky === 'night';
     if (document.body.classList.contains('dark') !== dark) {
       motion.play(document.querySelector('.twilight'), [
         { opacity: 0 }, { opacity: .65, offset: .4 }, { opacity: 0 }
@@ -170,11 +185,15 @@
     }
     document.body.classList.toggle('dark', dark);
     setHillsideLight(dark);
-    toggle?.setAttribute('aria-label', `颜色主题：${themeModeNames[mode]}（当前${dark ? '暗色' : '亮色'}）`);
-    toggle?.setAttribute('title', `颜色主题：${themeModeNames[mode]}`);
-    themeOptions.forEach((option) => option.setAttribute('aria-pressed', String(option.dataset.themeMode === mode)));
+    if (changedLight) document.dispatchEvent(new Event('houseboat:light'));
+    const label = light.value === 'auto' ? themeModeNames[mode] : '手动光线 · ' + light.selectedOptions[0].textContent;
+    toggle?.setAttribute('aria-label', `颜色主题：${label}（当前${dark ? '暗色' : '亮色'}）`);
+    toggle?.setAttribute('title', `颜色主题：${label}`);
+    themeOptions.forEach((option) => option.setAttribute('aria-pressed', String(light.value === 'auto' && option.dataset.themeMode === mode)));
   };
   applyTheme(themeMode);
+  setInterval(() => { if (!document.hidden) applyTheme(themeMode); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyTheme(themeMode); });
   themeMedia.addEventListener('change', () => {
     if (themeMode === 'system') applyTheme('system');
   });
@@ -249,6 +268,8 @@
   });
   themeOptions.forEach((option) => option.addEventListener('click', () => {
     themeMode = option.dataset.themeMode;
+    light.value = 'auto';
+    storage.setItem('blog-light', 'auto');
     applyTheme(themeMode);
     storage.setItem('blog-theme-mode', themeMode);
     setThemePanelOpen(false, true);
@@ -600,6 +621,7 @@
     const body = `**称呼**：${name}\n\n${message}`;
     const issueUrl = `https://github.com/sunny-0501/sunny-0501.github.io/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
     window.open(issueUrl, '_blank', 'noopener,noreferrer');
+    document.dispatchEvent(new Event('houseboat:letter'));
   });
 
   const quoteCard = document.querySelector('.quote-card');
@@ -740,6 +762,7 @@
   const updateReadingTools = () => {
     if (!currentReading || !readingSave) return;
     const saved = readingList.some((item) => item.url === currentReading.url);
+    readingEntry.classList.toggle('has-bookmark', saved);
     saveButtons.forEach((button) => {
       button.hidden = false;
       button.setAttribute('aria-pressed', String(saved));
@@ -946,6 +969,10 @@
   };
   const scheduleReadingProgress = (progress) => {
     latestReadingProgress = progress;
+    if (progress >= .96 && !readingEntry.dataset.finished) {
+      readingEntry.dataset.finished = 'true';
+      document.dispatchEvent(new Event('houseboat:finished'));
+    }
     window.clearTimeout(readingSaveTimer);
     readingSaveTimer = window.setTimeout(() => rememberReadingProgress(progress), 260);
   };

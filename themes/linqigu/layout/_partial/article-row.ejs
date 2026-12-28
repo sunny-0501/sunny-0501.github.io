@@ -8,8 +8,10 @@
      const teaser = typeof summaries !== 'undefined' && summaries[String(post.source || '').split('/').pop()];
      const summary = teaser || post.description || originalSummary; %>
   <% const readingMinutes = Math.max(1, Math.ceil(originalSummary.length / 400)); %>
-  <article class="article-row" data-category="<%= category %>" data-categories="<%= JSON.stringify(categories) %>">
-    <div class="article-thumb <%= thumbMap[category] || 'thumb-tool' %>"><img src="<%- url_for(post.cover || (category === '随笔' && String(post.title).includes('城市') ? '/images/hat-shop.jpg' : coverMap[category]) || '/images/header-landscape.png') %>" alt="" loading="lazy" width="320" height="220" /></div>
+  <article class="article-row" data-series="<%= post.aviation ? 'flight' : category === '阅读' ? 'book' : 'daily' %>" data-category="<%= category %>" data-categories="<%= JSON.stringify(categories) %>">
+    <div class="article-thumb <%= thumbMap[category] || 'thumb-tool' %>"><img src="<%- url_for(post.cover || (category === '随笔' && String(post.title).includes('城市') ? '/images/hat-shop.jpg' : coverMap[category]) || '/images/header-landscape.png') %>" alt="" loading="lazy" width="320" height="220" />
+      <% if (post.aviation) { %><svg class="flight-mark" viewBox="0 0 90 30" aria-hidden="true"><path d="M1 22q28-24 30-7T12 19T57 15" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><path d="m57 18 3-10 4 6 7-2-8-10 6 1 9 8q16-1 8 4l-9 2-8 11-5 1 6-11Z" fill="currentColor"/></svg><% } %>
+    </div>
     <div class="article-body">
       <div class="article-meta"><span class="tag"><%= category %></span><% if (!archive) { %><time datetime="<%= date(post.date, 'YYYY-MM-DD') %>"><%= date(post.date, 'YYYY.MM.DD') %></time><% } %><span><%= readingMinutes %><%= archive ? ' 分钟阅读' : ' 分钟' %></span></div>
       <h3><a class="article-link" href="<%- url_for(post.path) %>"><% post.title.split(/(?<=，)/).forEach((phrase) => { %><span><%= phrase %></span><% }); %></a></h3>

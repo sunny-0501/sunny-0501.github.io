@@ -10,6 +10,7 @@
   const olderPost = currentIndex >= 0 && currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
   const illustrations = { '项目': 'explore-moving-castle.jpg', '随笔': 'hillside.webp', '阅读': 'links-cottage.jpg' };
   const cover = page.cover || '/images/' + (category === '随笔' && page.title.includes('城市') ? 'hat-shop.jpg' : illustrations[category] || 'hillside.webp');
+  const thumbnail = post => url_for(post.cover || '/images/' + (illustrations[post.categories?.first()?.name] || 'hillside.webp'));
   const captions = {
     'aviation-runway.jpg': '跑道尽头', 'aviation-cloud-window.svg': '靠窗的位置',
     'aviation-wing-clouds.jpg': '云层之上', 'aviation-wingtip-sunset.jpg': '日落时分',
@@ -47,6 +48,10 @@
     <% } %>
     <article class="article-detail" aria-labelledby="postTitle">
       <div class="article-content"><%- page.content %></div>
+      <footer class="journal-signature">
+        <div><% if (currentIndex % 3 === 0) { %><p>今天的航行就到这里啦。<br>如果风向合适，我们还会再见。</p><% } %><em>sosei</em></div>
+        <time datetime="<%= date(page.date, 'YYYY-MM-DD') %>">画舫邮局<b><%= date(page.date, 'YYYY.MM.DD') %></b>手记</time>
+      </footer>
       <% if (tags.length) { %>
         <div class="article-tags" aria-label="文章标签">
           <% tags.forEach(function (tag) { %><a class="button-tag" href="<%- url_for('/tags/' + tag.name + '/') %>"># <%= tag.name %></a><% }); %>
@@ -78,10 +83,10 @@
   <% if (newerPost || olderPost) { %>
     <nav class="post-navigation" aria-label="前后文章">
       <% if (newerPost) { %>
-        <a class="post-nav-card post-nav-newer" href="<%- url_for(newerPost.path) %>"><span>更新一篇</span><strong><%= newerPost.title %></strong><i aria-hidden="true">←</i></a>
+        <a class="post-nav-card post-nav-newer" href="<%- url_for(newerPost.path) %>"><img loading="lazy" src="<%- thumbnail(newerPost) %>" alt=""/><span>更新一篇</span><strong><%= newerPost.title %></strong><i aria-hidden="true">←</i></a>
       <% } %>
       <% if (olderPost) { %>
-        <a class="post-nav-card post-nav-older" href="<%- url_for(olderPost.path) %>"><span>更早一篇</span><strong><%= olderPost.title %></strong><i aria-hidden="true">→</i></a>
+        <a class="post-nav-card post-nav-older" href="<%- url_for(olderPost.path) %>"><img loading="lazy" src="<%- thumbnail(olderPost) %>" alt=""/><span>更早一篇</span><strong><%= olderPost.title %></strong><i aria-hidden="true">→</i></a>
       <% } %>
     </nav>
   <% } %>

@@ -9,13 +9,19 @@
   const fallbackScene = { image: '/images/hillside.webp', title: '晴日草坡', caption: '风翻了一页，草坡就画到了纸外。', alt: '蓝天下，少女撑着阳伞在草坡上作画', tone: 'day', work: '' };
   const homeScenes = site.data && site.data['home-scenes'];
   const configuredScenes = Array.isArray(homeScenes) ? homeScenes.filter((scene) => scene && typeof scene.image === 'string' && scene.image.trim()) : [];
-  const scenes = configuredScenes.length ? configuredScenes.map((scene) => ({ image: scene.image, title: scene.title || '风景', caption: scene.caption || '晴日里的片刻风景。', alt: scene.alt || scene.title || '场景配图', tone: scene.tone || 'day', work: typeof scene.work === 'string' ? scene.work.trim() : '' })) : [fallbackScene];
+  const scenes = configuredScenes.length ? configuredScenes.map((scene) => ({ post: scene.post, introduction: scene.introduction, image: scene.image, title: scene.title || '风景', caption: scene.caption || '晴日里的片刻风景。', alt: scene.alt || scene.title || '场景配图', tone: scene.tone || 'day', work: typeof scene.work === 'string' ? scene.work.trim() : '' })) : [fallbackScene];
+  const voyages = allPosts.map(post => {
+    const filename = String(post.source).split('/').pop();
+    const station = scenes.findIndex(scene => scene.post === filename);
+    return { station, title: post.title, href: url_for(post.path),
+      intro: scenes[station]?.introduction || homeSummaries[filename] || post.description || '' };
+  });
 %>
 <%- partial('_partial/document-start') %>
 <main class="journal-home" id="top" tabindex="-1">
   <section class="scene voyage-hero" aria-labelledby="homeTitle" data-tone="<%= scenes[0].tone %>">
     <div class="cover-paper" data-depth="0" aria-hidden="true"></div>
-    <div class="cover-copy" data-depth="4">
+    <div class="cover-copy" data-voyages="<%= JSON.stringify(voyages) %>" data-depth="4">
       <p class="cover-byline">
         <svg class="byline-sun" viewBox="0 0 36 35" aria-hidden="true"><path d="M27 18c.5 12-20 11-18-1C10 7 25 6 27 18" fill="currentColor" opacity=".74"/><path d="M17 2l.6 4m8 .9 2.7-3.4M30 13l4-1m-4 8 3 1m-7 6 2 3M18 29l-.2 4m-8-6-2.3 3m-2-9L2 22m4-9-4-1m8-5-2-3" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linecap="round"/></svg>
         <svg class="byline-moon" viewBox="0 0 36 35" aria-hidden="true">
@@ -26,7 +32,7 @@
         <span>sosei 的个人手记</span>
       </p>
       <div class="cover-title">
-        <h1 id="homeTitle">写点东西，<span>趁还没忘。</span></h1>
+        <h1 id="homeTitle" aria-live="polite">写点东西，<span>趁还没忘。</span></h1>
         <button class="cover-bloom" type="button" data-gust hidden aria-label="吹阵风" title="吹阵风">
           <svg viewBox="0 0 68 78" aria-hidden="true">
             <path d="M17 75Q34 63 40 30M28 62Q16 50 18 40M31 55Q40 50 49 51" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -45,6 +51,7 @@
         <button type="button" class="cover-board" data-boarding-open hidden>
           <svg viewBox="0 0 28 26" aria-hidden="true"><path d="M3 17h22l-4 5H7l-4-5Zm10-2V2L5 15Zm3-9v9h6zM1 24q3-2 6 0t7 0 7 0 6 0"/></svg>查看船票
         </button>
+        <a class="cover-board voyage-index" hidden href="<%- url_for('/archives/') %>">全部手记　↗</a>
       </div>
     </div>
     <figure class="cover-landscape" data-scene-window data-tone="<%= scenes[0].tone %>">
@@ -58,6 +65,7 @@
             <% } %>
             loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>" aria-hidden="<%= index !== 0 %>" />
         <% }); %>
+        <div class="season-air" aria-hidden="true"><% for (let i = 0; i < 9; i++) { %><i style="--x:<%= (i * 37 + 9) % 97 %>%;--delay:-<%= i * 1.7 %>s"></i><% } %></div>
         <span class="scene-wipe" aria-hidden="true" data-depth="1"></span>
       </div>
       <%- partial('_partial/cover-sketch') %>

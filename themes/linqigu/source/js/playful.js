@@ -44,14 +44,15 @@
       picture.addEventListener('error', failed, { once: true });
     });
   };
-  const chooseScene = async (index) => {
+  let roaming = false;
+  const chooseScene = async (index, shuffle = false) => {
     if (!pictures[index] || !sceneWindow || suspended) return;
     const request = ++revision;
     cancelImageWait?.();
     stopSceneWipe();
     document.dispatchEvent(new CustomEvent('houseboat:scenepending', { detail: { index, revision: request } }));
     if (sceneStatus) sceneStatus.textContent = '';
-    if (index === current) {
+    if (index === current && !roaming) {
       sceneWindow.removeAttribute('aria-busy');
       return;
     }
@@ -65,7 +66,7 @@
       if (request !== revision || suspended) return;
       if (!picture.naturalWidth) throw new Error('Image unavailable');
       const detail = {
-        index, previousIndex: current, revision: request, decoded,
+        index, shuffle, previousIndex: current, revision: request, decoded,
         tone: picture.dataset.sceneTone || 'day',
         name: choices[index]?.querySelector('.scene-frame-name')?.textContent.trim() || (choices[index]?.getAttribute('aria-label') || picture.alt).replace(/^(?:看|选择场景：)/, ''),
         work: picture.dataset.sceneWork || '',
@@ -86,6 +87,7 @@
       hero.dataset.tone = detail.tone;
       hero.style.setProperty('--port', index);
       current = index;
+      roaming = shuffle;
       sceneWindow.removeAttribute('aria-busy');
       if (sceneStatus) sceneStatus.textContent = '';
       if (decoded) playSceneWipe();
@@ -118,7 +120,7 @@
     });
     hero.querySelector('[data-scene-shuffle]')?.addEventListener('click', () => {
       const candidates = pictures.map((_, index) => index).filter((index) => index !== current);
-      chooseScene(candidates[Math.floor(Math.random() * candidates.length)]);
+      chooseScene(candidates[Math.floor(Math.random() * candidates.length)], true);
     });
     const gust = hero.querySelector('[data-gust]');
     if (gust) {

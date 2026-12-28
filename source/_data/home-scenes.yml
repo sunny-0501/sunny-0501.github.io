@@ -12,6 +12,8 @@
   caption: 听完这首歌，再躺一首歌的时间。
   alt: 琪琪躺在草地上，身旁放着收音机
   tone: meadow
+  post: 数字生活的留白.md
+  introduction: 消息都回完了，留一小段空白，|听听草地上那台收音机。
   image: /images/meadow-afternoon.jpg
   work: 《魔女宅急便》
 
@@ -20,6 +22,8 @@
   caption: 海风把信吹散了，满天都是白纸。
   alt: 白龙带伤飞过海面，身后有白色纸鸟追逐
   tone: sea
+  post: aviation-wing-flex.md
+  introduction: 迎着风，机翼轻轻向上弯起。|从一根梁说起，聊聊飞行里的弹性。
   image: /images/sea-flight.jpg
   work: 《千与千寻》
 
@@ -28,6 +32,8 @@
   caption: 靠窗的位置，留给想看海的人。
   alt: 千寻和无脸男并坐在海上电车里，窗外是蓝色水面
   tone: train
+  post: aviation-window-seat.md
+  introduction: 一扇舷窗把辽阔裁成有限的画面，|也给目光一个可以停靠的地方。
   image: /images/sea-train.jpg
   work: 《千与千寻》
 
@@ -36,5 +42,7 @@
   caption: 缎带还差半寸，窗边的光正好。
   alt: 苏菲坐在摆满帽子的小店里做着制帽工作
   tone: shop
+  post: 好的工具，应该让人忘记工具本身.md
+  introduction: 缎带、剪刀和一双熟练的手。|用得顺手时，工具便悄悄退到了一旁。
   image: /images/hat-shop.jpg
   work: 《哈尔的移动城堡》

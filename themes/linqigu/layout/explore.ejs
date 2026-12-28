@@ -1,22 +1,9 @@
 <%- partial('_partial/document-start', { exploreView: true }) %>
 <main class="inner-page explore-page" id="top">
-  <header class="leaf-cover" aria-labelledby="exploreHeroTitle">
-    <div class="leaf-copy">
-      <div class="author-label"><img class="sunny-portrait" src="<%- url_for('/images/avatar.png') %>" alt="sosei 的头像" width="82" height="82" /><span>画舫主人<small>GHIBLI HOUSEBOAT</small></span></div>
-      <h1 id="exploreHeroTitle">你好，我是 sosei。</h1>
-      <p>在互联网行业工作，下班后写点东西。<br />这里有我的项目、读书笔记和一些日常。</p>
-      <nav class="leaf-actions" aria-label="个人页快捷入口">
-        <a href="#bookshelf"><%- partial('_partial/ink', { motif: 'book' }) %> 我的阅读清单</a>
-        <a href="<%- url_for('/links/#guestbook') %>">给我留言 <%- partial('_partial/ink', { motif: 'mail' }) %></a>
-      </nav>
-    </div>
-    <div class="leaf-landscape" aria-hidden="true">
-      <img src="<%- url_for('/images/explore-moving-castle.jpg') %>" alt="" fetchpriority="high" />
-      <%- partial('_partial/cover-sketch') %>
-    </div>
-  </header>
+  <%- partial('_partial/cabin') %>
   <section class="explore-content" aria-label="作者介绍与个人收藏">
     <%- partial('_partial/explore-portals') %>
+    <%- partial('_partial/passport') %>
     <section class="reading-shelf" id="bookshelf" data-reading-shelf aria-labelledby="readingShelfTitle">
       <header class="reading-shelf__heading">
         <div><p class="mini-heading">本地阅读记录</p><h2 id="readingShelfTitle">我的阅读清单</h2></div>
@@ -36,7 +23,7 @@
       <a class="shelf-index" href="<%- url_for('/archives/') %>">去手记里挑一篇 <span aria-hidden="true">↗</span></a>
     </section>
     <div class="explore-about-grid">
-      <article class="explore-writing" aria-labelledby="exploreWritingTitle">
+      <article id="about" class="explore-writing" aria-labelledby="exploreWritingTitle">
         <h2 id="exploreWritingTitle">关于这个博客</h2>
         <div class="explore-writing-copy"><%- page.content %></div>
         <a class="explore-guestbook-link" href="https://github.com/sunny-0501" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -52,4 +39,4 @@
     </div>
   </section>
 </main>
-<%- partial('_partial/document-end') %>
+<%- partial('_partial/document-end', { cabinView: true }) %>

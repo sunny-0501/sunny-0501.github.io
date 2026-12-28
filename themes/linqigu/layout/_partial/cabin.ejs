@@ -1,0 +1,31 @@
+<%
+  const notes = site.posts.sort('date', -1).toArray().filter(post => post.archived !== true);
+  const article = test => url_for(notes.find(test)?.path || '/archives/');
+  const ports = [
+    ['books','书架 · 清单','#bookshelf', 2, 29, 25, 40],
+    ['plane','飞机 · 飞行',article(post => post.aviation), 6, 1, 22, 27],
+    ['map','地图 · 散步',article(post => post.source.endsWith('搬到一个没有熟悉路线的城市.md')), 75, 6, 21, 35],
+    ['camera','相机 · 相册',url_for('/gallery/'), 72, 52, 12, 23],
+    ['letter','信封 · 留言',url_for('/links/#guestbook'), 56, 77, 19, 21],
+    ['diary','手帐 · 关于','#about', 27, 74, 27, 25],
+    ['window','窗户 · 换景',null, 34, 8, 31, 47],
+    ['radio','电台 · 关',null, 5, 70, 19, 26]
+  ];
+%>
+<header class="cabin" aria-labelledby="exploreHeroTitle">
+  <div class="cabin-title">
+    <img src="<%- url_for('/images/avatar.png') %>" alt="" width="68" height="68"/>
+    <div><h1 id="exploreHeroTitle">你好，我是 sosei。</h1><p>白天做产品，下班后写点东西。进船舱坐坐，点一样喜欢的物件吧。</p></div>
+    <a href="#passport">我的旅行护照 ↘</a>
+  </div>
+  <div class="cabin-scene">
+    <%- partial('cabin-art') %>
+    <%- partial('cat', { older: notes.slice(1).map(post => url_for(post.path)) }) %>
+    <nav aria-label="船舱里的物件">
+      <% ports.forEach(([key, label, href, x, y, w, h]) => { %>
+        <<%= href ? 'a' : 'button' %> data-object="<%= key %>" style="--x:<%= x %>%;--y:<%= (y*.46).toFixed(2) %>cqw;--w:<%= w %>%;--h:<%= (h*.46).toFixed(2) %>cqw" <% if (href) { %>href="<%- href %>"<% } else { %>type="button" hidden<% } %>><%= label %></<%= href ? 'a' : 'button' %>>
+      <% }); %>
+    </nav>
+  </div>
+  <span class="sr-only" role="status" id="cabinNotice"></span>
+</header>

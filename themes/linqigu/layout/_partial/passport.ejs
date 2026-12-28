@@ -1,0 +1,17 @@
+<section id="passport" aria-labelledby="passportTitle">
+  <header><div><p class="mini-heading">HOUSEBOAT　/　旅の記録</p><h2 id="passportTitle">旅行护照</h2></div>
+    <p data-storage>开启 JavaScript 后，浏览器会为这趟旅程盖上邮戳。</p>
+  </header>
+  <ul>
+    <% [
+      ['arrival','初次登船','第一次来到画舫','M3 23h34l-6 7H10ZM19 20V2L6 20Zm4-15v15h11ZM4 35q4-3 8 0t8 0 8 0 8 0'],
+      ['night','深夜乘客','夜里 11 点到清晨 5 点读手记','M24 3A17 17 0 1 0 37 24 14 14 0 0 1 24 3ZM32 4v10m-5-5h10'],
+      ['reader','常客','读完五篇不同的手记','M20 10Q14 5 3 7v23q11-2 17 3 7-5 17-3V7Q26 5 20 10v23M8 13l7 1M8 19l7 1m9-6 7-1m-7 7 7-1'],
+      ['gallery','风景收藏家','翻过所有相册','M3 11h8l3-5h12l3 5h8v22H3ZM27 22a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM30 15h3'],
+      ['letter','写好一封信','写下留言并打开 GitHub 草稿','M3 8h34v24H3ZM3 8l17 15L37 8M3 32l13-13m8 0 13 13'],
+      ['wanderer','漫游者','走遍首页的每一站','M37 20a17 17 0 1 1-34 0 17 17 0 1 1 34 0ZM10 30l6-14 14-6-6 14ZM16 16l8 8']
+    ].forEach(([key, name, note, icon]) => { %>
+      <li data-stamp="<%= key %>"><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="<%= icon %>"/></svg><strong><%= name %></strong><time>待盖章</time></div><small><%= note %></small></li>
+    <% }); %>
+  </ul>
+</section>
