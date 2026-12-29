@@ -137,13 +137,13 @@ body.home-page .cover-actions .journal-button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 78%;
+  object-position: 50% 50%;
   opacity: 0;
 }
-.cover-picture[data-scene-tone='day'] { object-position: 57% 92%; }
-.cover-picture[data-scene-tone='meadow'] { object-position: 38% 82%; }
-.cover-picture[data-scene-tone='train'] { object-position: 40% 68%; }
-.cover-picture[data-scene-tone='sea'] { object-position: 64% 76%; }
+.cover-picture[data-scene-tone='day'] { object-position: 57% 50%; }
+.cover-picture[data-scene-tone='meadow'] { object-position: 38% 50%; }
+.cover-picture[data-scene-tone='train'] { object-position: 40% 50%; }
+.cover-picture[data-scene-tone='sea'] { object-position: 64% 50%; }
 .cover-picture.is-current { opacity: 1; }
 .dark .cover-pigment { filter: brightness(.79) saturate(.88); }
 .cover-air, .cover-sketch {
@@ -255,7 +255,7 @@ body.home-page .cover-actions .journal-button {
   body.home-page .voyage-hero {
     --edge: 32px;
     grid-template-columns: 33% minmax(0, 1fr);
-    grid-template-rows: minmax(clamp(368px, min(34.4vw, 53vh), 570px), auto) auto;
+    grid-template-rows: minmax(clamp(382px, min(34.4vw, 53vh), 582px), auto) auto;
   }
   .cover-copy { grid-area: 1 / 1 / 2 / -1; justify-self: start; padding: 22px 0 26px 1.8%; }
   .cover-byline {
