@@ -115,89 +115,26 @@
   const themeOptions = [...document.querySelectorAll('[data-theme-mode]')];
   const savedThemeMode = storage.getItem('blog-theme-mode');
   const legacyThemeMode = storage.getItem('blog-theme');
-  let themeMode = ['light', 'dark', 'system', 'clock'].includes(savedThemeMode)
+  const themeModeNames = { light: '亮色', dark: '暗色', system: '跟随系统' };
+  let themeMode = ['light', 'dark', 'system'].includes(savedThemeMode)
     ? savedThemeMode
-    : ['light', 'dark'].includes(legacyThemeMode) ? legacyThemeMode : 'clock';
-  const themeModeNames = { clock: '随当地时间', light: '亮色', dark: '暗色', system: '跟随系统' };
-  // Share the selected stop with the scene switcher, including its live caption.
-  const hillside = document.querySelector('[data-scene-image][data-night-src]');
-  const hillsideStop = hillside && document.querySelector(`[data-scene-select="${hillside.dataset.sceneImage}"]`);
-  const stopName = hillsideStop?.querySelector('.scene-frame-name');
-  const daylight = hillside && stopName && {
-    src: hillside.getAttribute('src'), alt: hillside.alt, name: stopName.textContent, caption: hillside.dataset.sceneCaption
-  };
-  const setHillsideLight = (dark) => {
-    if (!daylight) return;
-    const { nightSrc, nightAlt, nightName, nightCaption } = hillside.dataset;
-    if (dark && !moonlight.isConnected) {
-      if (!moonlight.src) moonlight.src = nightSrc;
-      return;
-    }
-    const scene = dark ? { src: nightSrc, alt: nightAlt, name: nightName, caption: nightCaption } : daylight;
-    if (stopName.textContent === scene.name) return;
-    hillside.alt = scene.alt;
-    hillside.dataset.sceneCaption = scene.caption;
-    stopName.textContent = scene.name;
-    hillsideStop.setAttribute('aria-label', `选择场景：${scene.name}`);
-    hillsideStop.querySelector('.route-print img').src = scene.src;
-    if (hillside.classList.contains('is-current')) {
-      const caption = document.querySelector('.cover-caption');
-      caption.querySelector('[data-scene-name]').textContent = scene.name;
-      caption.querySelector('[data-scene-caption]').textContent = scene.caption;
-    }
-  };
-  // Leave the original on the page so returning to daylight never needs a decode.
-  const moonlight = daylight && new Image();
-  if (moonlight) {
-    moonlight.className = 'cover-picture moonlit-paint';
-    moonlight.dataset.sceneTone = hillside.dataset.sceneTone;
-    moonlight.alt = '';
-    moonlight.setAttribute('aria-hidden', 'true');
-    moonlight.addEventListener('load', () => {
-      hillside.after(moonlight);
-      hillside.classList.add('has-moonlight');
-      setHillsideLight(document.body.classList.contains('dark'));
-    }, { once: true });
-    moonlight.addEventListener('error', () => moonlight.removeAttribute('src'));
-  }
-
-  const season = document.querySelector('#voyageSeason');
-  const light = document.querySelector('#voyageLight');
-  for (const [input, key] of [[season, 'blog-season'], [light, 'blog-light']]) {
-    input.value = storage.getItem(key) || 'auto';
-    if (!input.value) input.value = 'auto';
-    input.addEventListener('change', () => {
-      storage.setItem(key, input.value);
-      applyTheme(themeMode);
-    });
-  }
+    : ['light', 'dark'].includes(legacyThemeMode) ? legacyThemeMode : 'system';
   const applyTheme = (mode) => {
-    const sky = window.houseboatLight(mode, light.value);
-    const quarter = Math.floor(((new Date().getMonth() + 1) % 12) / 3);
-    document.body.dataset.season = season.value === 'auto' ? ['winter', 'spring', 'summer', 'autumn'][quarter] : season.value;
-    const changedLight = document.body.dataset.light !== sky;
-    document.body.dataset.light = sky;
-    const dark = sky === 'night';
+    const dark = mode === 'dark' || (mode === 'system' && themeMedia.matches);
     if (document.body.classList.contains('dark') !== dark) {
       motion.play(document.querySelector('.twilight'), [
         { opacity: 0 }, { opacity: .65, offset: .4 }, { opacity: 0 }
       ], { duration: 680, easing: 'ease-in-out' });
     }
     document.body.classList.toggle('dark', dark);
-    setHillsideLight(dark);
-    if (changedLight) document.dispatchEvent(new Event('houseboat:light'));
-    const label = light.value === 'auto' ? themeModeNames[mode] : '手动光线 · ' + light.selectedOptions[0].textContent;
-    toggle?.setAttribute('aria-label', `颜色主题：${label}（当前${dark ? '暗色' : '亮色'}）`);
-    toggle?.setAttribute('title', `颜色主题：${label}`);
-    themeOptions.forEach((option) => option.setAttribute('aria-pressed', String(light.value === 'auto' && option.dataset.themeMode === mode)));
+    toggle?.setAttribute('aria-label', `颜色主题：${themeModeNames[mode]}（当前${dark ? '暗色' : '亮色'}）`);
+    toggle?.setAttribute('title', `颜色主题：${themeModeNames[mode]}`);
+    themeOptions.forEach((option) => option.setAttribute('aria-pressed', String(option.dataset.themeMode === mode)));
   };
   applyTheme(themeMode);
-  setInterval(() => { if (!document.hidden) applyTheme(themeMode); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyTheme(themeMode); });
   themeMedia.addEventListener('change', () => {
     if (themeMode === 'system') applyTheme('system');
   });
-
   const applyThemeHue = (value) => {
     const hue = Math.max(0, Math.min(360, Number(value) || 0));
     document.body.style.setProperty('--theme-hue', String(hue % 360));
@@ -268,8 +205,6 @@
   });
   themeOptions.forEach((option) => option.addEventListener('click', () => {
     themeMode = option.dataset.themeMode;
-    light.value = 'auto';
-    storage.setItem('blog-light', 'auto');
     applyTheme(themeMode);
     storage.setItem('blog-theme-mode', themeMode);
     setThemePanelOpen(false, true);

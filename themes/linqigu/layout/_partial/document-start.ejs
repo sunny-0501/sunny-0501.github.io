@@ -35,7 +35,7 @@
     <% if (is_home()) { %><link rel="stylesheet" href="<%- url_for('/css/day-night-motion.css') %>?v=visible-visitors-v2" /><% } %>
     <% if (is_home()) { %>
       <link rel="stylesheet" href="<%- url_for('/css/home-composition.css') %>?v=reading-20261225" />
-      <link rel="stylesheet" href="<%- url_for('/css/hero-section.css') %>?v=reading-20261225" />
+      <link rel="stylesheet" href="<%- url_for('/css/hero-section.css') %>?v=full-scene-v2" />
     <% } %>
     <link rel="stylesheet" href="<%- url_for('/css/journal-motion.css') %>?v=reading-20261225" />
     <% if (is_post()) { %><link rel="stylesheet" href="<%- url_for('/css/reading-voyage.css') %>?v=paper-journey-v1" /><% } %>
@@ -50,7 +50,7 @@
       <% } %>
     <% } %>
     <link rel="stylesheet" href="<%- url_for('/css/night-voyage.css') %>?v=harbor-dusk-v2" />
-    <link rel="stylesheet" href="<%- url_for('/css/seasons.css') %>" />
+    <link rel="stylesheet" href="<%- url_for('/css/seasons.css') %>?v=season-light-removed-v1" />
     <noscript><style>.nav-dropdown__toggle, .header-actions button, .article-reading-tools { display: none !important; }</style></noscript>
     <link rel="alternate" type="application/atom+xml" title="吉卜力画舫" href="<%- url_for('/atom.xml') %>" />
   </head>
@@ -58,16 +58,14 @@
     <a class="skip-link" href="#top">跳到正文</a>
     <%- partial('_partial/boarding') %>
     <script>
-      window.houseboatLight = (mode, preview, hour = new Date().getHours()) => {
-        if (['dawn','day','sunset','night'].includes(preview)) return preview;
-        const night = hour < 5 || hour >= 19;
-        if (mode === 'dark' || (mode === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : mode !== 'light' && night)) return 'night';
-        return hour >= 5 && hour < 9 ? 'dawn' : hour >= 16 && hour < 19 ? 'sunset' : 'day';
-      };
       try {
-        const light = houseboatLight(localStorage.getItem('blog-theme-mode') || localStorage.getItem('blog-theme'), localStorage.getItem('blog-light'));
-        document.body.dataset.light = light;
-        document.body.classList.toggle('dark', light === 'night');
+        const savedMode = localStorage.getItem('blog-theme-mode');
+        const legacyMode = localStorage.getItem('blog-theme');
+        const mode = ['light', 'dark', 'system'].includes(savedMode)
+          ? savedMode
+          : ['light', 'dark'].includes(legacyMode) ? legacyMode : 'system';
+        const dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.body.classList.toggle('dark', dark);
       } catch {}
     </script>
     <% if (is_post()) { %>

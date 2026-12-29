@@ -18,39 +18,6 @@ body.home-page .voyage-hero .at-station h1 {
   .at-station .cover-actions { gap: 13px; }
   .at-station .voyage-index { display: inline-flex; white-space: nowrap; font-size: 13px; }
 }
-.voyage-settings { display: flex; gap: 12px; margin: 12px 0; }
-.voyage-settings label { flex: 1; font-size: 13px; color: var(--deep-forest); }
-.voyage-settings select { display: block; width: 100%; border: 1px solid var(--card-border); margin-top: 5px; background: var(--card); color: inherit; border-radius: 6px; padding: 7px 4px; font: inherit; }
-
-/* Translucent washes preserve the existing watercolor masks and night sky. */
-[data-light=dawn] .cover-paper { opacity: .65; background: radial-gradient(ellipse at 48% 50%, #ffdfaa, transparent 68%), radial-gradient(ellipse at 75% 26%, #8bcfc4, transparent 52%); }
-[data-light=sunset] .cover-paper { opacity: .85; background: linear-gradient(transparent 70%, var(--paper)), radial-gradient(ellipse at 75% 55%, #ffa653, transparent 57%), linear-gradient(170deg, #eeb4a93d, #febd809e); }
-.season-air { container-type: size; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-[data-light=dawn] .season-air { background: linear-gradient(165deg,#ffeab791,transparent 67%,#ffdd974d); }
-[data-light=sunset] .season-air { background: radial-gradient(ellipse at 69% 49%,#ffdc8766,transparent 53%), linear-gradient(#c5526259,#ff902d57 57%,#95336b45); }
-[data-light=sunset] .cover-picture { filter: sepia(.4) saturate(1.2) hue-rotate(-15deg); }
-.season-air i { position: absolute; left: var(--x); top: -6%; width: 10px; height: 6px; background: #ffc3cc; border-radius: 85% 10% 80% 15%; box-shadow: inset 2px 1px #fff6; }
-[data-season=autumn] .season-air i { width: 14px; height: 8px; background: #e8923c; }
-[data-season=autumn] .season-air i:nth-child(odd) { background: #ca5935; }
-[data-season=winter] .season-air i { background: #fffef0; border-radius: 50%; width: 5px; height: 5px; box-shadow: 0 0 5px #ffffffbf; }
-[data-season=winter] .season-air i:nth-child(odd) { width: 8px; height: 8px; }
-[data-season=winter] .season-air { box-shadow: inset 0 -35px 55px -16px #f7faffbd; }
-[data-season=summer] .season-air i { display: none; }
-[data-season=summer] .season-air::before { content: ''; position: absolute; inset: 0 -45%; background: radial-gradient(ellipse at 31% 73%, #153f7045, transparent 28%), radial-gradient(ellipse at 64% 31%, #fffedc45, transparent 19%); }
-.snow-sill { visibility: hidden; }
-[data-season=winter] .snow-sill { visibility: visible; }
-@media (prefers-reduced-motion: no-preference) {
-  .wind-on .season-air i { animation: fall-across calc(14s / var(--journal-motion-strength, 1)) linear var(--delay) infinite; }
-  .wind-on .season-air i:nth-child(odd) { animation-duration: calc(10s / var(--journal-motion-strength, 1)); }
-  .wind-on[data-season=summer] .season-air::before { animation: passing-cloud calc(17s / var(--journal-motion-strength, 1)) ease-in-out infinite alternate; }
-}
-@keyframes fall-across {
-  0% { transform: translate(-22px,0) rotate(-24deg); }
-  36% { transform: translate(20px,38cqh) rotate(125deg); }
-  68% { transform: translate(-9px,73cqh) rotate(200deg); }
-  100% { transform: translate(46px,107cqh) rotate(370deg); }
-}
-@keyframes passing-cloud { from { transform: translateX(-21%); } to { transform: translateX(22%); } }
 
 [data-cat].desk-books__cat { display: block; position: absolute; pointer-events: auto; cursor: pointer; transform: none; line-height: 0; z-index: 4; }
 [data-cat] svg { display: block; width: 100%; overflow: visible; }
@@ -58,14 +25,10 @@ body.home-page .voyage-hero .at-station h1 {
 [data-cat] :is(.cat-back,.cat-head,.cat-ear) { transform-box: fill-box; transform-origin: center bottom; }
 .cat-eyes { opacity: 0; }
 .dark .cat-eyes, [data-cat]:is(:focus-visible,:hover) .cat-eyes { opacity: 1; filter: drop-shadow(0 0 2px #ffe09b88); }
-[data-light=dawn] .cat-back { transform: scale(1.08, 1.17); }
-[data-light=day] [data-cat]:not(:hover,:focus-visible) .cat-head { transform: translate(3px, 5px) rotate(-7deg); }
 @media (prefers-reduced-motion: no-preference) {
   .wind-on [data-cat]:is(:hover,:focus-visible) .cat-ear { animation: ear-flick .55s ease-in-out; }
-  .wind-on[data-light=dawn] .cat-back { animation: stretch-cat 4s ease-in-out; }
 }
 @keyframes ear-flick { 28%, 68% { transform: rotate(11deg); } 45% { transform: rotate(-6deg); } }
-@keyframes stretch-cat { 45% { transform: scale(1.16,1.48) rotate(-5deg); } }
 
 #about, #passport { scroll-margin-top: 110px; }
 #passport {

@@ -59,8 +59,7 @@
       const shelf = cat.parentElement;
       const landscape = document.querySelector('.cover-landscape');
       const byWindow = Math.random() < .22;
-      const perch = () => (byWindow || body.dataset.light === 'dawn' ? landscape : shelf).append(cat);
-      document.addEventListener('houseboat:light', perch);
+      const perch = () => (byWindow ? landscape : shelf).append(cat);
       perch();
     }
   }

@@ -50,10 +50,6 @@ body.home-page.dark .voyage-hero {
   }
 }
 .dark .cover-pigment { filter: none; }
-.dark .moonlit-paint { filter: sepia(.26) brightness(.94) saturate(.96); }
-.dark .cover-picture[data-night-src] { filter: brightness(.54) saturate(.7); }
-.dark .cover-picture.has-moonlight { opacity: 0; }
-.dark .cover-picture.is-current + .moonlit-paint { opacity: 1; }
 .dark .cover-picture[data-scene-tone='meadow'] { filter: brightness(.7) saturate(.78); }
 .dark .cover-picture[data-scene-tone='sea'] { filter: hue-rotate(14deg) brightness(.65) saturate(.8); }
 .dark .cover-picture[data-scene-tone='train'] { filter: brightness(.72) saturate(.79); }

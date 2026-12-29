@@ -59,13 +59,8 @@
         <% scenes.forEach((scene, index) => { %>
           <img class="cover-picture<%= index === 0 ? ' is-current' : '' %>" data-scene-image="<%= index %>" data-scene-tone="<%= scene.tone %>"
             data-scene-caption="<%= scene.caption %>" data-scene-work="<%= scene.work %>" src="<%- url_for(scene.image) %>" alt="<%= scene.alt %>"
-            <% if (scene.image === '/images/hillside.webp') { %>
-              data-night-src="<%- url_for('/images/hillside-night.webp') %>" data-night-name="月下草坡"
-              data-night-alt="月亮升到画架上方，少女在流萤点点的草坡上作画" data-night-caption="画到月亮升起，草丛里也亮起了灯。"
-            <% } %>
             loading="<%= index === 0 ? 'eager' : 'lazy' %>" fetchpriority="<%= index === 0 ? 'high' : 'low' %>" aria-hidden="<%= index !== 0 %>" />
         <% }); %>
-        <div class="season-air" aria-hidden="true"><% for (let i = 0; i < 9; i++) { %><i style="--x:<%= (i * 37 + 9) % 97 %>%;--delay:-<%= i * 1.7 %>s"></i><% } %></div>
         <span class="scene-wipe" aria-hidden="true" data-depth="1"></span>
       </div>
       <%- partial('_partial/cover-sketch') %>
