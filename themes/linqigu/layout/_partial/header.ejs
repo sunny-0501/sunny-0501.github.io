@@ -17,10 +17,9 @@
     {
       label: '更多', active: isMySection, menuId: 'myMenu',
       menu: [
-        { label: '进入船舱', path: '/explore/', current: activePath.startsWith('explore') },
         { label: '旅行护照', path: '/explore/#passport' },
         { label: '阅读清单', path: '/explore/#bookshelf' },
-        { label: '关于 sosei', path: '/explore/#about' },
+        { label: '关于 sosei', path: '/explore/', current: activePath.startsWith('explore') },
         { label: '相册', path: '/gallery/', current: activePath.startsWith('gallery') },
         { label: '订阅 RSS', path: '/rss/', current: activePath.startsWith('rss') }
       ]

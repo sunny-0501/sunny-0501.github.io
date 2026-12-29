@@ -28,7 +28,7 @@ body.home-page .voyage-hero .at-station h1 {
 .season-air { container-type: size; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 [data-light=dawn] .season-air { background: linear-gradient(165deg,#ffeab791,transparent 67%,#ffdd974d); }
 [data-light=sunset] .season-air { background: radial-gradient(ellipse at 69% 49%,#ffdc8766,transparent 53%), linear-gradient(#c5526259,#ff902d57 57%,#95336b45); }
-[data-light=sunset] :is(.cover-picture, #cabinView) { filter: sepia(.4) saturate(1.2) hue-rotate(-15deg); }
+[data-light=sunset] .cover-picture { filter: sepia(.4) saturate(1.2) hue-rotate(-15deg); }
 .season-air i { position: absolute; left: var(--x); top: -6%; width: 10px; height: 6px; background: #ffc3cc; border-radius: 85% 10% 80% 15%; box-shadow: inset 2px 1px #fff6; }
 [data-season=autumn] .season-air i { width: 14px; height: 8px; background: #e8923c; }
 [data-season=autumn] .season-air i:nth-child(odd) { background: #ca5935; }
@@ -52,38 +52,8 @@ body.home-page .voyage-hero .at-station h1 {
 }
 @keyframes passing-cloud { from { transform: translateX(-21%); } to { transform: translateX(22%); } }
 
-/* Cabin illustration and the matching keyboard links share a single target each. */
-.cabin { max-width: 1100px; margin: 0 auto 32px; color: var(--deep-forest); }
-.cabin-title { display: flex; gap: 20px; align-items: center; padding: 24px 0; }
-.cabin-title img { border-radius: 50%; object-fit: cover; }
-.cabin-title h1 { font: 600 clamp(24px,3vw,36px)/1.4 var(--serif); margin: 0 0 5px; }
-.cabin-title p { font-size: 14px; margin: 0; line-height: 1.8; color: var(--soft-ink); }
-.cabin-title a { margin-left: auto; white-space: nowrap; font-size: 14px; padding-block: 10px; border-bottom: 1px dashed; }
-.cabin-scene { position: relative; container-type: inline-size; }
-.cabin-art { display: block; width: 100%; border-radius: 12px 16px 6px 6px; }
-.dark .cabin-art { filter: brightness(.85) saturate(.82); }
-.dark #cabinView { filter: brightness(.68) saturate(.88); }
-.playing .radio-light { fill: #ffef7c; filter: drop-shadow(0 0 4px yellow); }
-.cabin-scene nav { display: grid; grid-template-columns: repeat(8, 1fr); padding-top: 7px; }
-.cabin-scene [data-object] { position: static; font: 500 14px/1.6 var(--serif); text-align: center; background: none; color: inherit; padding: 12px 0; border: 0; cursor: pointer; }
-.cabin-scene [data-object]::before { content: ''; position: absolute; top: var(--y); left: var(--x); width: var(--w); height: var(--h); border-radius: 15%; }
-.cabin-scene [data-object]:is(:hover,:focus-visible) { color: var(--selection-accent); text-decoration: underline; text-underline-offset: 6px; transform: none; }
-.cabin-scene [data-object]:is(:hover,:focus-visible)::before { box-shadow: inset 0 0 15px 4px #fffad0a3, 0 0 12px #fff4b3bd; background: #ffe17f26; outline: 2px dashed #ffefb9; }
-#about, #passport { scroll-margin-top: 110px; }
-@media (max-width: 880px) {
-  .cabin-scene nav { grid-template-columns: repeat(4, 1fr); }
-  .cabin-title { gap: 12px; flex-wrap: wrap; padding: 12px 0; }
-  .cabin-title img { width: 46px; height: 46px; }
-  .cabin-title div { flex: 1 1 65%; }
-  .cabin-title a { padding-block: 4px; font-size: 13px; }
-}
-@media (max-width: 480px) {
-  .cabin-scene [data-object] { font-size: 12px; }
-  .cabin-title p { font-size: 13px; }
-}
 [data-cat].desk-books__cat { display: block; position: absolute; pointer-events: auto; cursor: pointer; transform: none; line-height: 0; z-index: 4; }
 [data-cat] svg { display: block; width: 100%; overflow: visible; }
-.cabin-scene [data-cat] { left: 55%; bottom: auto; top: 20.8cqw; width: 10%; }
 .cover-landscape [data-cat] { left: 32%; bottom: 14%; width: clamp(48px, 6vw, 90px); }
 [data-cat] :is(.cat-back,.cat-head,.cat-ear) { transform-box: fill-box; transform-origin: center bottom; }
 .cat-eyes { opacity: 0; }
@@ -91,17 +61,13 @@ body.home-page .voyage-hero .at-station h1 {
 [data-light=dawn] .cat-back { transform: scale(1.08, 1.17); }
 [data-light=day] [data-cat]:not(:hover,:focus-visible) .cat-head { transform: translate(3px, 5px) rotate(-7deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .wind-on .linen { transform-box: fill-box; transform-origin: center top; animation: linen-breeze 6s ease-in-out infinite alternate; }
-  .wind-on .steam { animation: cup-steam 4s ease-in-out infinite; }
   .wind-on [data-cat]:is(:hover,:focus-visible) .cat-ear { animation: ear-flick .55s ease-in-out; }
   .wind-on[data-light=dawn] .cat-back { animation: stretch-cat 4s ease-in-out; }
 }
-@keyframes linen-breeze { to { transform: skewX(calc(-1.6deg * var(--journal-motion-strength, 1))); } }
-@keyframes cup-steam { from { transform: translateY(4px); opacity: 0; } 40% { opacity: .7; } to { transform: translate(5px,-14px); opacity: 0; } }
 @keyframes ear-flick { 28%, 68% { transform: rotate(11deg); } 45% { transform: rotate(-6deg); } }
 @keyframes stretch-cat { 45% { transform: scale(1.16,1.48) rotate(-5deg); } }
 
-body.explore-view .cabin + .explore-content { margin-top: 0; }
+#about, #passport { scroll-margin-top: 110px; }
 #passport {
   color: var(--deep-forest);
   border: 1px solid var(--card-border);
