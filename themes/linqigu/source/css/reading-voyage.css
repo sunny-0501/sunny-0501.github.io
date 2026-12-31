@@ -1,27 +1,31 @@
 /* Keep the landscape on the reading rail. The horizon changes with the page. */
 .article-detail-page .reading-voyage {
   --sky: #adc8cd; --haze: #fbe6be; --bay: #86b6b3; --glass: #fff1a9;
-  --sun-x: 48px; --sun-y: 46px;
+  --sun-x: 48; --sun-y: 46;
 }
 .reading-voyage[data-hour='day'] {
   --sky: #77bfdc; --haze: #e4f4ea; --bay: #62a6ac; --glass: #294d55;
-  --sun-x: 94px; --sun-y: 20px;
+  --sun-x: 94; --sun-y: 20;
 }
 .reading-voyage[data-hour='afternoon'] {
   --sky: #77b6ca; --haze: #fbf1ce; --bay: #579c9e; --glass: #3a5959;
-  --sun-x: 147px; --sun-y: 25px;
+  --sun-x: 147; --sun-y: 25;
 }
 .reading-voyage[data-hour='sunset'] {
   --sky: #bc96a5; --haze: #ffcb8f; --bay: #688b92; --glass: #ffed9d;
-  --sun-x: 174px; --sun-y: 42px;
+  --sun-x: 174; --sun-y: 42;
 }
 .reading-voyage[data-hour='station'] {
   --sky: #545d85; --haze: #e99369; --bay: #435e71; --glass: #ffed9d;
-  --sun-x: 185px; --sun-y: 61px;
+  --sun-x: 185; --sun-y: 61;
 }
 .reading-voyage__sea { height: 112px; isolation: isolate; }
 .dark .reading-voyage__horizon { filter: brightness(.78) saturate(.85); }
-.rail-sun { transform: translate(var(--sun-x), var(--sun-y)); }
+/* Positions are in the same 240 × 120 viewBox as the static landscape. */
+.rail-sun {
+  overflow: visible;
+  transform: translate(calc(var(--sun-x) / 240 * 100%), calc(var(--sun-y) / 120 * 100%));
+}
 .rail-station, .rail-birds, [data-hour='dawn'] .rail-islands { opacity: 0; }
 [data-hour='station'] .rail-station, [data-hour='afternoon'] .rail-birds, [data-hour='sunset'] .rail-birds { opacity: 1; }
 [data-hour='station'] .rail-clouds { opacity: .35; }
@@ -48,11 +52,11 @@
 .reading-voyage__stations button:is(:hover,:focus-visible) { background: #fff2c62e; outline: 1px dashed #fffbe9; outline-offset: -3px; }
 .reading-voyage__stations:empty { min-height: 5px; }
 .article-detail-page .reading-voyage__chapter { min-height: 1.8em; color: var(--forest); }
-.wind-on .reading-voyage__horizon :is(stop,.rail-birds,.rail-islands,.rail-station,.rail-sun,.rail-clouds) { transition: stop-color .6s, opacity .5s, transform .65s ease-in-out; }
+.wind-on .reading-voyage__sea :is(stop,.rail-birds,.rail-islands,.rail-station,.rail-sun,.rail-clouds) { transition: stop-color .6s, opacity .5s, transform .65s ease-in-out; }
 .wind-on .reading-voyage[data-hour='day'][data-in-view] .rail-clouds { animation: cloud-trip 14s ease-in-out infinite alternate; }
 .wind-on .reading-voyage[data-in-view] .rail-glitter { animation: sea-glint 7s ease-in-out infinite alternate; }
-@keyframes cloud-trip { to { transform: translateX(25px); } }
-@keyframes sea-glint { to { transform: translateX(-7px); opacity: .26; } }
+@keyframes cloud-trip { to { transform: translateX(calc(25 / 240 * 100%)); } }
+@keyframes sea-glint { to { transform: translateX(calc(-7 / 240 * 100%)); opacity: .26; } }
 @media (min-width: 941px) {
   /* Keep the final station in view when the rail reaches the end of the article. */
   .article-rail .article-toc { order: -1; }

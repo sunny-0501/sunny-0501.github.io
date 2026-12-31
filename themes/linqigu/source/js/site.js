@@ -919,6 +919,7 @@
   let scrollTicking = false;
   let articleStart = 0;
   let articleDistance = 1;
+  let readingLine = 0;
   let readingJourneyStart = 0;
   let readingJourneyDistance = 1;
 
@@ -929,6 +930,7 @@
 
   const refreshArticleMetrics = () => {
     if (!articleContent) return;
+    readingLine = window.innerHeight * .35;
     articleStart = articleContent.getBoundingClientRect().top + window.scrollY;
     articleDistance = Math.max(articleContent.offsetHeight - window.innerHeight * .65, 1);
     const maximumScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
@@ -940,7 +942,7 @@
   const updateScrollInterface = () => {
     const scrollTop = window.scrollY;
     setClass(backToTop, 'is-visible', scrollTop > 520);
-    if (backToTop) backToTop.inert = scrollTop <= 520;
+    if (backToTop && backToTop.inert !== (scrollTop <= 520)) backToTop.inert = scrollTop <= 520;
     setClass(siteHeader, 'navbar-sticky-shadow', scrollTop > 14);
     setClass(headerBar, 'is-scrolled', scrollTop > 14);
     if (readingEntry) {
@@ -948,9 +950,10 @@
       setClass(headerBar, 'is-reading', scrollTop > 96 && !keepNavigation);
     }
     if (readingProgress && articleContent) {
-      const progress = Math.min(1, Math.max(0, (scrollTop - articleStart + window.innerHeight * .35) / articleDistance));
+      const progress = Math.min(1, Math.max(0, (scrollTop - articleStart + readingLine) / articleDistance));
       const journeyProgress = Math.min(1, Math.max(0, (scrollTop - readingJourneyStart) / readingJourneyDistance));
       readingProgress.style.setProperty('--reading-progress-value', String(journeyProgress));
+      readingProgress.dispatchEvent(new CustomEvent('houseboat:progress', { detail: { progress: journeyProgress, scrollTop } }));
       if (hasReadScroll) scheduleReadingProgress(progress);
     }
     scrollTicking = false;

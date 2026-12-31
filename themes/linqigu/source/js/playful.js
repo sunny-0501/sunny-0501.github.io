@@ -19,6 +19,15 @@
   let gustTimer;
   let sceneWipeTimer;
   let cancelImageWait;
+  let pendingChoice;
+  const setPendingChoice = (choice) => {
+    pendingChoice?.removeAttribute('aria-busy');
+    pendingChoice = choice;
+    if (choice) {
+      choice.setAttribute('aria-busy', 'true');
+      sceneWindow.setAttribute('aria-busy', 'true');
+    } else sceneWindow?.removeAttribute('aria-busy');
+  };
   const stopSceneWipe = () => { window.clearTimeout(sceneWipeTimer); sceneWindow?.classList.remove('is-wiping'); };
   const playSceneWipe = () => {
     if (!sceneWindow || !allowed() || suspended || !readStrength()) return;
@@ -52,14 +61,12 @@
     stopSceneWipe();
     document.dispatchEvent(new CustomEvent('houseboat:scenepending', { detail: { index, revision: request } }));
     if (sceneStatus) sceneStatus.textContent = '';
-    if (index === current && !roaming) {
-      sceneWindow.removeAttribute('aria-busy');
-      return;
-    }
+    if (index === current && !roaming) return setPendingChoice(null);
     const picture = pictures[index];
     const decoded = typeof picture.decode === 'function';
+    setPendingChoice(choices[index]);
+    if (!picture.complete) picture.fetchPriority = 'high';
     picture.loading = 'eager';
-    sceneWindow.setAttribute('aria-busy', 'true');
     try {
       if (decoded) await picture.decode();
       else await waitForImage(picture);
@@ -88,14 +95,14 @@
       hero.style.setProperty('--port', index);
       current = index;
       roaming = shuffle;
-      sceneWindow.removeAttribute('aria-busy');
+      setPendingChoice(null);
       if (sceneStatus) sceneStatus.textContent = '';
       if (decoded) playSceneWipe();
       document.dispatchEvent(new CustomEvent('houseboat:scenechange', { detail }));
     } catch {
       if (request === revision && sceneStatus) sceneStatus.textContent = '这张图片暂时没能打开，再试试其他的。';
     } finally {
-      if (request === revision) sceneWindow.removeAttribute('aria-busy');
+      if (request === revision && pendingChoice) setPendingChoice(null);
     }
   };
   if (sceneWindow && pictures.length && choices.length) {
@@ -230,7 +237,7 @@
     suspended = true;
     revision += 1;
     cancelImageWait?.();
-    sceneWindow?.removeAttribute('aria-busy');
+    setPendingChoice(null);
     if (sceneStatus) sceneStatus.textContent = '';
     stopFeedback();
     motionObserver.disconnect();

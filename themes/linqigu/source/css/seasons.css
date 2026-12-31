@@ -12,9 +12,11 @@ body.home-page .voyage-hero .at-station h1 {
 .dark .at-station .cover-byline { color: var(--lantern); }
 .at-station .cover-bio { line-height: 1.85; max-width: 32vw; text-wrap: pretty; }
 @media (max-width: 720px) {
-  body.home-page .voyage-hero .at-station h1 { font-size: min(30px, calc(83vw / var(--line-length))); }
+  /* Keep the stops in place for both the welcome copy and a three-line story intro. */
+  .cover-copy { min-height: 15rem; display: flex; flex-direction: column; justify-content: center; }
+  body.home-page .voyage-hero .at-station h1 { font-size: min(28px, calc(83vw / var(--line-length))); line-height: 1.3; }
   .at-station .cover-byline { font-size: 12px; margin-bottom: 6px; }
-  .at-station .cover-bio { max-width: min(84vw, 340px); font-size: 14px; }
+  .at-station .cover-bio { max-width: min(84vw, 340px); font-size: 14px; line-height: 1.5; }
   .at-station .cover-actions { gap: 13px; }
   .at-station .voyage-index { display: inline-flex; white-space: nowrap; font-size: 13px; }
 }
@@ -84,8 +86,13 @@ body.home-page:not(.layout-grid) #articleList > .article-row:not(:first-child) {
 
 /* Reading progress follows the existing page and rail progress calculation. */
 .post-page .reading-progress { overflow: visible; }
-.reading-progress > #readingProgressBar { transform: none; width: calc(100% * var(--reading-progress-value,0)); }
-#readingProgressBar svg { position: absolute; top: 1px; right: calc(28px * (var(--reading-progress-value,0) - 1)); }
+/* Slide the full-width line under the viewport edge. Counter-shift the boat
+   by its own width so it stays entirely on screen at both ends. */
+.reading-progress > #readingProgressBar { transform: translateX(calc((var(--reading-progress-value, 0) - 1) * 100%)); }
+#readingProgressBar svg {
+  position: absolute; top: 1px; right: 0;
+  transform: translateX(calc((1 - var(--reading-progress-value, 0)) * 100%));
+}
 .article-content ::selection { color: #403325; background: #ffe49d; }
 .article-content :is(strong,mark) { color: inherit; background: linear-gradient(transparent 62%,#eab94b55 62% 96%, transparent 96%); }
 .has-bookmark .chapter-print::after { content: ''; position: absolute; inset: 0 9% auto auto; z-index: 3; width: 23px; height: 60px; background: linear-gradient(90deg,#9f3928 7%,#ffe9ac 8% 12%,#c35b3f 13% 87%,#ffe9ac 88% 92%,#9f3928 93%); clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); }
