@@ -140,7 +140,7 @@ body.home-page .cover-actions .journal-button {
   object-position: 50% 25%;
   opacity: 0;
 }
-.cover-picture[data-scene-tone='day'] { object-position: 57% 25%; }
+.cover-picture[data-scene-tone='day'] { object-position: 57% 5%; }
 .cover-picture[data-scene-tone='meadow'] { object-position: 38% 25%; }
 .cover-picture[data-scene-tone='train'] { object-position: 40% 25%; }
 .cover-picture[data-scene-tone='sea'] { object-position: 64% 25%; }
@@ -261,7 +261,7 @@ body.home-page .cover-actions .journal-button {
   body.home-page .voyage-hero {
     --edge: 32px;
     grid-template-columns: 33% minmax(0, 1fr);
-    grid-template-rows: minmax(clamp(392px, min(34.4vw, 53vh), 592px), auto) auto;
+    grid-template-rows: minmax(clamp(440px, min(42vw, 72vh), 800px), auto) auto;
   }
   .cover-copy { grid-area: 1 / 1 / 2 / -1; justify-self: start; padding: 22px 0 26px 1.8%; }
   .cover-byline {
